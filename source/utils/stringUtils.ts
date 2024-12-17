@@ -1,0 +1,46 @@
+const CapitalizeFirstLetter = (str: string): string => {
+    if (typeof str !== 'string' || str.length === 0) {
+        return str; // Return unchanged if input is not a non-empty string
+    }
+    return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+const capitalizeWords = (str: string): string | undefined => {
+    // Check if the input string is valid
+    if (typeof str !== 'string' || str.length === 0) {
+        return; // Return undefined if the input is not a valid string
+    }
+    return str.replace(/\b(\w)/g, s => s.toUpperCase())
+              .replace(/\B(\w)/g, s => s.toLowerCase());
+}
+
+// Function to check if a string contains a substring
+const containsSubstring = (str: string, searchString: string): boolean => {
+    return str.includes(searchString);
+}
+
+// Function to get two letters from a string
+const getTwoLetters = (inputString: string): string => {
+    const words = inputString.split(" ");
+
+    if (words.length === 1) {
+        return words[0].substring(0, 2); // If there's only one word, return its first two letters
+    } else {
+        const firstLetter = words[0].charAt(0);
+        const secondLetter = words[1].charAt(1);
+        return `${firstLetter}${secondLetter}`;
+    }
+}
+
+// Convert the input string to uppercase
+const convertToUpperCase = (text: string): string => {
+    return text.toUpperCase();
+};
+
+export { 
+    CapitalizeFirstLetter, 
+    capitalizeWords, 
+    containsSubstring, 
+    getTwoLetters, 
+    convertToUpperCase 
+};
