@@ -38,7 +38,7 @@ const useAuthStore=create<ApiState>((set)=>({
             const response = await axiosInstance.post('/asm/1.0/user/token', {username,password}, {
                 headers: {'Authorization': `Basic ${token}`,'Origin':'mobile'},
               });    
-              console.log("response is ",response);
+            //   console.log("response is ",response);
               const loginData = response.data;
               const result=await storageService.setItem('userToken', loginData.accessToken);                          
               if(result){
