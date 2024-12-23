@@ -51,7 +51,7 @@ const Button: React.FC<ButtonProps> = ({
     return (
         <TouchableOpacity 
             disabled={disabled} 
-            style={[styles.container, btnStyle, { opacity: disabled ? 0.5 : 1, zIndex: -500 }]} 
+            style={[styles.container, btnStyle, { opacity: disabled ? 0.5 : 1, }]} 
             onPress={onPress}
         >
             <Text style={[{ color: COLORS.White }, textStyle]}>

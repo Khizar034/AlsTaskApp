@@ -12,8 +12,7 @@ import useAuthStore from "../../zustand/stores/authStore";
 
 export type LoginScreenProps = NativeStackScreenProps<RootStackParamList,'Login'>;
 
-const Login=({navigation}:LoginScreenProps)=>{
-    console.log("hello there");
+const Login=({navigation}:LoginScreenProps)=>{    
     
     const { isLoading, error,LoginUser  } =useAuthStore()
     const [name,setName]=useState('')

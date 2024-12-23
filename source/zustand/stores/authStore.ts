@@ -1,10 +1,8 @@
 import { create } from "zustand";
+import { devtools, persist } from 'zustand/middleware'
 import axiosInstance from "../../utils/interceptor";
 import { PROD_AUTH, DEV_AUTH,ENVIRONMENT,DEV_DOMAIN,PROD_DOMAIN } from '@env';
 import storageService from "../../utils/storageUtils";
-import axios from "axios";
-import { log } from "console";
-import { LoginScreenProps } from "../../screens/auth/login";
 
 // Body types of auth Apis
 
@@ -13,19 +11,22 @@ type loginApiBodyType={
     username:string
 }
 
-interface ApiState {
+interface AuthState {
     user: any;
     isLoading: boolean;
     error: string | null;
     isLoggedIn:boolean,
     LoginUser: (username:string,password:string,onSuccess:()=>void) => Promise<void>;
-    LogoutUser: (body: {}) => Promise<void>;
+    LogoutUser: (body: {},successCallback:()=>void) => Promise<void>;
     getUserDetail:() => Promise<any>;
     getForgotPassword:(email: string,) => Promise<void>;
     resetPassword:(otp:string,password: string,) => Promise<void>;
   }
 
-const useAuthStore=create<ApiState>((set)=>({
+  
+const useAuthStore=create<AuthState>()(
+    persist(
+        devtools((set) => ({
     isLoading:false,
     error:null,
     isLoggedIn:false,
@@ -45,7 +46,9 @@ const useAuthStore=create<ApiState>((set)=>({
                 // get userDetail after getting access Token
                 const userDetailResponse = await axiosInstance.get(`/asm/1.0/user/details`); 
               const userData = userDetailResponse?.data?.userDetail;
-              if(userData){                                
+              if(userData){
+                console.log("user deail is ",userData);
+                                                
                   set({ user: userData, isLoggedIn:true, isLoading: false });                  
                 // here i wanna navigate the user to Main
                 onSuccess();
@@ -58,11 +61,15 @@ const useAuthStore=create<ApiState>((set)=>({
         }
     },
 
-    LogoutUser: async (body:{})=>{
+    LogoutUser: async (body:{},successCallback)=>{
         set({isLoading:true})        
         try {           
-            const response = await axiosInstance.post('/asm/1.0/user/logout', body);              
-              set({ user: null, isLoading: false });
+            const response = await axiosInstance.post('/asm/1.0/user/logout', body);  
+            console.log("response is ",response);
+                        if(response.status==200){
+                            successCallback()
+                        }
+            //   set({ user: null, isLoading: false });
 
         } catch (error) {
             set({error:""})
@@ -106,6 +113,11 @@ const useAuthStore=create<ApiState>((set)=>({
             set({isLoading:false})
         }
     },
-}))
-
+})),
+{
+    name: "auth-storage", // Unique name for the storage 
+    storage: storageService, // You can use AsyncStorage for React Native
+}
+)
+);
 export default useAuthStore

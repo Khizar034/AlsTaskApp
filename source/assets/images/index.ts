@@ -27,6 +27,7 @@ const Images={
     PrivacyPolicy:require('./privacyPolicy.png'),
     Profile:require('./profile.png'),
     Radio:require('./radio.png'),
+    RadioFilled:require('./radioFilled.png'),
     Search:require('./search.png'),
     Splash:require('./splash.png'),
     Success:require('./success.png'),
