@@ -99,6 +99,24 @@ const getMilliSecondsFromDate = (dateString: string): number => {
     return milliseconds;
 };
 
+function getRequiredDateFormat(inputDateString: string): string {
+    // Create a Date object from the input string
+    const date = new Date(inputDateString);
+
+    // Define an array of month names
+    const monthNames: string[] = [
+        "January", "February", "March", "April", "May", "June", 
+        "July", "August", "September", "October", "November", "December"
+    ];
+
+    // Extract day, month, and year
+    const day: number = date.getUTCDate(); // Get the day
+    const month: string = monthNames[date.getUTCMonth()]; // Get the month name
+    const year: number = date.getUTCFullYear(); // Get the year
+
+    // Return the formatted date string
+    return `${day} ${month}, ${year}`;
+}
 
 // get date in required   25 March, 2023
 function formatDate(date: Date): string {
@@ -108,7 +126,51 @@ function formatDate(date: Date): string {
     return `${day} ${month}, ${year}`;
 }
 
-const getRequiredDateRange = (value: string): string => {
+// const getRequiredDateRange = (value: string): string => {
+//     const today = new Date();
+//     let startDate: Date;
+//     let endDate: Date;
+
+//     switch (value) {
+//         case 'Today':
+//             startDate = new Date(today);
+//             return `${formatDate(startDate)}`;
+
+//         case 'This Week':
+//             const firstDayOfWeek = new Date(today);
+//             firstDayOfWeek.setDate(today.getDate() - today.getDay() + 1);
+            
+//             const lastDayOfWeek = new Date(today);
+//             lastDayOfWeek.setDate(today.getDate() + (7 - today.getDay()));
+            
+//             return `${formatDate(firstDayOfWeek)} - ${formatDate(lastDayOfWeek)}`;
+
+//         case 'Next Week':
+//             const firstDayOfNextWeek = new Date(today);
+//             firstDayOfNextWeek.setDate(today.getDate() + (8 - today.getDay()));
+
+//             const lastDayOfNextWeek = new Date(today);
+//             lastDayOfNextWeek.setDate(today.getDate() + (14 - today.getDay()));
+
+//             return `${formatDate(firstDayOfNextWeek)} - ${formatDate(lastDayOfNextWeek)}`;
+
+//         case 'This Month':
+//             startDate = new Date(today.getFullYear(), today.getMonth(), 1);
+//             endDate = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+//             return `${formatDate(startDate)} - ${formatDate(endDate)}`;
+
+//         default:
+//             throw new Error('Invalid value provided');
+//     }
+// };
+
+
+
+
+
+
+// Define arrays for weekdays and months
+const getRequiredDateRange = (value: string): { dateRange: string, dueFrom: number, dueTo: number } => {
     const today = new Date();
     let startDate: Date;
     let endDate: Date;
@@ -116,7 +178,11 @@ const getRequiredDateRange = (value: string): string => {
     switch (value) {
         case 'Today':
             startDate = new Date(today);
-            return `${formatDate(startDate)}`;
+            return {
+                dateRange: `${formatDate(startDate)}`,
+                dueFrom: startDate.getTime(),
+                dueTo: startDate.getTime(),
+            };
 
         case 'This Week':
             const firstDayOfWeek = new Date(today);
@@ -125,33 +191,38 @@ const getRequiredDateRange = (value: string): string => {
             const lastDayOfWeek = new Date(today);
             lastDayOfWeek.setDate(today.getDate() + (7 - today.getDay()));
             
-            return `${formatDate(firstDayOfWeek)} - ${formatDate(lastDayOfWeek)}`;
+            return {
+                dateRange: `${formatDate(firstDayOfWeek)} - ${formatDate(lastDayOfWeek)}`,
+                dueFrom: firstDayOfWeek.getTime(),
+                dueTo: lastDayOfWeek.getTime(),
+            };
 
         case 'Next Week':
             const firstDayOfNextWeek = new Date(today);
             firstDayOfNextWeek.setDate(today.getDate() + (8 - today.getDay()));
-
-            const lastDayOfNextWeek = new Date(today);
-            lastDayOfNextWeek.setDate(today.getDate() + (14 - today.getDay()));
-
-            return `${formatDate(firstDayOfNextWeek)} - ${formatDate(lastDayOfNextWeek)}`;
+            
+            const lastDayOfNextWeek = new Date(firstDayOfNextWeek);
+            lastDayOfNextWeek.setDate(firstDayOfNextWeek.getDate() + 6);
+            
+            return {
+                dateRange: `${formatDate(firstDayOfNextWeek)} - ${formatDate(lastDayOfNextWeek)}`,
+                dueFrom: firstDayOfNextWeek.getTime(),
+                dueTo: lastDayOfNextWeek.getTime(),
+            };
 
         case 'This Month':
             startDate = new Date(today.getFullYear(), today.getMonth(), 1);
             endDate = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-            return `${formatDate(startDate)} - ${formatDate(endDate)}`;
+            return {
+                dateRange: `${formatDate(startDate)} - ${formatDate(endDate)}`,
+                dueFrom: startDate.getTime(),
+                dueTo: endDate.getTime(),
+            };
 
         default:
             throw new Error('Invalid value provided');
     }
 };
-
-
-
-
-
-
-// Define arrays for weekdays and months
 const weekDays: string[] = ["S", "M", "T", "W", "T", "F", "S"];
 const months: string[] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -165,6 +236,7 @@ export default {
     formatDate4,
     formatDate5,
     getMilliSecondsFromDate,
+    getRequiredDateFormat,
     weekDays,
     getRequiredDateRange,
     months

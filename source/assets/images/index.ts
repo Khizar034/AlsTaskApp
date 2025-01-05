@@ -11,6 +11,7 @@ const Images={
     ClockOrange:require('./clockOrange.png'),
     Completed:require('./completed.png'),
     CompletedSelected:require('./completedSelected.png'),
+    Cross:require('../images/cross.png'),
     CrossFilled:require('./crossFilled.png'),
     CrossOutlined:require('./crossOutlined.png'),
     Edit:require('./edit.png'),
@@ -33,6 +34,7 @@ const Images={
     Success:require('./success.png'),
     Tasks:require('./tasks.png'),
     TermsAndCondition:require('./termsAndCondition.png'),
+    TickRed:require('./TickRed.png')
     
     
 }

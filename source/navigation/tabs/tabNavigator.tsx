@@ -36,7 +36,8 @@ const TabNavigator=()=>{
     return(
         <Tab.Navigator initialRouteName='Home' screenOptions={{
           headerShown:false,
-          tabBarShowLabel:false
+          tabBarShowLabel:false,
+          tabBarHideOnKeyboard:true,
         }}>
             <Tab.Screen name='Home' component={Home}  options={{
           tabBarIcon: ({focused}) => (

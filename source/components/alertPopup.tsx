@@ -93,6 +93,64 @@ export const SimpleAlertMessagePopup: React.FC<SimpleAlertMessagePopupProps> = (
 
 // LOGOUT POPUP
 
+interface StartTaskPopupProps {
+    modalVisible: boolean;    
+    handleClose: () => void;
+    AppModalTitle?: string;            
+    btnText?: string;
+}
+
+export const StartTaskPopup: React.FC<LogoutPopupProps> = ({
+    modalVisible,    
+    handleClose,
+    AppModalTitle,      
+    btnText,
+}) => {
+   
+
+    return (
+        <Modal visible={modalVisible} transparent={true} animationType="fade">
+            <View style={styles.centeredView}>
+                <View style={[styles.modalView]}>
+                <View style={{ alignItems: 'flex-end', position: 'relative' }}>
+
+                    </View>
+                    <View style={{ alignItems: 'center', position: 'relative' }}>
+                        <Text
+                            style={[
+                                styles.modalTitle,
+                                { textAlign: 'center', color: COLORS.Black, fontSize: 16 },
+                            ]}>
+                            {AppModalTitle}
+                        </Text>
+                        <View style={{ height: 20 }} />                        
+                            <TouchableOpacity
+                                style={[
+                                    styles.btnLogout,
+                                ]}
+                                // onPress={handleLogout}
+                                >
+                                <Text style={[styles.btnClose, { fontSize: 14, color: COLORS.White }]}>{btnText ?? "Logout"}</Text>
+                            </TouchableOpacity>                        
+                            {/* Cancel text */}
+                        <View style={{ height: 20 }} />                        
+                            <TouchableOpacity
+                                style={[
+                                    // styles.btnLogout,
+                                ]}
+                                onPress={handleClose}>
+                                <Text style={[styles.btnClose, { fontSize: 14, color: COLORS.Gray1,fontWeight:'600' }]}>Cancel</Text>
+                            </TouchableOpacity>                        
+                    </View>
+                </View>
+            </View>
+        </Modal>
+    );
+};
+
+
+
+// here is 
 interface LogoutPopupProps {
     modalVisible: boolean;
     handleLogout: () => void;

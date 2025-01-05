@@ -1,10 +1,12 @@
 import {
     Image,
     ImageRequireSource,
+    NativeSyntheticEvent,
     Platform,
     StyleSheet,
     Text,
     TextInput,
+    TextInputFocusEventData,
     TouchableOpacity,
     View,
 } from 'react-native';
@@ -37,6 +39,8 @@ interface TextFieldProps {
     numberOfLines?: number;
     required?: boolean;
     maxLength?: number;
+    onFocus?: ((e: NativeSyntheticEvent<TextInputFocusEventData>) => void) | undefined;
+    onBlur?: ((e: NativeSyntheticEvent<TextInputFocusEventData>) => void) | undefined
 }
 
 const TextField = forwardRef(({
@@ -61,7 +65,9 @@ const TextField = forwardRef(({
     titleStyle,
     numberOfLines,
     required,
-    maxLength
+    maxLength,
+    onFocus,
+    onBlur
 }: TextFieldProps, ref: React.Ref<any>) => {
     const [focus, setFocus] = useState(false);
     const inputRef = useRef<TextInput | null>(null);
@@ -92,8 +98,8 @@ const TextField = forwardRef(({
                     keyboardType={keyboardType}
                     editable={editable}
                     secureTextEntry={secureTextEntry}
-                    onFocus={() => setFocus(true)}
-                    onBlur={() => setFocus(false)}
+                    onFocus={onFocus?onFocus:() => setFocus(true)}
+                    onBlur={onBlur?onBlur:() => setFocus(false)}
                     placeholder={placeholder}
                     placeholderTextColor={'#98A1A9'}
                     autoCapitalize={autoCapitalize}

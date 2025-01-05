@@ -1,0 +1,93 @@
+
+import React from 'react';
+import { Image, StyleSheet } from 'react-native';
+import DropDownPicker, { ItemType } from 'react-native-dropdown-picker';
+import Images from '../assets/images';
+
+interface DropdownItem {
+  label: string | undefined;
+  value: string; // Specify the type of value here, you can adjust based on your needs
+  type?:string
+}
+
+type ALSDropdownProps = {
+  items: DropdownItem[];
+  placeholder?: string;
+  defaultValue?: string;
+  type?:string;
+  onChangeItem: (item: DropdownItem) => void;
+  open: boolean; // Add open state prop
+  setOpen: (open: boolean) => void,
+  zIndex:number,
+  isLastIndex?:boolean
+};
+
+const ALSDropdown: React.FC<ALSDropdownProps> = ({
+  items,
+  placeholder,
+  defaultValue,
+  onChangeItem,  
+  type,
+  open,
+  setOpen,
+  zIndex,
+  isLastIndex,
+}) => {
+  // const [open, setOpen] = React.useState(false);
+  const [value, setValue] = React.useState<string | null>(defaultValue || null);
+
+  const onChangeHandler = (item:any) => {        
+    if (typeof item== "object") { 
+      let newItem=item
+      if(type){
+        item.type=type;
+      }
+      onChangeItem(newItem);
+      setValue(newItem.value);
+    }
+  };
+
+  return (
+    <DropDownPicker
+  open={open}
+  value={value}
+  items={items}
+  setOpen={setOpen}
+  setValue={setValue}
+  placeholder={placeholder}
+  style={[styles.style,{ zIndex: zIndex }]}
+  onSelectItem={onChangeHandler}
+  containerStyle={styles.container}
+  dropDownContainerStyle={[styles.dropDownContainerStyle, {marginBottom:isLastIndex?-15:0,}]}
+  TickIconComponent={({ style }) => (
+    <Image source={Images.TickRed} style={styles.tickIconStyle} resizeMode='contain' />
+  )}
+/>
+  );
+};
+
+const styles = StyleSheet.create({
+  style: {
+    width: '95%',
+    borderColor: 'lightgray',
+    marginTop: 5,
+    // zIndex: 67889,
+    alignSelf:'center'
+  },
+  dropDownContainerStyle: {
+    borderColor: 'lightgray',
+    marginTop: 7,
+    marginLeft:8,
+    width: '56%',
+  },
+  tickIconStyle: {
+    width: 20,
+    height: 20,
+    color: 'red',
+  },
+  container: {
+    height: 40,
+  },
+});
+
+export default ALSDropdown;

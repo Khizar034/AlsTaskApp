@@ -12,7 +12,7 @@ import {
 import React, { useContext, useState, forwardRef, useImperativeHandle, useRef, ReactNode } from 'react';
 import COLORS from '../../utils/colors';
 import Chip from '../chip';
-
+import dateUtils from "../../utils/dateUtils";
 interface KeyValuesRowProps {
     keyLeft?: string,
     valueLeft?: string,
@@ -35,33 +35,42 @@ const KeyValuesRow = ({ keyLeft, valueLeft, keyRight, valueRight }: KeyValuesRow
     )
 }
 
-interface TaskListCardProp { title: string,onPress:()=>void }
-const TaskListCard = ({ title,onPress }: TaskListCardProp) => {
+export interface TaskListCardProp { 
+    taskId: string,
+    name: string,
+    status: string,
+    priority: string,
+    recordType: string,
+    recordNo: string,
+    dueDate: string,
+    
+    onPress:()=>void }
+const TaskListCard = ({ taskId,name,onPress,status,priority,recordType,recordNo,dueDate }: TaskListCardProp) => {
 
     return (
         <View style={styles.container}>
             <View style={styles.rowSpaceBetweenCenter}>
                 <View style={{width:"49%"}}>
-                <Text style={[styles.title,]}>{title}</Text>
+                <Text style={[styles.title,]}>{name}</Text>
                 </View>
                 <View style={[styles.rowSpaceBetweenCenter,]}>
-                    <Chip text='Critical' dot />
-                    <Chip text='In Progress' containerStyle={{backgroundColor:COLORS.Orange3}} txtStyles={{color:COLORS.Black,fontWeight:'500'}} />
+                    <Chip text={priority} dot />
+                    <Chip text={status} containerStyle={{backgroundColor:COLORS.Orange3}} txtStyles={{color:COLORS.Black,fontWeight:'500'}} />
                 </View>
             </View>
-                <KeyValuesRow keyLeft='Task ID:' valueLeft='8547' keyRight='Due Date:' valueRight='12 Apr, 2024'/>
-                <KeyValuesRow keyLeft='Record No:' valueLeft='1120242' keyRight='Record Type:' valueRight='Transport'/>
+                <KeyValuesRow keyLeft={'Task ID:'} valueLeft={taskId} keyRight='Due Date:' valueRight={dateUtils.getRequiredDateFormat(dueDate)} />
+                <KeyValuesRow keyLeft='Record No:' valueLeft={recordNo} keyRight='Record Type:' valueRight={recordType}/>
                 {/* <KeyValuesRow keyLeft='APPt Date:' valueLeft='12 Apr, 2024' keyRight='Appt Status:' valueRight='New'/> */}
-                <KeyValuesRow keyLeft='Chasis #:' valueLeft='685476' keyRight='Location:' valueRight='Lahore PAK'/>
+                {/* <KeyValuesRow keyLeft='Chasis #:' valueLeft='685476' keyRight='Location:' valueRight='Lahore PAK'/> */}
                 <View style={[styles.rowSpaceBetweenCenter,{marginTop:10}]}>
                     {
-                    <Chip text='Appt.ID: 54217' containerStyle={{backgroundColor:COLORS.Gray3,marginHorizontal:0}} txtStyles={{color:COLORS.Black,fontWeight:'500'}}/>                        
+                        !dueDate?
+                    <Chip text='Appt.ID: 54217' containerStyle={{backgroundColor:COLORS.Gray3,marginHorizontal:0}} txtStyles={{color:COLORS.Black,fontWeight:'500'}}/>: <View style={{height:8}}/>                       
                     }
                     <TouchableOpacity onPress={onPress}>
                     <Text style={styles.viewDetail}>View details</Text>
                     </TouchableOpacity>
-                </View>
-                
+                </View>                
         </View>
     )
 }
