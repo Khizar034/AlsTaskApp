@@ -117,11 +117,11 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     alignItems: 'center',
     borderRadius: 4,
-    marginTop: 10,
+    marginTop: 15,
   },
   iconStyle: {
-    height: 20,
-    width: 20,
+    height: 21,
+    width: 21,
     resizeMode: 'contain',
   },
   labelStyle: {

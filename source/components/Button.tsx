@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 30,
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderRadius: 5,
   },
   backBtnContainer: {

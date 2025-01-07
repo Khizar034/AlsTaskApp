@@ -1,46 +1,46 @@
-import {StyleSheet} from "react-native"
-import COLORS from "../../utils/colors"
+import {StyleSheet} from 'react-native';
+import COLORS from '../../utils/colors';
 
 const AuthStyles = StyleSheet.create({
-    container: {
-        flex: 1,
-        paddingHorizontal:10,
-        position:'relative',
-    },
-  
-    title:{
-        fontSize:24,
-        alignSelf:'center',
-        color:COLORS.Black,        
-        fontWeight:'500'
-    },
-    subTtile:{
-        fontSize:14,
-        alignSelf:'center',
-        color:COLORS.Gray2,
-        // marginBottom:50
-    },    
-    inputStyles:{
-        backgroundColor:'transparent',
-        borderColor:COLORS.Gray3,
-        borderWidth:1,
-        
-    },
-    forgotTxt:{
-        color:COLORS.Black,
-        fontSize:12,
-        // alignSelf:'flex-end',
-        // marginTop:20,
-        // marginBottom:50
-    },
-    btnTxtStyle:{
-        color:COLORS.White,
-        fontSize:16,
-        fontWeight:'600'        
-    },     
-    fpHavePassword:{color:COLORS.Gray2,fontSize:14},
-    fpHavePasswordContainer:{alignSelf:'center',marginVertical:20}
-})
+  container: {
+    flex: 1,
+    paddingHorizontal: 15,
+    position: 'relative',
+    backgroundColor: COLORS.Gray4,
+  },
+
+  title: {
+    fontSize: 24,
+    alignSelf: 'center',
+    color: COLORS.Black,
+    fontWeight: '500',
+  },
+  subTtile: {
+    fontSize: 14,
+    alignSelf: 'center',
+    color: COLORS.Gray2,
+    // marginBottom:50
+  },
+  inputStyles: {
+    backgroundColor: 'transparent',
+    borderColor: COLORS.Gray3,
+    borderWidth: 1,
+  },
+  forgotTxt: {
+    color: COLORS.Black,
+    fontSize: 12,
+    // alignSelf:'flex-end',
+    // marginTop:20,
+    // marginBottom:50
+  },
+  btnTxtStyle: {
+    color: COLORS.White,
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  fpHavePassword: {color: COLORS.Gray2, fontSize: 14},
+  fpHavePasswordContainer: {alignSelf: 'center', marginVertical: 20},
+});
 export default AuthStyles;
 
 // 1 con=20 pallet
@@ -54,4 +54,4 @@ export default AuthStyles;
 
 // lahore
 
-// 28, 28.50, 29 
+// 28, 28.50, 29

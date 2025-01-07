@@ -1,11 +1,12 @@
 const COLORS = {
   Red1: '#FF0000',
-  
+
   Red: '#CC0000',
   Red2: '#FFADAD',
   Red3: '#F50000',
   Red4: '#F5DDDE',
   Red5: '#ffadad',
+  Red6: '#E30613',
 
   Pink: '#f6d1d1',
 

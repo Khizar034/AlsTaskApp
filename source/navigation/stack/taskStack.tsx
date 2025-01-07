@@ -8,7 +8,9 @@ const Stack = createNativeStackNavigator<TaskStackParamList>();
 
 const TasksStack: React.FC = () => {
   return (
-    <Stack.Navigator screenOptions={{headerShown: false}}>
+    <Stack.Navigator
+      initialRouteName="Tasks"
+      screenOptions={{headerShown: false}}>
       <Stack.Screen name="Tasks" component={Tasks} />
       <Stack.Screen name="TasksDetail" component={TaskDetails} />
     </Stack.Navigator>

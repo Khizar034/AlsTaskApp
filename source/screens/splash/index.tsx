@@ -24,7 +24,7 @@ const Splash: React.FC<SplashScreenProps> = ({navigation}) => {
 
   return (
     <View style={AppStyles.container}>
-      <StatusBar backgroundColor={COLORS.Red3} barStyle="light-content" />
+      <StatusBar backgroundColor={COLORS.Red6} barStyle="light-content" />
       <ImageBackground
         style={AppStyles.jCenterACenter}
         source={Images.Splash}

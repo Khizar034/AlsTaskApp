@@ -111,9 +111,9 @@ const TextField = forwardRef(({
                         >
                             <Image
                                 source={rightIcon}
-                                width={ 20}
+                                width={20}
                                 height={20}
-                                style={{height:20,width:20}}
+                                style={{height:22,width:22}}
                             />
                         </TouchableOpacity>
                     )
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
         backgroundColor: 'white',
         width: '100%',
         height: 50,
-        borderRadius: 10,
+        borderRadius: 8,
         flexDirection: 'row',
         alignItems: 'center',
         borderWidth: 1,

@@ -1,3 +1,4 @@
+import React, {useState, useEffect} from 'react';
 import {
   View,
   Text,
@@ -19,13 +20,14 @@ import Images from '../../assets/images';
 import TaskListCard from '../../components/tasks/TaskListCard';
 import COLORS from '../../utils/colors';
 import TextField from '../../components/TextField';
-import {useState, useEffect} from 'react';
 import Chip from '../../components/chip';
 import dateUtils from '../../utils/dateUtils';
 import {TaskFilterPopup} from '../../components/tasks/TaskFilterPopup';
 import useAuthStore from '../../zustand/stores/authStore';
 import {TaskSortPopup} from '../../components/tasks/TaskSortPopup';
+
 type HomeScreenProps = NativeStackScreenProps<TabParamList, 'Home'>;
+
 const quickFilters = [
   'Today',
   'This Week',
@@ -62,7 +64,7 @@ const rawData = [
     Title: 'Test Name DEF',
     Priority: 'High',
     Status: 'Cancelled',
-    Task_Id: '1542',
+    Task_Id: '1543',
     DueDate: '12 Apr, 2024',
     RecordNo: '1120242',
     RecordType: 'Load',
@@ -71,7 +73,8 @@ const rawData = [
     tripType: 'Pull Container',
   },
 ];
-const Home = ({navigation}: HomeScreenProps) => {
+
+const Home: React.FC<HomeScreenProps> = ({navigation}) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [quickFilter, setQuickFilter] = useState('Today');
   const [sortPopupVisible, setSortPopupVisible] = useState(false);
@@ -87,7 +90,7 @@ const Home = ({navigation}: HomeScreenProps) => {
     setFilterPopupVisible(true);
   };
 
-  const renderQuikcFilters = ({item, index}: {item: string; index: number}) => {
+  const renderQuikcFilters = ({item}: {item: string}) => {
     return (
       <TouchableOpacity onPress={() => setQuickFilter(item)}>
         <Chip
@@ -105,7 +108,7 @@ const Home = ({navigation}: HomeScreenProps) => {
     );
   };
 
-  const renderAgendaList = ({item, index}: any) => {
+  const renderAgendaList = ({item}: any) => {
     return (
       <View style={{marginBottom: 10}}>
         <TaskListCard
@@ -145,6 +148,7 @@ const Home = ({navigation}: HomeScreenProps) => {
           data={quickFilters}
           horizontal
           showsHorizontalScrollIndicator={false}
+          keyExtractor={item => item}
           renderItem={renderQuikcFilters}
         />
       </View>
@@ -171,8 +175,13 @@ const Home = ({navigation}: HomeScreenProps) => {
           />
         </TouchableOpacity>
       </View>
-      <FlatList data={rawData} renderItem={renderAgendaList} />
-
+      <FlatList
+        data={rawData}
+        keyExtractor={item => item.Task_Id}
+        initialNumToRender={10}
+        maxToRenderPerBatch={10}
+        renderItem={renderAgendaList}
+      />
       <TaskSortPopup
         modalVisible={sortPopupVisible}
         handleClose={() => {
