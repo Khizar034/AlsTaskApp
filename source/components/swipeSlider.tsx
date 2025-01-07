@@ -1,0 +1,170 @@
+import React, {useState, useRef} from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Animated,
+  Image,
+  TouchableOpacity,
+} from 'react-native';
+import {PanGestureHandler, State} from 'react-native-gesture-handler';
+import Images from '../assets/images';
+import COLORS from '../utils/colors';
+
+interface SwipeToStartTaskProps {
+  onComplete: () => void;
+  onCancel: () => void;
+}
+
+const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
+  onComplete,
+  onCancel,
+}) => {
+  const [taskStarted, setTaskStarted] = useState(false);
+  const translateX = useRef(new Animated.Value(0)).current;
+
+  const onGestureEvent = Animated.event(
+    [{nativeEvent: {translationX: translateX}}],
+    {useNativeDriver: true},
+  );
+
+  const onHandlerStateChange = (event: any) => {
+    const {state, translationX} = event.nativeEvent;
+
+    if (state === State.END) {
+      if (translationX > 250) {
+        setTaskStarted(true);
+        Animated.timing(translateX, {
+          toValue: 250,
+          duration: 300,
+          useNativeDriver: true,
+        }).start();
+      } else {
+        resetSwipe();
+      }
+    }
+  };
+
+  const resetSwipe = () => {
+    Animated.spring(translateX, {
+      toValue: 0,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const ActionButton: React.FC<{
+    label: string;
+    color: string;
+    width: any;
+    onPress: () => void;
+  }> = ({label, color, width, onPress}) => (
+    <TouchableOpacity
+      style={[styles.actionButton, {backgroundColor: color, width: width}]}
+      onPress={onPress}>
+      <Text
+        style={[
+          styles.actionButtonText,
+          {color: color === COLORS.Red ? COLORS.White : COLORS.Gray},
+        ]}>
+        {label}
+      </Text>
+    </TouchableOpacity>
+  );
+
+  return (
+    <View style={styles.container}>
+      {taskStarted ? (
+        <View style={styles.successContainer}>
+          <ActionButton
+            label="Cancel"
+            color={COLORS.White}
+            width={'42%'}
+            onPress={() => {
+              setTaskStarted(false);
+              resetSwipe();
+              onCancel();
+            }}
+          />
+          <ActionButton
+            label="Complete"
+            width={'54%'}
+            color={COLORS.Red}
+            onPress={() => {
+              onComplete();
+            }}
+          />
+        </View>
+      ) : (
+        <View style={styles.swipeContainer}>
+          <PanGestureHandler
+            onGestureEvent={onGestureEvent}
+            onHandlerStateChange={onHandlerStateChange}>
+            <Animated.View
+              style={[styles.swipeButton, {transform: [{translateX}]}]}>
+              <Image source={Images.SwipeArrow} style={styles.swipeArrow} />
+            </Animated.View>
+          </PanGestureHandler>
+          <Text style={styles.instructionText}>Swipe to Start this Task</Text>
+        </View>
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    width: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginVertical: 25,
+  },
+  successContainer: {
+    flexDirection: 'row',
+    width: '100%',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  swipeContainer: {
+    flexDirection: 'row',
+    width: '100%',
+    height: 55,
+    backgroundColor: '#fff',
+    borderWidth: 2,
+    borderColor: 'red',
+    borderRadius: 10,
+    alignItems: 'center',
+    padding: 5,
+  },
+  swipeButton: {
+    width: 45,
+    height: 45,
+    backgroundColor: 'red',
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  swipeArrow: {
+    height: 33,
+    width: 33,
+  },
+  instructionText: {
+    flex: 1,
+    color: 'red',
+    fontSize: 16,
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+  actionButton: {
+    height: 50,
+    borderRadius: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  actionButtonText: {
+    fontSize: 15,
+    fontWeight: '500',
+  },
+});
+
+export default SwipeToStartTask;

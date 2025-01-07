@@ -70,9 +70,9 @@ const styles = StyleSheet.create({
     container: {
         backgroundColor: COLORS.White,
         borderRadius: 15,
-        paddingHorizontal: 7,
-        width: '95%',
-        paddingVertical: 20,
+        paddingHorizontal: 11,
+        width: '96%',
+        paddingVertical: 18,
         alignSelf: 'center'
         // alignItems: 'center',
     },
