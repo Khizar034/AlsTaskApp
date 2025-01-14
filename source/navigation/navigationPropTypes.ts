@@ -1,4 +1,4 @@
-import { NavigatorScreenParams } from '@react-navigation/native';
+import {NavigatorScreenParams} from '@react-navigation/native';
 
 
 // Define the types for the Task stack
@@ -28,5 +28,3 @@ export type RootStackParamList = {
   TermsAndCondition:undefined
   // here my privacy policy etc file will take place
 };
-
-

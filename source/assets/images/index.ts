@@ -1,4 +1,4 @@
-import Splash from "../../screens/splash";
+import Splash from '../../screens/splash';
 
 const Images={
     AddFilled:require('./addFilled.png'),

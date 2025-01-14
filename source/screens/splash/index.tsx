@@ -40,11 +40,12 @@ const Splash = ({ navigation }: SplashScreenProps) => {
 export default Splash;
 
 const AppStyles = StyleSheet.create({
-    container: {
-        flex: 1
-    },
-    jCenterACenter: {
-        justifyContent: 'center',
-        alignItems: 'center'
-    }
-})
+  container: {
+    flex: 1,
+  },
+  jCenterACenter: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+});

@@ -1,5 +1,8 @@
-import {NavigationContainer, NavigatorScreenParams } from '@react-navigation/native';
-import { createNativeStackNavigator, } from '@react-navigation/native-stack';
+import React from 'react';
+import {
+  NavigationContainer,
+} from '@react-navigation/native';
+import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import * as navigationPropTypes from './navigationPropTypes';
 import Splash from '../screens/splash';
 import TabNavigator from './tabs/tabNavigator';
@@ -9,7 +12,8 @@ import Login from '../screens/auth/login';
 import TermsAndCondition from '../screens/profile/termsAndCondition';
 import PrivacyPolicy from '../screens/profile/privacyPolicy';
 
-const Stack = createNativeStackNavigator<navigationPropTypes.RootStackParamList>();
+const Stack =
+  createNativeStackNavigator<navigationPropTypes.RootStackParamList>();
 
 const AppNavigator=()=>{
     return(

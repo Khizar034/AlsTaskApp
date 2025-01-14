@@ -1,10 +1,13 @@
-import React from "react";
-import AppNavigator from "./source/navigation";
+import React from 'react';
+import {GestureHandlerRootView} from 'react-native-gesture-handler';
+import AppNavigator from './source/navigation';
 
-const App=()=>{
+const App: React.FC = () => {
   return (
-    <AppNavigator />
-  )
-}
+    <GestureHandlerRootView style={{flex: 1}}>
+      <AppNavigator />
+    </GestureHandlerRootView>
+  );
+};
 
-export default App
+export default App;
