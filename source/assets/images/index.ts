@@ -33,6 +33,7 @@ const Images={
     Splash:require('./splash.png'),
     Success:require('./success.png'),
     Tasks:require('./tasks.png'),
+    TasksRed:require('./tasksRed.png'),
     TermsAndCondition:require('./termsAndCondition.png'),
     TickRed:require('./TickRed.png')
     

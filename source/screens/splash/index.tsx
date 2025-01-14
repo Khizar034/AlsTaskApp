@@ -5,15 +5,17 @@ import COLORS from "../../utils/colors";
 import Images from "../../assets/images";
 import { useEffect } from "react";
 import storageService from "../../utils/storageUtils";
+import useAuthStore from "../../zustand/stores/authStore";
 
 type SplashScreenProps = NativeStackScreenProps<RootStackParamList, 'Splash'>;
 
 const Splash = ({ navigation }: SplashScreenProps) => {
+    const { user, LogoutUser } = useAuthStore();
 
     useEffect(() => {
         const timeout = setTimeout(async () => {
            const userToken =await storageService.getItem("userToken")
-           if(userToken){
+           if(userToken && user){
                navigation.replace("Main");
            }
            else{
@@ -22,10 +24,7 @@ const Splash = ({ navigation }: SplashScreenProps) => {
         }, 2000);
         return () => clearTimeout(timeout);
     }, [navigation]);
-    const btnPress = () => {
-        navigation.replace("Login")
-    }
-
+   
     return (
         <>
             <StatusBar backgroundColor={COLORS.Red3} />

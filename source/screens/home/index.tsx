@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   FlatList,
   Modal,
+  SafeAreaView,
 } from 'react-native';
 import {
   NativeStackNavigationProp,
@@ -19,7 +20,7 @@ import Images from '../../assets/images';
 import TaskListCard, { TaskListCardProp } from '../../components/tasks/TaskListCard';
 import COLORS from '../../utils/colors';
 import TextField from '../../components/TextField';
-import {useState, useEffect, useMemo} from 'react';
+import {useState, useEffect, useMemo, useCallback} from 'react';
 import Chip from '../../components/chip';
 import dateUtils from '../../utils/dateUtils';
 import {TaskFilterPopup} from '../../components/tasks/TaskFilterPopup';
@@ -27,7 +28,16 @@ import useAuthStore from '../../zustand/stores/authStore';
 import {TaskSortPopup} from '../../components/tasks/TaskSortPopup';
 import useTaskStore, {AgendaFilterTypes} from '../../zustand/stores/tasksStore';
 import Loader from '../../components/loader';
+import { debounce } from '../../utils/performanceUtils';
+import storageService from '../../utils/storageUtils';
+import { RouteProp } from '@react-navigation/native';
+
+// type HomeScreenProps = NativeStackScreenProps<TabParamList, 'Home'>;
+
 type HomeScreenProps = NativeStackScreenProps<TabParamList, 'Home'>;
+  // route: RouteProp<TabParamList, 'Home'>;
+
+
 const quickFilters = [
   'Today',
   'This Week',
@@ -35,44 +45,6 @@ const quickFilters = [
   'This Month',
   'Custom',
 ];
-// const rawData = [
-//   {
-//     type: 'simple',
-//     Title: 'Test Name ABC',
-//     Priority: 'Critical',
-//     Status: 'In Progress',
-//     Task_Id: '8547',
-//     DueDate: '12 Apr, 2024',
-//     RecordNo: '1120242',
-//     RecordType: 'Transport',
-//   },
-//   {
-//     type: 'Appointment',
-//     Title: 'Test Name XYZ',
-//     Priority: 'High',
-//     Status: 'Cancelled',
-//     Task_Id: '1542',
-//     DueDate: '12 Apr, 2024',
-//     RecordNo: '1120242',
-//     RecordType: 'Load',
-//     ApptDate: '12 Apr, 2024',
-//     ApptStatus: 'New',
-//     ApptId: '',
-//   },
-//   {
-//     type: 'Move',
-//     Title: 'Test Name DEF',
-//     Priority: 'High',
-//     Status: 'Cancelled',
-//     Task_Id: '1534',
-//     DueDate: '12 Apr, 2024',
-//     RecordNo: '1120242',
-//     RecordType: 'Load',
-//     ChasisNo: '685476',
-//     Location: 'Lahore PAK',
-//     tripType: 'Pull Container',
-//   },
-// ];
 
 const Home = ({navigation}: HomeScreenProps) => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -80,57 +52,54 @@ const Home = ({navigation}: HomeScreenProps) => {
   const [sortPopupVisible, setSortPopupVisible] = useState(false);
   const [filterPopupVisible, setFilterPopupVisible] = useState(false);
   const [sortBy, setSortBy] = useState('Assigned (Newest first)');
-  const {user, LogoutUser} = useAuthStore();
-  const {isLoading, error, logiTasks, AgendaFilters, tasks} = useTaskStore();
+  const { isLoading:userLoading, error:userDetailError, user, LogoutUser } = useAuthStore();
+
+  const {isLoading, error, logiTasks, AgendaFilters, agendaTasks} = useTaskStore();
   const [filters, setFilters] = useState(AgendaFilters);
   const [isInputFocused, setInputFocused] = useState(false);
-  // const [text, setText] = useState(false);
+  // show hide tab
+  const [isVisible, setIsVisible] = useState(true);
+
+  const getTasks = async (search: string) => {            
+    await logiTasks(
+      {
+        userId: '4846669130204072129',
+        dueFrom: quickFilter !== 'Custom' ? dateUtils.getRequiredDateRange(quickFilter).dueFrom.toString() : '',
+        dueTo: quickFilter !== 'Custom' ? dateUtils.getRequiredDateRange(quickFilter).dueTo.toString() : '',
+        searchFor: search,
+        sortBy: sortBy,
+        filters: filters,
+      },
+      () => {
+        // console.log('API call succeeded');
+        // navigation.navigate("")
+      },
+    );
+  };
+
+  const debouncedGetTasks = useCallback(debounce((search: string) => {
+    getTasks(search);
+  }, 300), []);
 
   useEffect(() => {
-    // console.log("getTasks Payload is ",{
-    //     userId:user?.userId,
-    //     dueFrom:quickFilter !== "Custom" && dateUtils.getRequiredDateRange(quickFilter).dueFrom,
-    //     dueTo:quickFilter !== "Custom" && dateUtils.getRequiredDateRange(quickFilter).dueTo,
-    //     searchFor:'',
-    //     sortBy:sortBy,
-    //     filters:filters,
-    // });
-    // console.log("user is ",user);
-
-    const getTasks = async () => {
-      // userId:user?.userId,
-      await logiTasks(
-        {
-          userId: '4846669130204072129',
-          dueFrom:
-            quickFilter !== 'Custom'
-              ? dateUtils.getRequiredDateRange(quickFilter).dueFrom.toString()
-              : '',
-          dueTo:
-            quickFilter !== 'Custom'
-              ? dateUtils.getRequiredDateRange(quickFilter).dueTo.toString()
-              : '',
-          searchFor: searchTerm,
-          sortBy: sortBy,
-          filters: filters,
-        },
-        () => {
-          console.log('api call succeeded');
-        },
-      );
-    };
-    getTasks();
-  }, [sortBy, filters, quickFilter,searchTerm]);
+    
+    if(searchTerm) {
+      debouncedGetTasks(searchTerm);
+    } else {
+      getTasks('');
+    }
+  }, [searchTerm, debouncedGetTasks,quickFilter, sortBy, filters,user]);
+  
   const sortClickHandler = () => {
     setSortPopupVisible(true);
   };
-
   const appliedFilterKeys = useMemo(() => {
     return Object.keys(filters).filter(key => filters[key] !== '');
   }, [filters]);
 
   const filterClickHandler = () => {
     setFilterPopupVisible(true);
+    
   };
 
   const renderQuikcFilters = ({item, index}: {item: string; index: number}) => {
@@ -150,13 +119,19 @@ const Home = ({navigation}: HomeScreenProps) => {
       </TouchableOpacity>
     );
   };
+  
 
   const renderAgendaList = ({item, index}: {item:TaskListCardProp,index:number}) => {
     return (
-      <View style={{marginBottom: 10}}>
+      <View style={{marginBottom: 5}}>        
+        {/* <Text style={{color:'#000'}}></Text> */}
         <TaskListCard 
           name={item.name} 
-          onPress={() => {}}
+          onPress={() => {navigation.navigate('Tasks', {
+            screen: 'TasksDetail', params: {
+              taskId:'abc'
+            }
+        });}}
           status={item.status}
           priority={item.priority}
           recordType={item.recordType}
@@ -167,7 +142,7 @@ const Home = ({navigation}: HomeScreenProps) => {
       </View>
     );
   };
-
+// checking for Object is empty (mean it's all keys have no value)
   const areFiltersEmpty = (filters: AgendaFilterTypes) => {
     return Object.values(filters).every(value => value === '');
   };
@@ -185,8 +160,7 @@ const Home = ({navigation}: HomeScreenProps) => {
         <Text style={{color: '#000'}}>{filters[item]}</Text>
         <TouchableOpacity
           onPress={() => {
-            resetFilter(item);
-            // here i wanna reset value to '' of the clicked filter
+            resetFilter(item);            
           }}>
           <Image
             source={Images.Cross}
@@ -211,6 +185,7 @@ const Home = ({navigation}: HomeScreenProps) => {
 
   return (
     <View style={styles.container}>
+    <SafeAreaView />
       {isLoading && <Loader loading={isLoading} />}
       <View style={{height: 20}} />
       <View style={styles.rowStart}>
@@ -259,7 +234,7 @@ const Home = ({navigation}: HomeScreenProps) => {
         ]}>
         <Text style={styles.taskCountLabel}>
           {' '}
-          {tasks?.length} results found
+          {agendaTasks?.length} results found
         </Text>
         <TouchableOpacity
           style={styles.rowEndCenter}
@@ -299,7 +274,7 @@ const Home = ({navigation}: HomeScreenProps) => {
       }
       
       <FlatList
-        data={tasks ? tasks : []}
+        data={agendaTasks ? agendaTasks : []}
         renderItem={renderAgendaList}
         keyExtractor={(item, index) => item.taskId?item.taskId:index.toString()}
       />

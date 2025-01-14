@@ -8,6 +8,7 @@ import TextField from "../../components/TextField";
 import Button from "../../components/Button";
 import AuthStyles from "./authStyles";
 import useAuthStore from "../../zustand/stores/authStore";
+import Loader from "../../components/loader";
 
 
 export type LoginScreenProps = NativeStackScreenProps<RootStackParamList,'Login'>;
@@ -35,21 +36,17 @@ const Login=({navigation}:LoginScreenProps)=>{
           })
         }
     }
-
-    if(isLoading){
-        return(
-            <Text>Loading...</Text>
-        )
-    }
+    
     return(
         <View style={AuthStyles.container}>
         <SafeAreaView />
+      {isLoading && <Loader loading={isLoading} />}
         <StatusBar backgroundColor={"#c3c3c3"} />        
         <Image source={Images.alSharqiLogo} width={250} height={120} style={{alignSelf: "center",height:120,width:230,marginVertical:20}} resizeMode="contain"/>                
         <Text style={AuthStyles.title}>Welcome back!</Text>        
-        <Text style={[AuthStyles.subTtile,{marginBottom:errorShown?30:60}]}>Sign in to get started</Text>        
+        <Text style={[AuthStyles.subTtile,{marginBottom:error?30:60}]}>Sign in to get started</Text>        
         {
-           errorShown &&  <Text style={[AuthStyles.subTtile,{color:COLORS.Red}]}>Invalid user name or password</Text>
+           error &&  <Text style={[AuthStyles.subTtile,{color:COLORS.Red,marginBottom:error?30:0}]}>Invalid user name or password</Text>
         }
         <TextField
             placeholder="Enter user name"

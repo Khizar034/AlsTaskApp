@@ -4,6 +4,7 @@ interface StorageService {
     getItem(key: string): Promise<any | null>; // Adjust the return type as needed
     setItem(key: string, value: any): Promise<string>; // Adjust the value type as needed
     removeItem(key: string): Promise<string>;
+    clearAll(): Promise<string>;
 }
 
 const storageService: StorageService = {
@@ -44,6 +45,18 @@ const storageService: StorageService = {
                 });
         });
     },
+    clearAll(): Promise<string> {
+        return new Promise((resolve, reject) => {
+            AsyncStorage.clear()
+                .then(() => {
+                    resolve("Clear Succeeded");
+                })
+                .catch(error => {
+                    reject(error);
+                });
+        });
+    },
+    
 };
 
 export default storageService;

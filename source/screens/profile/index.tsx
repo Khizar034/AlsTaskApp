@@ -1,38 +1,62 @@
-import { View } from "react-native";
-import { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ProfileDrawerParamList } from "../../navigation/navigationPropTypes";
-import { DrawerScreenProps } from "@react-navigation/drawer";
-import { ProfilePopup } from "../../components/profile/profileSidePopup";
-import { useEffect, useState } from "react";
+import {
+    NativeStackScreenProps
+} from '@react-navigation/native-stack';
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { LogoutPopup } from '../../components/alertPopup';
+import Loader from '../../components/loader';
+import { ProfilePopup } from '../../components/profile/profileSidePopup';
+import { TabParamList } from '../../navigation/navigationPropTypes';
+import storageService from '../../utils/storageUtils';
+import useAuthStore from '../../zustand/stores/authStore';
 
-// type ProfileScreenProps = DrawerScreenProps<ProfileDrawerParamList, 'Profile'>;
-type ProfileScreenProps = DrawerScreenProps<ProfileDrawerParamList, 'Profile'>;
+type ProfileScreenProps = NativeStackScreenProps<TabParamList, 'Profile'>;
 
-const Profile = ({ navigation }: ProfileScreenProps) => {
-    const [isModalVisible, setModalVisible] = useState(true); // Default to true to show the modal
+const Profile = ({navigation}: ProfileScreenProps) => {
+  const [isModalVisible, setModalVisible] = useState(true);
+  const [isConfirm, setIsConfirm] = useState(false);
+  const {isLoading, user, LogoutUser} = useAuthStore();
 
-    useEffect(() => {
-        setModalVisible(true)
-        // Set modal visibility when navigating to this screen
-        const unsubscribe = navigation.addListener('focus', () => {
-            setModalVisible(true); // Show the modal when screen is focused
-        });
+  useEffect(() => {
+    setModalVisible(true);
+    const unsubscribe = navigation.addListener('focus', () => {
+      setModalVisible(true);
+    });
+    return unsubscribe;
+  }, [navigation]);
 
-        return unsubscribe; // Cleanup subscription on unmount
-    }, [navigation]);
-
-    return (
-        <View style={{ flex: 1 }}>
-            <ProfilePopup
-                backPress={() => {
-                    setModalVisible(false); // Hide modal on back press
-                    navigation.goBack();
-                }}
-                modalVisible={isModalVisible} // Pass the modal visibility state if you want to use it
-                // logoutClickHandler={()}
-            />
-        </View>
-    );
-}
+  const confirmationHandler = () => setIsConfirm(!isConfirm);
+  const hideMainModal=()=>setModalVisible(false)
+  const logout = async () => {
+    setIsConfirm(false);
+    await LogoutUser({}, () => {
+      const mainNavigator = navigation.getParent();
+      mainNavigator?.replace('Splash');
+      storageService.clearAll();
+    });
+  };
+  return (
+    <View style={{flex: 1}}>
+      {isLoading && <Loader loading={isLoading} />}
+      <ProfilePopup
+        backPress={() => {
+            hideMainModal()
+          navigation.goBack();
+        }}
+        confirmationHandler={confirmationHandler}
+        modalVisible={isModalVisible}
+        navigationHandler={hideMainModal}
+      />
+      <LogoutPopup
+        modalVisible={isConfirm}
+        handleClose={() => {
+          setIsConfirm(false);
+        }}
+        handleLogout={logout}
+        AppModalTitle={`Logout of ${user?.name}`}
+      />
+    </View>
+  );
+};
 
 export default Profile;

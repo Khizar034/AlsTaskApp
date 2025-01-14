@@ -1,106 +1,113 @@
-import {StyleSheet, Text, View, Image,Platform, ImageSourcePropType} from 'react-native';
-import React from 'react';
-import {NavigationContainer, NavigatorScreenParams } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import * as navigationPropTypes from '../navigationPropTypes';
-import { useLinkBuilder, useTheme } from '@react-navigation/native';
-import {  PlatformPressable } from '@react-navigation/elements';
+import React, { useCallback, useEffect } from 'react';
+import {
+  Image,
+  StyleSheet,
+  TouchableOpacity
+} from 'react-native';
 import Home from '../../screens/home';
 import Notifications from '../../screens/notifications';
-import Profile from '../../screens/profile';
-import Tasks from '../../screens/tasks/Tasks';
+import * as navigationPropTypes from '../navigationPropTypes';
+// import Profile from '../../screens/profile';
 import Images from '../../assets/images';
+// import Tasks from '../../screens/tasks/Tasks';
 import COLORS from '../../utils/colors';
-import DrawerNavigator from '../drawer/drawerNavigator';
-import ProfileStack from '../stack/profileStack';
-
+import Profile from '../../screens/profile';
+import useTaskStore from '../../zustand/stores/tasksStore';
+import TaskStack from '../stack/taskStack';
 
 const Tab = createBottomTabNavigator<navigationPropTypes.TabParamList>();
 
-  const CustomTabNavigator = ({icon, label, focused}:{icon:(ImageSourcePropType | undefined), label:String, focused:boolean}) => {
-    return (
-      <View style={[styles.mainContainer]}>
-        <Image
-          source={icon}
-          style={[styles.iconStyle, {tintColor: focused ? COLORS.Red : COLORS.Gray}]}
-        />
-        <Text style={[styles.labelStyle, {color: focused ? COLORS.Red : COLORS.Gray}]}>
-          {label}
-        </Text>
-      </View>
-    );
-  };
+type tabNamesType = {
+  Home: string;
+  Tasks: string;
+  Notifications: string;
+  Profile: string;
+  [key: string]: string;
+};
+const tabName: tabNamesType = {
+  Home: 'Home',
+  Tasks: 'Tasks',
+  Notifications: 'Notifications',
+  Profile: 'Profile',
+};
 
-const TabNavigator=()=>{
-    return(
-        <Tab.Navigator initialRouteName='Home' screenOptions={{
-          headerShown:false,
-          tabBarShowLabel:false,
-          tabBarHideOnKeyboard:true,
-        }}>
-            <Tab.Screen name='Home' component={Home}  options={{
-          tabBarIcon: ({focused}) => (
-            <CustomTabNavigator
-              focused={focused}
-              icon={Images.Home}
-              label={'Home'}
-              
-            />
-          ),
-          tabBarShowLabel:false,
-        }}
-      />
-            
-            <Tab.Screen name='Tasks' component={Tasks} 
-            options={{
-              tabBarIcon: ({focused}) => (
-                <CustomTabNavigator
-                  focused={focused}
-                  icon={Images.Tasks}
-                  label={'Tasks'}
-                  
-                />
-              ),
-              tabBarShowLabel:false,
-            }}
-            />
-            <Tab.Screen name='Notifications' component={Notifications} options={{
-          tabBarIcon: ({focused}) => (
-            <CustomTabNavigator
-              focused={focused}
-              icon={Images.Notifications}
-              label={'Notifications'}
+export const tabBarStyle = {borderTopLeftRadius: 15, borderTopRightRadius: 15};
+
+export default function TabNavigator() {
+  const getTabLabel = (name: string) => tabName[name] || '';
+  const {agendaTasks,}=useTaskStore()
+
+  const navigateToRoute = (navigation:any,name: keyof navigationPropTypes.TabParamList) => {
+    navigation.navigate(name);
+  };
+ 
+
+  return (
+    <Tab.Navigator
+      initialRouteName="Home"
+      // options={({ route }) => ({
+      //   tabBarStyle: { display: route?.name === 'TasksDetail' ? 'none' : 'flex' },
+      // })}
+      screenOptions={({route, navigation}) => ({
+        headerShown: false,
+        tabBarLabel: getTabLabel(route.name),        
+        tabBarHideOnKeyboard:true,
+        tabBarStyle: [
+          {            
+            alignItems: 'center',
+            ...tabBarStyle,
+          },
+        ],
+        
+        tabBarActiveTintColor: COLORS.Red,
+        tabBarIcon: ({focused}) => {
+          let iconName;
+          switch (route.name) {
+            case 'Home':
+              iconName = Images.Home;
+              break;
+            case 'Tasks':
+              iconName = Images.Tasks;
+              break;
+            case 'Notifications':
+              iconName = Images.Notifications;
+              break;
+            case 'Profile':
+              iconName = Images.Profile;
+              break;
+            default:
+              break;
+          }
+const screenName = route.name as keyof navigationPropTypes.TabParamList;
+          return (
+            <TouchableOpacity onPress={() => navigateToRoute(navigation,screenName)}>              
+              <Image
+                source={iconName}
+                style={[
+                  styles.iconStyle,
+                  {tintColor: focused ? COLORS.Red : COLORS.Gray},
+                ]}
               />
-            ),
-            tabBarShowLabel:false,
-            tabBarBadge: "4",
-            tabBarBadgeStyle: {
-              color: COLORS.White,
-              backgroundColor: COLORS.Red3,                                          
-            },
-        }}/>
-            <Tab.Screen name='Profile' component={ProfileStack} options={{
-          tabBarIcon: ({focused}) => (
-            <CustomTabNavigator
-              focused={focused}
-              icon={Images.Profile}
-              label={'Profile'}
-              
-            />
-          ),
-          tabBarShowLabel:false,          
-        }}/>
-        </Tab.Navigator>
-    )
+            </TouchableOpacity>
+          );
+        },
+      })}
+      >
+      <Tab.Screen name="Home" component={Home}       />
+      <Tab.Screen name="Tasks" component={TaskStack} />
+      <Tab.Screen name="Notifications" component={Notifications}  
+                  options={agendaTasks?.length ? {tabBarBadge:agendaTasks.length}:{}}/>
+      <Tab.Screen name="Profile" component={Profile} />
+    </Tab.Navigator>
+  );
 }
-export default TabNavigator;
 
 const styles = StyleSheet.create({
   mainContainer: {
     height: '100%',
     width: 60,
-    justifyContent:'flex-end',
+    justifyContent: 'flex-end',
     alignItems: 'center',
     borderRadius: 4,
     marginTop: 10,
@@ -112,7 +119,5 @@ const styles = StyleSheet.create({
   },
   labelStyle: {
     fontSize: 10,
-    // fontFamily: fonts.PSBo,
-    // marginTop: 5,
   },
 });

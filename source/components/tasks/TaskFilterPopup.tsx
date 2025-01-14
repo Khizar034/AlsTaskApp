@@ -22,6 +22,7 @@ import Button from '../Button';
 import ALSDropdown from '../dropdown';
 import { capitalizeWords } from '../../utils/stringUtils';
 const filtersArray = ['status', 'priority', 'recordType'];
+const tasksFilterArray = ['priority','recordType',''];
 
 interface TaskFilterPopupProps {
   modalType?: string;
@@ -29,6 +30,7 @@ interface TaskFilterPopupProps {
   handleClose: () => void;
   selectedFilters: {status: string; priority: string; recordType: string};
   modalStyle?: StyleProp<ViewStyle>;
+  cameFrom?:string, // i changed this
   onApplyFilter: (option: {
     status: string;
     priority: string;
@@ -49,6 +51,7 @@ export const TaskFilterPopup: React.FC<TaskFilterPopupProps> = ({
   handleClose,
   selectedFilters,
   modalStyle,
+  cameFrom,
   onApplyFilter,
 }) => {
   const [filtersValue, setFiltersValue] = useState(selectedFilters);
@@ -65,7 +68,12 @@ export const TaskFilterPopup: React.FC<TaskFilterPopupProps> = ({
     handleClose();
   };
   const clearAllClickHanlder=()=>{
-Alert.alert("LogiTasks","Clear the Filters")
+// Alert.alert("LogiTasks","Clear the Filters")
+onApplyFilter({  
+    status: '',
+    priority:'',
+    recordType:'',
+})
   };
 
   const handleDropdownChange = (item: {
@@ -95,6 +103,8 @@ Alert.alert("LogiTasks","Clear the Filters")
     // Handle the selection as needed
   };
   const getDropdownItems = (type: string) => {
+    // console.log("type is ",type);
+    
     switch (type) {
       case 'status':      
         return [
@@ -159,7 +169,7 @@ Alert.alert("LogiTasks","Clear the Filters")
               setOpenDropdown(null); // Close dropdown
             }
           }}
-          isLastIndex={index == filtersArray.length - 1}
+          isLastIndex={index == filtersArray.length - 1}          
           zIndex={openDropdown === index ? 1000 - index : 1} // Assign higher zIndex to the active dropdown
         />
       </View>
@@ -218,7 +228,7 @@ Alert.alert("LogiTasks","Clear the Filters")
               </View>
             ))} */}
             <FlatList 
-            data={filtersArray}
+            data={cameFrom=="Tasks"?tasksFilterArray:filtersArray}
             keyExtractor={(item,index)=>item}
             renderItem={renderFilterItem}
             />
