@@ -11,30 +11,30 @@ import useAuthStore from "../../zustand/stores/authStore";
 import Loader from "../../components/loader";
 
 
-export type LoginScreenProps = NativeStackScreenProps<
-  RootStackParamList,
-  'Login'
->;
+export type LoginScreenProps = NativeStackScreenProps<RootStackParamList,'Login'>;
 
-const Login: React.FC<LoginScreenProps> = ({navigation}) => {
-  const {isLoading, error, LoginUser} = useAuthStore();
-  const [name, setName] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [errorShown, setErrorShown] = useState(false);
+const Login=({navigation}:LoginScreenProps)=>{    
+    
+    const { isLoading, error,LoginUser  } =useAuthStore()
+    const [name,setName]=useState('')
+    const [password,setPassword]=useState('')
+    const [showPassword,setShowPassword]=useState(false)
+    const [errorShown, setErrorShown] = useState(false);
 
-  const checkValidity = () => {
-    if (!name || !password) {
-      // setError('Invalid user name or password')
-      return false;
-    } else return true;
-  };
-
-  const signInClickHandler = async () => {
-    if (checkValidity()) {
-      const result = await LoginUser(name, password, () => {
-        navigation.replace('Main');
-      });
+    const checkValidity = () => {
+        if (!name || !password) {
+            // setError('Invalid user name or password')
+            return false
+        }
+        else return true
+    }
+    
+    const signInClickHandler=async()=>{
+        if(checkValidity()){            
+          const result=await  LoginUser(name,password,() => {                        
+            navigation.replace('Main'); 
+          })
+        }
     }
     
     return(
@@ -72,17 +72,14 @@ const Login: React.FC<LoginScreenProps> = ({navigation}) => {
         <TouchableOpacity  onPress={() => navigation.navigate('ForgotPassword')}>
             <Text style={AuthStyles.forgotTxt}>Forget password</Text>
         </TouchableOpacity>
-      </View>
-
-      <Button
-        title="Sign in"
-        btnStyle={{}}
-        onPress={signInClickHandler}
-        disabled={!checkValidity()}
-        textStyle={AuthStyles.btnTxtStyle}
-      />
+        </View>
+        
+        <Button title="Sign in" btnStyle={{}} onPress={signInClickHandler}
+            disabled={!checkValidity()}
+            textStyle={AuthStyles.btnTxtStyle} />        
     </View>
     )
 }
-};
+
 export default Login;
+
