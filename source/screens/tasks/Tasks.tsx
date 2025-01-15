@@ -1,5 +1,6 @@
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useMemo, useState,useCallback} from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import {
   FlatList,
   Image,
@@ -130,7 +131,9 @@ const Tasks = ({navigation}: TasksScreenProps) => {
   };
 
   const appliedFilterKeys = useMemo(() => {
-    return Object.keys(filters).filter(key => filters[key] !== '');
+    if(filters){      
+      return Object.keys(filters).filter(key => filters[key] !== '');
+    }
   }, [filters]);
 
   const filterClickHandler = () => {
@@ -181,7 +184,9 @@ const Tasks = ({navigation}: TasksScreenProps) => {
   };
 
   const areFiltersEmpty = (filters: AgendaFilterTypes) => {
-    return Object.values(filters).every(value => value === '');
+    if(filters){
+      return Object.values(filters).every(value => value === '');
+    }
   };
 
   const renderAppliedFilter = ({
@@ -312,7 +317,7 @@ const Tasks = ({navigation}: TasksScreenProps) => {
                 {marginVertical: 10, paddingHorizontal: 5},
               ]}>
               <FlatList
-                data={appliedFilterKeys}
+                data={appliedFilterKeys?appliedFilterKeys:[]}
                 keyExtractor={(item, index) => item}
                 renderItem={renderAppliedFilter}
                 horizontal

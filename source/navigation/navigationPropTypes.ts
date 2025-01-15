@@ -4,7 +4,7 @@ import {NavigatorScreenParams} from '@react-navigation/native';
 // Define the types for the Task stack
 export type TaskStackParamList = {
   Task: undefined;
-  TasksDetail: { taskId: string }; // Example parameter for TaskDetail screen
+  TasksDetail: { taskId: string,cameFrom?:string }; // Example parameter for TaskDetail screen
 };
 
 

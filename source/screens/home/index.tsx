@@ -101,6 +101,7 @@ const Home = ({navigation}: HomeScreenProps) => {
     setFilterPopupVisible(true);
     
   };
+  
 
   const renderQuikcFilters = ({item, index}: {item: string; index: number}) => {
     return (
@@ -120,6 +121,18 @@ const Home = ({navigation}: HomeScreenProps) => {
     );
   };
   
+  const navigationHandler=()=>{
+  //   navigation.reset({
+  //     index: 0,
+  //     routes: [{ name: 'TasksDetail' }],
+  // });
+  navigation.navigate('Tasks', {
+    screen: 'TasksDetail', params: {
+      taskId:'abc',
+      cameFrom:'agenda'
+    }
+})
+}
 
   const renderAgendaList = ({item, index}: {item:TaskListCardProp,index:number}) => {
     return (
@@ -127,11 +140,12 @@ const Home = ({navigation}: HomeScreenProps) => {
         {/* <Text style={{color:'#000'}}></Text> */}
         <TaskListCard 
           name={item.name} 
-          onPress={() => {navigation.navigate('Tasks', {
-            screen: 'TasksDetail', params: {
-              taskId:'abc'
-            }
-        });}}
+          onPress={navigationHandler}
+        //   onPress={() => {navigation.navigate('Tasks', {
+        //     screen: 'TasksDetail', params: {
+        //       taskId:'abc'
+        //     }
+        // })}}
           status={item.status}
           priority={item.priority}
           recordType={item.recordType}
@@ -256,7 +270,7 @@ const Home = ({navigation}: HomeScreenProps) => {
             {marginVertical: 10, paddingHorizontal: 5},
           ]}>
           <FlatList
-            data={appliedFilterKeys}
+            data={appliedFilterKeys?appliedFilterKeys:[]}
             keyExtractor={(item, index) => item}
             renderItem={renderAppliedFilter}
             horizontal
