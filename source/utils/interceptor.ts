@@ -20,7 +20,7 @@ axiosInstance.interceptors.request.use(
     
     if (token) {
       config.headers['Authorization'] = `Bearer ${token}`; // Set the Authorization header
-    }
+    }    
     
     // console.log("configuration is ",config);
     return config;

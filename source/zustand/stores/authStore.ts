@@ -10,12 +10,19 @@ type loginApiBodyType={
     password:string,
     username:string
 }
+ type notificationType={
+allCount:number,
+unreadCount:number,
+all:[],
+unread:[]
+ }
 
 interface AuthState {
     user: any;
     isLoading: boolean;
     error: string | null;
     isLoggedIn:boolean,
+    notifications:notificationType,
     LoginUser: (username:string,password:string,onSuccess:()=>void) => Promise<void>;
     LogoutUser: (body: {},successCallback:()=>void) => Promise<void>;
     getUserDetail:() => Promise<any>;
@@ -31,7 +38,7 @@ const useAuthStore=create<AuthState>()(
     error:null,
     isLoggedIn:false,
     user:null,
-
+    notifications:[],
     LoginUser: async (username:string,password:string,onSuccess:()=>void)=>{        
         set({isLoading:true})
         const token=ENVIRONMENT=="PRODUCTION"?PROD_AUTH:DEV_AUTH;        
@@ -110,6 +117,26 @@ const useAuthStore=create<AuthState>()(
             set({isLoading:false})
         }
     },
+    getNotifications:async ()=>{
+        set({isLoading:true})
+        try {            
+            const response = await axiosInstance.get(`/nsm/1.0/logi-tasks/notifications`); 
+            if(response.status==200) {
+                const notifications={
+                    allCount:response?.data?.allCount,
+                    unreadCount:response?.data?.unreadCount,
+                    all:response?.data?.all,
+                    unread:response?.data?.unread
+                }
+                set({ isLoading: false,notifications:notifications });
+            }            
+        } catch (error) {
+            
+        }
+        finally{
+            set({isLoading:false})
+        }
+    }
 })),
 {
     name: "auth-storage", // Unique name for the storage 

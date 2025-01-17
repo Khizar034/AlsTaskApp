@@ -121,14 +121,14 @@ const Home = ({navigation}: HomeScreenProps) => {
     );
   };
   
-  const navigationHandler=()=>{
+  const navigationHandler=(taskId:string)=>{
   //   navigation.reset({
   //     index: 0,
   //     routes: [{ name: 'TasksDetail' }],
   // });
   navigation.navigate('Tasks', {
     screen: 'TasksDetail', params: {
-      taskId:'abc',
+      taskId:taskId,
       cameFrom:'agenda'
     }
 })
@@ -140,7 +140,7 @@ const Home = ({navigation}: HomeScreenProps) => {
         {/* <Text style={{color:'#000'}}></Text> */}
         <TaskListCard 
           name={item.name} 
-          onPress={navigationHandler}
+          onPress={()=>navigationHandler(item?.taskId)}
         //   onPress={() => {navigation.navigate('Tasks', {
         //     screen: 'TasksDetail', params: {
         //       taskId:'abc'

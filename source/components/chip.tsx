@@ -31,11 +31,42 @@ interface ChipProps {
   dot?: boolean;
 }
 const Chip = ({text, dotStyles, txtStyles, containerStyle, dot}: ChipProps) => {
+
+  const getChipStyles = (status: string) => {
+    switch (status) {
+      case 'New':
+        return {
+          containerStyle: {backgroundColor: COLORS.Gray3, paddingHorizontal: 15},
+          txtStyles: {color: COLORS.Black},
+        };
+      case 'In Progress':
+        return {
+          containerStyle: {backgroundColor: COLORS.Golden},
+          txtStyles: {color: COLORS.Black},
+        };
+      case 'Completed':
+        return {
+          containerStyle: {backgroundColor: COLORS.Green},
+          txtStyles: {color: COLORS.Black},
+        };
+      case 'Canceled':
+        return {
+          containerStyle: {backgroundColor: COLORS.Red5},
+          txtStyles: {color: COLORS.Black4},
+        };
+      default:
+        return {
+          containerStyle: {},
+          txtStyles: {},
+        };
+    }
+  };
+  
   return (
     <View>
-      <View style={[styles.container, containerStyle]}>
+      <View style={[styles.container, containerStyle,text && getChipStyles(text).containerStyle]}>
         {dot && <View style={[styles.dot, dotStyles]} />}
-        <Text style={[styles.text, txtStyles]}>{text}</Text>
+        <Text style={[styles.text, txtStyles,text && getChipStyles(text).containerStyle]}>{text}</Text>
       </View>
     </View>
   );

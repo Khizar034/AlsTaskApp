@@ -1,4 +1,4 @@
-import React,{useCallback} from 'react';
+import React,{useCallback, useEffect} from 'react';
 import {
   View,
   Text,
@@ -16,6 +16,8 @@ import Chip from '../../components/chip';
 import Images from '../../assets/images';
 import SwipeToStartTask from '../../components/swipeSlider';
 import { useFocusEffect } from '@react-navigation/native';
+import useTaskStore from '../../zustand/stores/tasksStore';
+import dateUtils from '../../utils/dateUtils';
 
 
 type TaskDetailsProps = NativeStackScreenProps<
@@ -50,38 +52,23 @@ const LabelValueRow: React.FC<LabelValueRowProps> = ({
   );
 };
 
-const getChipStyles = (status: string) => {
-  switch (status) {
-    case 'New':
-      return {
-        containerStyle: {backgroundColor: COLORS.Gray3, paddingHorizontal: 15},
-        txtStyles: {color: COLORS.Black},
-      };
-    case 'In Progress':
-      return {
-        containerStyle: {backgroundColor: COLORS.Golden},
-        txtStyles: {color: COLORS.Black},
-      };
-    case 'Completed':
-      return {
-        containerStyle: {backgroundColor: COLORS.Green},
-        txtStyles: {color: COLORS.Black},
-      };
-    case 'Canceled':
-      return {
-        containerStyle: {backgroundColor: COLORS.Red5},
-        txtStyles: {color: COLORS.Black4},
-      };
-    default:
-      return {
-        containerStyle: {backgroundColor: COLORS.Gray3},
-        txtStyles: {color: COLORS.Black},
-      };
-  }
-};
+
 
 const TaskDetails: React.FC<TaskDetailsProps> = ({navigation, route}) => {
   const {taskId,cameFrom} = route.params;
+  const {task,getTaskDetail}=useTaskStore()
+
+  
+  useEffect(()=>{ 
+    const getDetail=()=>{
+       getTaskDetail("8",()=>{
+       console.log("task detail fetched.");       
+     })     
+   }   
+  if(taskId){
+    getDetail();
+  }
+  },[taskId])
 let Signature, Remarks=""
   const status = 'In Progress';
   const isCritical = true;
@@ -123,50 +110,50 @@ let Signature, Remarks=""
       <StatusBar backgroundColor={COLORS.Gray4} />
       <ScrollView style={styles.screenBg}>
         <View style={[styles.row, {marginVertical: 16}]}>
-          <Text style={styles.mainLabel}>Task No. {'65214'}</Text>
+          <Text style={styles.mainLabel}>Task No. {taskId}</Text>
           <View style={styles.statusContainer}>
             {isCritical && (
               <Chip
-                text={` Low `}
+                text={task?.priority}
                 dot
                 containerStyle={{backgroundColor: COLORS.Pink}}
                 txtStyles={{color: COLORS.Red1}}
                 dotStyles={{backgroundColor: COLORS.Red1}}                
               />
             )}
-            <Chip text={status} {...getChipStyles(status)} />
+            <Chip text={task?.status}  />
           </View>
         </View>
         <View style={[styles.row, {width: '100%'}]}>
           <View style={[styles.column, {width: '52%'}]}>
-            <LabelValueRow label="Record No:" value="1120242" underlineValue />
-            <LabelValueRow label="Squad:" value="Alpha" />
-            <LabelValueRow label="Appt. ID:" value="9632" />
-            <LabelValueRow label="Party Type:" value="Agent" />
+            <LabelValueRow label="Record No:" value={task?.recordNo} underlineValue />
+            <LabelValueRow label="Squad:" value={task?.squad ||"--"} />
+            <LabelValueRow label="Appt. ID:" value={task?.appointmentId ||"--"} />
+            <LabelValueRow label="Party Type:" value={task?.partyType ||"--"} />
           </View>
           <View style={[styles.column, {width: '48%'}]}>
-            <LabelValueRow label="Record Type:" value="Load" />
-            <LabelValueRow label="Assignee:" value="John Doe" />
-            <LabelValueRow label="Appt Status:" value="New" />
-            <LabelValueRow label="Client Ref No:" value="4578" />
+            <LabelValueRow label="Record Type:" value={task?.recordType ||"--"} />
+            <LabelValueRow label="Assignee:" value={task?.assignee ||"--"} />
+            <LabelValueRow label="Appt Status:" value={task?.appointmentStatus ||"--"} />
+            <LabelValueRow label="Client Ref No:" value={task?.clientRefNo ||"--"} />
           </View>
         </View>
         <Text style={styles.sectionTitle}>Date & Time</Text>
         <View style={[styles.row, {width: '100%'}]}>
           <View style={[styles.column, {width: '52%'}]}>
-            <LabelValueRow label="Due Date:" value="05 Apr, 2024" />
-            <LabelValueRow label="Appt Date:" value="05 Apr, 2024" />
-            <LabelValueRow label="Check in:" value="05 Apr, 2024" />
-            <LabelValueRow label="Started Date:" value="05 Apr, 2024" />
-            <LabelValueRow label="Canceled Date:" value="05 Apr, 2024" />
-            <LabelValueRow label="Duration:" value="---" />
+            <LabelValueRow label="Due Date:" value={task?.dueDate&&dateUtils.getRequiredDateFormat(task?.dueDate)||"--"} />
+            <LabelValueRow label="Appt Date:" value={task?.appointmentDate&&dateUtils.getRequiredDateFormat(task?.appointmentDate)||"--"} />
+            <LabelValueRow label="Check in:" value={task?.checkIn&&dateUtils.getRequiredDateFormat(task?.checkIn)||"--"} />
+            <LabelValueRow label="Started Date:" value={task?.startedAt&&dateUtils.getRequiredDateFormat(task?.startedAt)||"--"} />
+            <LabelValueRow label="Canceled Date:" value={task?.canceledAt&&dateUtils.getRequiredDateFormat(task?.canceledAt)||"--"} />
+            <LabelValueRow label="Duration:" value={task?.taskDuration||"--"} />
           </View>
           <View style={[styles.column, {width: '48%'}]}>
-            <LabelValueRow label="Estimated Duration:" value="12h" />
-            <LabelValueRow label="Dock:" value="05 Apr, 2024" />
-            <LabelValueRow label="Check out:" value="---" />
-            <LabelValueRow label="Started Time:" value="12:00 AM" />
-            <LabelValueRow label="Canceled Time:" value="12:00 AM" />
+            <LabelValueRow label="Estimated Duration:" value={task?.estimatedDuration||"--"} />
+            <LabelValueRow label="Dock:" value={task?.dock || "---"} />
+            <LabelValueRow label="Check out:" value={task?.checkOut || "--"} />
+            <LabelValueRow label="Started Time:" value={task?.startedAt || "--"} />
+            <LabelValueRow label="Canceled Time:" value={task?.canceledAt || "--"} />
           </View>
         </View>
         <Text style={styles.sectionTitle}>Location</Text>
@@ -175,12 +162,12 @@ let Signature, Remarks=""
             styles.value,
             {textDecorationLine: 'underline', letterSpacing: 0.2},
           ]}>
-          Lahore, PAK
+          {task?.location || "---"}
         </Text>
         <Text style={styles.sectionTitle}>Notes</Text>
         <Text style={styles.value}>
-          Lorem Ipsum has been the industry's standard dummy text ever since the
-          1500s, when an unknown printer.
+          {task.notes || `Lorem Ipsum has been the industry's standard dummy text ever since the
+          1500s, when an unknown printer.`}
         </Text>
         <View style={styles.divider} />
         <Text style={styles.sectionTitle}>
@@ -206,8 +193,7 @@ let Signature, Remarks=""
         </Text>
         {Remarks ? (
           <Text style={styles.value}>
-            Lorem Ipsum has been the industry's standard dummy text ever since
-            the 1500s, when an unknown printer.
+           {task?.remarks}
           </Text>
         ) : (
           <>

@@ -32,7 +32,7 @@ const tabName: tabNamesType = {
   Profile: 'Profile',
 };
 
-export const tabBarStyle = {borderTopLeftRadius: 15, borderTopRightRadius: 15};
+export const tabBarStyle = {borderTopLeftRadius: 15, borderTopRightRadius: 15,height:55};
 
 export default function TabNavigator() {
   const getTabLabel = (name: string) => tabName[name] || '';

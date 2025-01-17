@@ -1,12 +1,13 @@
 import {
-    NativeStackScreenProps
+    NativeStackScreenProps,
+    NativeStackNavigationProp
 } from '@react-navigation/native-stack';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { LogoutPopup } from '../../components/alertPopup';
 import Loader from '../../components/loader';
 import { ProfilePopup } from '../../components/profile/profileSidePopup';
-import { TabParamList } from '../../navigation/navigationPropTypes';
+import { RootStackParamList, TabParamList } from '../../navigation/navigationPropTypes';
 import storageService from '../../utils/storageUtils';
 import useAuthStore from '../../zustand/stores/authStore';
 
@@ -30,7 +31,7 @@ const Profile = ({navigation}: ProfileScreenProps) => {
   const logout = async () => {
     setIsConfirm(false);
     await LogoutUser({}, () => {
-      const mainNavigator = navigation.getParent();
+      const mainNavigator = navigation.getParent() as NativeStackNavigationProp<RootStackParamList>;
       mainNavigator?.replace('Splash');
       storageService.clearAll();
     });

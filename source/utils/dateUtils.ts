@@ -105,10 +105,9 @@ function getRequiredDateFormat(inputDateString: string): string {
 
     // Define an array of month names
     const monthNames: string[] = [
-        "January", "February", "March", "April", "May", "June", 
-        "July", "August", "September", "October", "November", "December"
-    ];
-
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", 
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    ];    
     // Extract day, month, and year
     const day: number = date.getUTCDate(); // Get the day
     const month: string = monthNames[date.getUTCMonth()]; // Get the month name

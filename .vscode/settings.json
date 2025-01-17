@@ -1,4 +1,9 @@
 {
     "prettier.bracketSameLine": true,
-    "prettier.enableDebugLogs": true
+    "prettier.enableDebugLogs": true,
+    "cSpell.words": [
+        "gradlew",
+        "logi",
+        "logitask"
+    ]
 }
