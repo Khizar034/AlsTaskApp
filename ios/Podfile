@@ -16,6 +16,8 @@ end
 
 target 'logitask' do
   config = use_native_modules!
+  use_frameworks! :linkage => :static
+  $RNFirebaseAsStaticFramework = true
 
   use_react_native!(
     :path => '../node_modules/react-native',
