@@ -3,6 +3,12 @@
 .env
 .env.d.ts
 
+
+
+# no need to push my native folders
+android
+ios
+
 # OSX
 #
 .DS_Store

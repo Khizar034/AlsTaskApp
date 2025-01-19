@@ -14,6 +14,8 @@
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
 		1C2DA4C3395B59AAA1C95423 /* Pods_logitask.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 953AF9973C90A756C38D3D33 /* Pods_logitask.framework */; };
 		29587D8C2D3AAB11000F39A5 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 29587D8B2D3AAB11000F39A5 /* GoogleService-Info.plist */; };
+		29E4ADBA2D3C87D90068EC5A /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 29E4ADB92D3C87D90068EC5A /* GoogleService-Info.plist */; };
+		29E4ADBB2D3C87D90068EC5A /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 29E4ADB92D3C87D90068EC5A /* GoogleService-Info.plist */; };
 		4A62ECF32DA142DCB5F94FF3 /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A84DA7D84E8C49529AF9D268 /* Colors.xcassets */; };
 		552ADA796E0CF0AF6E517E37 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
@@ -41,6 +43,8 @@
 		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = logitask/main.m; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = logitask/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		29587D8B2D3AAB11000F39A5 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		29E4ADB92D3C87D90068EC5A /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		29E4ADBC2D3C9AD40068EC5A /* logitask.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = logitask.entitlements; path = logitask/logitask.entitlements; sourceTree = "<group>"; };
 		3B4392A12AC88292D35C810B /* Pods-logitask.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-logitask.debug.xcconfig"; path = "Target Support Files/Pods-logitask/Pods-logitask.debug.xcconfig"; sourceTree = "<group>"; };
 		5709B34CF0A7D63546082F79 /* Pods-logitask.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-logitask.release.xcconfig"; path = "Target Support Files/Pods-logitask/Pods-logitask.release.xcconfig"; sourceTree = "<group>"; };
 		5B7EB9410499542E8C5724F5 /* Pods-logitask-logitaskTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-logitask-logitaskTests.debug.xcconfig"; path = "Target Support Files/Pods-logitask-logitaskTests/Pods-logitask-logitaskTests.debug.xcconfig"; sourceTree = "<group>"; };
@@ -92,6 +96,7 @@
 		13B07FAE1A68108700A75B9A /* logitask */ = {
 			isa = PBXGroup;
 			children = (
+				29E4ADBC2D3C9AD40068EC5A /* logitask.entitlements */,
 				13B07FAF1A68108700A75B9A /* AppDelegate.h */,
 				29587D8B2D3AAB11000F39A5 /* GoogleService-Info.plist */,
 				13B07FB01A68108700A75B9A /* AppDelegate.mm */,
@@ -125,6 +130,7 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
+				29E4ADB92D3C87D90068EC5A /* GoogleService-Info.plist */,
 				13B07FAE1A68108700A75B9A /* logitask */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				00E356EF1AD99517003FC87E /* logitaskTests */,
@@ -244,6 +250,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				29E4ADBB2D3C87D90068EC5A /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -256,6 +263,7 @@
 				29587D8C2D3AAB11000F39A5 /* GoogleService-Info.plist in Resources */,
 				4A62ECF32DA142DCB5F94FF3 /* Colors.xcassets in Resources */,
 				552ADA796E0CF0AF6E517E37 /* PrivacyInfo.xcprivacy in Resources */,
+				29E4ADBA2D3C87D90068EC5A /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -455,7 +463,7 @@
 					"-lc++",
 					"$(inherited)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.alsharqi.logitask;
+				PRODUCT_BUNDLE_IDENTIFIER = com.alsharqi.logitasks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/logitask.app/logitask";
 			};
@@ -479,7 +487,7 @@
 					"-lc++",
 					"$(inherited)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.alsharqi.logitask;
+				PRODUCT_BUNDLE_IDENTIFIER = com.alsharqi.logitasks;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/logitask.app/logitask";
 			};
@@ -491,8 +499,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = logitask/logitask.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = JC9D5LA3J6;
+				DEVELOPMENT_TEAM = 52HBUAFX9V;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = logitask/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = logitask;
@@ -507,8 +518,9 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.alsharqi.logitask;
+				PRODUCT_BUNDLE_IDENTIFIER = com.alsharqi.logitasks;
 				PRODUCT_NAME = logitask;
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -521,8 +533,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = logitask/logitask.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = JC9D5LA3J6;
+				DEVELOPMENT_TEAM = 52HBUAFX9V;
 				INFOPLIST_FILE = logitask/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = logitask;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
@@ -536,8 +551,9 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.alsharqi.logitask;
+				PRODUCT_BUNDLE_IDENTIFIER = com.alsharqi.logitasks;
 				PRODUCT_NAME = logitask;
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
@@ -623,10 +639,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -706,10 +719,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				USE_HERMES = true;

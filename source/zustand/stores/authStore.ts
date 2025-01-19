@@ -60,7 +60,8 @@ const useAuthStore=create<AuthState>()(
               }                      
               }
         } catch (error) {            
-            set({error:"Invalid username or password"})            
+            set({error:"Invalid username or password"}) 
+            console.log("error logging in");                       
         }finally{
             set({isLoading:false})
         }

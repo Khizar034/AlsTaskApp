@@ -1,11 +1,21 @@
 import messaging from '@react-native-firebase/messaging';
 
-import { Alert } from 'react-native';
+import { Alert,Platform,PermissionsAndroid } from 'react-native';
 import storage from './storageUtils';
 // import PushNotification from 'react-native-push-notification';
 
+// const isPermitted=()=>{
+//     const authStatus = await messaging().requestPermission();
+
+//    if(Platform.OS=="android"){
+
+//    }
+//    return authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
+//    authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+// }
 export const requestUserPermission = async (): Promise<void> => {
     const authStatus = await messaging().requestPermission();
+
     const enabled =
         authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
         authStatus === messaging.AuthorizationStatus.PROVISIONAL;
@@ -52,6 +62,8 @@ export const notificationListener = async (): Promise<void> => {
     }
 
     messaging().onMessage(async remoteMessage => {
+        console.log("here is message",remoteMessage);
+        
         Alert.alert('A new FCM message arrived!', JSON.stringify(remoteMessage));
     });
 }

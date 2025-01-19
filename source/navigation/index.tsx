@@ -11,6 +11,7 @@ import ResetPassword from '../screens/auth/ResetPassword';
 import Login from '../screens/auth/login';
 import TermsAndCondition from '../screens/profile/termsAndCondition';
 import PrivacyPolicy from '../screens/profile/privacyPolicy';
+import Notifications from '../screens/notifications';
 
 const Stack =
   createNativeStackNavigator<navigationPropTypes.RootStackParamList>();
@@ -26,6 +27,7 @@ const AppNavigator=()=>{
                 <Stack.Screen name='ResetPassword' component={ResetPassword} /> 
                 <Stack.Screen name='TermsAndCondition' component={TermsAndCondition} /> 
                 <Stack.Screen name='PrivacyPolicy' component={PrivacyPolicy} />  
+                {/* <Stack.Screen name='Notifications' component={Notifications} />   */}
             </Stack.Navigator>
         </NavigationContainer>
     )

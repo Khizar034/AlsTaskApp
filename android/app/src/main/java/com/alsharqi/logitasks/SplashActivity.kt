@@ -1,4 +1,4 @@
-package com.alsharqi.logitask
+package com.alsharqi.logitasks
 
 import android.content.Intent
 import android.os.Bundle

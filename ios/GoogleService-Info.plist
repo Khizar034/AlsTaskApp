@@ -9,7 +9,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.alsharqi.logitask</string>
+	<string>com.alsharqi.logitasks</string>
 	<key>PROJECT_ID</key>
 	<string>logitask-b39d7</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:946135271557:ios:7ffade867e15f76d0681ec</string>
+	<string>1:946135271557:ios:b70d0245d499a6b20681ec</string>
 </dict>
 </plist>

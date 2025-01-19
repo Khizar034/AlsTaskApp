@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:946135271557:android:29cdaca8e4b7b6e50681ec",
+        "mobilesdk_app_id": "1:946135271557:android:52f1c992fd0ccfc20681ec",
         "android_client_info": {
-          "package_name": "com.alsharqi.logitask"
+          "package_name": "com.alsharqi.logitasks"
         }
       },
       "oauth_client": [],

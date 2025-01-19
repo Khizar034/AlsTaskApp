@@ -1,4 +1,4 @@
-package com.alsharqi.logitask
+package com.alsharqi.logitasks
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
