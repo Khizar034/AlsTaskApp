@@ -1722,6 +1722,11 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
+  - RNNotifee (9.1.8):
+    - React-Core
+    - RNNotifee/NotifeeCore (= 9.1.8)
+  - RNNotifee/NotifeeCore (9.1.8):
+    - React-Core
   - RNReanimated (3.16.7):
     - DoubleConversion
     - glog
@@ -1935,6 +1940,7 @@ DEPENDENCIES:
   - "RNFBApp (from `../node_modules/@react-native-firebase/app`)"
   - "RNFBMessaging (from `../node_modules/@react-native-firebase/messaging`)"
   - RNGestureHandler (from `../node_modules/react-native-gesture-handler`)
+  - "RNNotifee (from `../node_modules/@notifee/react-native`)"
   - RNReanimated (from `../node_modules/react-native-reanimated`)
   - RNScreens (from `../node_modules/react-native-screens`)
   - Yoga (from `../node_modules/react-native/ReactCommon/yoga`)
@@ -2096,6 +2102,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-native-firebase/messaging"
   RNGestureHandler:
     :path: "../node_modules/react-native-gesture-handler"
+  RNNotifee:
+    :path: "../node_modules/@notifee/react-native"
   RNReanimated:
     :path: "../node_modules/react-native-reanimated"
   RNScreens:
@@ -2184,6 +2192,7 @@ SPEC CHECKSUMS:
   RNFBApp: c5e5aa39e96f825e6e7aa40378f27f3c1aeb2ddf
   RNFBMessaging: 06eadba107fba38df33644fd7b66d4dcbddf2d42
   RNGestureHandler: 73e6b3eb6a65c764f0bca44b6ab5ac259d316a96
+  RNNotifee: 4a6ee5c7deaf00e005050052d73ee6315dff7ec9
   RNReanimated: ddc60075b382b872662cadaf9972b07d52a8fce7
   RNScreens: c5be23653cbe82a7e44c7719af3465e2f152c791
   SDWebImage: a7f831e1a65eb5e285e3fb046a23fcfbf08e696d

@@ -1,25 +1,203 @@
-import {View, Text, SafeAreaView} from 'react-native';
 import {
-  NativeStackNavigationProp,
-  NativeStackScreenProps,
+  NativeStackScreenProps
 } from '@react-navigation/native-stack';
+import { useState } from 'react';
 import {
-  RootStackParamList,
-  TabParamList,
+  FlatList,
+  Image,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import Images from '../../assets/images';
+import {
+  TabParamList
 } from '../../navigation/navigationPropTypes';
+import COLORS from '../../utils/colors';
 
 type NotificationScreenProps = NativeStackScreenProps<
   TabParamList,
   'Notifications'
 >;
-
+const array = ['a', 'b', 'c'];
 const Notifications = ({navigation}: NotificationScreenProps) => {
+  const [selectedTab, setSelectedTab] = useState('All');
   return (
     <View>
       <SafeAreaView />
-      <Text>Notifications</Text>
+      <View style={styles.notificationHeader}>
+        <Text style={styles.title}>Notifications</Text>
+        <View
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            flexDirection: 'row',
+            justifyContent: 'flex-start',
+            marginLeft: 15,
+          }}>
+          <TouchableOpacity onPress={() => setSelectedTab('All')}>
+            <Text
+              style={[
+                styles.tab,
+                'All' == selectedTab && styles.SelectedTab,                
+              ]}>
+              All (10)
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => setSelectedTab('Unread')}>
+            <Text
+              style={[
+                styles.tab,                
+                'Unread'== selectedTab && styles.SelectedTab,
+              ]}>
+              Unread (04)
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <FlatList
+        data={array}
+        keyExtractor={(item, index) => item}
+        renderItem={({item, index}) => {
+          return (
+            <>
+              {/* second card */}
+              <View style={styles.notificationContainer}>
+                <View>
+                  <Image
+                    source={
+                      index == 1 ? Images.ProfileImage1 : Images.ProfileImage2
+                    }
+                    style={styles.img}
+                    resizeMode="cover"
+                  />
+                </View>
+                <View style={{flex: 4}}>
+                  {/* text with black5, bold with black 2 */}
+                  <Text style={styles.txt}>
+                    Jay Hunt assigned you a task of{' '}
+                    <Text style={styles.txtBold}>Start Processing SI</Text>{' '}
+                    against{' '}
+                    <Text style={styles.txtBold}> Transport - 6547</Text>
+                  </Text>
+                  <View style={{flexDirection: 'row', marginTop: 5}}>
+                    {/* calendar icon */}
+                    <Image
+                      source={index == 1 ? Images.ClockOrange : Images.Calendar}
+                      style={styles.icon}
+                      resizeMode="contain"
+                    />
+                    <Text
+                      style={[
+                        styles.date,
+                        index == 1 && {color: COLORS.Orange},
+                      ]}>
+                      {' '}
+                      {index == 1
+                        ? 'Remaining Time: 06 hours left'
+                        : '12/06/2024'}
+                    </Text>
+                  </View>
+                </View>
+                <View style={styles.item}>
+                  {/* time */}
+                  <Text style={styles.time}>20:40 pm</Text>
+                </View>
+              </View>
+            </>
+          );
+        }}
+      />
     </View>
   );
 };
 
 export default Notifications;
+
+const styles = StyleSheet.create({
+  notificationHeader: {
+    marginVertical: 50,
+    paddingHorizontal: 15,
+    height: 100,
+    width: '100%',
+    backgroundColor: COLORS.White,
+    borderWidth: 1,
+    borderColor: COLORS.NotificationBorder,
+    borderTopEndRadius: 20,
+    borderTopStartRadius: 20,
+    position: 'relative',
+  },
+  title: {
+    fontSize: 18,
+    lineHeight: 28,
+    fontWeight: '400',
+    color: COLORS.Black,
+    marginTop: 10,
+  },
+  tab: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: '400',
+    marginRight: 15,
+    paddingBottom:10,
+    color:COLORS.Gray2
+  },
+  SelectedTab:{color:  COLORS.Black,borderBottomWidth:2,fontWeight:'500' },  
+  notificationContainer: {
+    // marginTop:50,
+    // height:150,
+    paddingVertical: 15,
+    width: '100%',
+    paddingHorizontal: 15,
+    backgroundColor: COLORS.White,
+    borderWidth: 1,
+    borderColor: COLORS.NotificationBorder,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    // alignItems:'center'
+  },
+  item: {
+    flex: 1,
+    // width:54
+  },
+  img: {
+    width: 40,
+    height: 40,
+    borderRadius: 40 / 2,
+    // marginRight:10,
+    alignSelf: 'flex-start',
+  },
+  txt: {
+    fontSize: 16,
+    lineHeight: 20,
+    fontWeight: '400',
+    color: COLORS.Black5,
+    alignSelf: 'center',
+  },
+  txtBold: {
+    fontSize: 16,
+    lineHeight: 20,
+    fontWeight: '500',
+    color: COLORS.Black2,
+  },
+  time: {
+    fontSize: 12,
+    lineHeight: 18,
+    color: COLORS.Gray2,
+    alignSelf: 'flex-start',
+    marginTop: -7,
+  },
+  icon: {
+    width: 20,
+    height: 20,
+    marginLeft: 5,
+  },
+  date: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: COLORS.Gray2,
+  },
+});

@@ -1,24 +1,15 @@
-import messaging from '@react-native-firebase/messaging';
-
+import messaging, { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
+import notifee, { AndroidImportance, AndroidVisibility, EventType } from '@notifee/react-native';
 import { Alert,Platform,PermissionsAndroid } from 'react-native';
 import storage from './storageUtils';
-// import PushNotification from 'react-native-push-notification';
 
-// const isPermitted=()=>{
-//     const authStatus = await messaging().requestPermission();
-
-//    if(Platform.OS=="android"){
-
-//    }
-//    return authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-//    authStatus === messaging.AuthorizationStatus.PROVISIONAL;
-// }
 export const requestUserPermission = async (): Promise<void> => {
     const authStatus = await messaging().requestPermission();
 
     const enabled =
+    Platform.OS=="ios"?
         authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-        authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+        authStatus === messaging.AuthorizationStatus.PROVISIONAL: PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
 
     if (enabled) {
         console.log('Authorization status:', authStatus);
@@ -62,8 +53,41 @@ export const notificationListener = async (): Promise<void> => {
     }
 
     messaging().onMessage(async remoteMessage => {
-        console.log("here is message",remoteMessage);
-        
-        Alert.alert('A new FCM message arrived!', JSON.stringify(remoteMessage));
-    });
+      console.log("A new FCM message arrived!", remoteMessage);      
+      if (remoteMessage) {        
+        const channelId = await notifee.createChannel({
+            id: 'default',
+            name: 'Default Channel',
+            importance: AndroidImportance.HIGH,
+            visibility: AndroidVisibility.PUBLIC,
+            sound: 'default',
+        });
+  
+        await notifee.displayNotification({
+            title: remoteMessage.notification?.title ?? 'Notification',
+            body: remoteMessage.notification?.body ?? 'You have a new message.',
+            android: {
+              channelId,
+              smallIcon: 'ic_launcher',
+              pressAction: {
+                id: 'default',
+              },
+              actions: [
+                {
+                  title: 'Open App',
+                  pressAction: {id: 'open_app'},
+                },
+                {
+                  title: 'Dismiss',
+                  pressAction: {id: 'dismiss'},
+                },
+              ],
+            },
+        });
+          
+      } else {
+        console.log("No new message in foreground.");
+      }
+  });
+  
 }

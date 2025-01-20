@@ -19,15 +19,14 @@ const Stack =
 const AppNavigator=()=>{
     return(
         <NavigationContainer>
-            <Stack.Navigator screenOptions={{headerShown:false}}>
+            <Stack.Navigator screenOptions={{headerShown:false}} >
                 <Stack.Screen name='Splash' component={Splash} />                
                 <Stack.Screen name='Login' component={Login} />                
                 <Stack.Screen name='Main' component={TabNavigator} />
                 <Stack.Screen name='ForgotPassword' component={ForgotPassword} />                
                 <Stack.Screen name='ResetPassword' component={ResetPassword} /> 
                 <Stack.Screen name='TermsAndCondition' component={TermsAndCondition} /> 
-                <Stack.Screen name='PrivacyPolicy' component={PrivacyPolicy} />  
-                {/* <Stack.Screen name='Notifications' component={Notifications} />   */}
+                <Stack.Screen name='PrivacyPolicy' component={PrivacyPolicy} />                  
             </Stack.Navigator>
         </NavigationContainer>
     )

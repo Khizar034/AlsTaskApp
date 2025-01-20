@@ -14,6 +14,7 @@ const COLORS = {
   Black2: '#333333',
   Black3: '#111827',
   Black4: '#000000',
+  Black5:'#474747',
 
   Orange: '#EA580C',
   Orange2: '#FB923C',
@@ -30,6 +31,7 @@ const COLORS = {
   Gray2: '#858585',
   Gray3: '#E0E0E0', //light gray
   Gray4: '#F6F6F6',
+  NotificationBorder:'#E5E7EB',
   White: '#FFFFFF',
 };
 

@@ -25,8 +25,7 @@ export type RootStackParamList = {
   ForgotPassword: undefined,
   ResetPassword: { someThingIfBackLink: string },
   PrivacyPolicy:undefined
-  TermsAndCondition:undefined
-  // Notifications: undefined;
+  TermsAndCondition:undefined  
 
   // here my privacy policy etc file will take place
 };
