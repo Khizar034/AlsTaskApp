@@ -7,6 +7,7 @@ import {
   StatusBar,
   Image,
   TouchableOpacity,
+  SafeAreaView,
 } from 'react-native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {TaskStackParamList} from '../../navigation/navigationPropTypes';
@@ -79,8 +80,8 @@ const getChipStyles = (status: string) => {
 };
 
 const TaskDetails: React.FC<TaskDetailsProps> = ({navigation, route}) => {
-  const {Signature, Remarks} = route.params;
-
+  let Signature = false,
+    Remarks = false;
   const status = 'In Progress';
   const isCritical = true;
 
@@ -94,12 +95,13 @@ const TaskDetails: React.FC<TaskDetailsProps> = ({navigation, route}) => {
 
   return (
     <View style={styles.container}>
+      <SafeAreaView />
+      <StatusBar backgroundColor={COLORS.Gray4} />
       <Header
         title="Details"
         backButton
         backPress={() => navigation.goBack()}
       />
-      <StatusBar backgroundColor={COLORS.Gray4} />
       <ScrollView style={styles.screenBg}>
         <View style={[styles.row, {marginVertical: 16}]}>
           <Text style={styles.mainLabel}>Task No. {'65214'}</Text>

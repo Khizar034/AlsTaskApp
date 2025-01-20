@@ -29,21 +29,21 @@ interface ProfilePopupProps {
   navigationHandler: () => void;
 }
 enum NavigationOption {
-    PrivacyPolicy = 'PrivacyPolicy',
-    TermsAndCondition = 'TermsAndCondition',
-  }
+  PrivacyPolicy = 'PrivacyPolicy',
+  TermsAndCondition = 'TermsAndCondition',
+}
 
 export const ProfilePopup: React.FC<ProfilePopupProps> = ({
   modalVisible,
   backPress,
   confirmationHandler,
-  navigationHandler 
+  navigationHandler,
 }) => {
   const {error, user, LogoutUser} = useAuthStore();
   const navigation = useNavigation();
- 
+
   const handleNavigatorMove = (screenName: NavigationOption) => {
-    navigationHandler()
+    navigationHandler();
     const mainNavigator = navigation.getParent();
     mainNavigator?.navigate(screenName);
   };
@@ -55,11 +55,11 @@ export const ProfilePopup: React.FC<ProfilePopupProps> = ({
       animationType="fade">
       <View style={styles.centeredView}>
         <View style={[styles.modalView]}>
+          <TouchableOpacity style={styles.rowStartCenter} onPress={backPress}>
+            <Image source={Images.BackButton} style={styles.backImg} />
+            <Text style={styles.title}>Profile</Text>
+          </TouchableOpacity>
           <View style={styles.contentContainer}>
-            <TouchableOpacity style={styles.rowStartCenter} onPress={backPress}>
-              <Image source={Images.BackButton} style={styles.backImg} />
-              <Text style={styles.title}>Profile</Text>
-            </TouchableOpacity>
             {/* profile photo */}
             <View style={styles.circle}>{/* <Image /> */}</View>
             {/* USER NAME */}
@@ -146,17 +146,19 @@ const styles = StyleSheet.create({
   modalView: {
     flex: 1,
     backgroundColor: COLORS.White,
-    borderRadius: 20,
+    borderTopRightRadius: 30,
+    borderBottomRightRadius: 30,
     padding: 5,
     width: '70%',
     height: '100%',
-    paddingTop: 15,
+    paddingTop: 16,
   },
-  backImg: {width: 20, height: 20, marginHorizontal: 10},
+  backImg: {width: 21, height: 20, marginHorizontal: 14},
   userRole: {fontSize: 14, color: COLORS.Gray0},
-  title: {fontSize: 20, color: COLORS.Black},
+  title: {fontSize: 21, color: COLORS.Black},
   circle: {
-    marginVertical: 5,
+    marginLeft: -4,
+    marginVertical: 8,
     marginTop: 25,
     width: 60,
     height: 60,
@@ -177,7 +179,7 @@ const styles = StyleSheet.create({
   contentContainer: {
     alignItems: 'flex-start',
     position: 'relative',
-    paddingHorizontal: 10,
+    paddingHorizontal: 18,
     flex: 1,
   },
   sapce: {height: 20},
@@ -193,7 +195,7 @@ const styles = StyleSheet.create({
   },
   optionImg: {width: 25, height: 25},
   optionTxt: {fontSize: 16, color: COLORS.Black, fontWeight: '500'},
-  logoContainer: {position: 'absolute', bottom: -20, left: 0},
+  logoContainer: {position: 'absolute', bottom: -15, left: 4},
   logo: {width: 90, height: 90, marginHorizontal: 8},
   appVersion: {fontSize: 10, color: COLORS.Gray2},
 });

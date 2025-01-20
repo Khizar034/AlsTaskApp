@@ -84,29 +84,23 @@ let Signature, Remarks=""
   const backPressHandler = () => {
     const parentNavigation = navigation.getParent(); // Get the parent navigator
 
-    if (parentNavigation && cameFrom=="agenda") {        
-        parentNavigation.navigate('Home'); // Navigate to 'a'                
-        navigation.reset({
-            index: 0,
-            routes: [{ name: 'Task' }], // Reset to the TaskList screen
-        });
-    }
-    else{      
+    if (parentNavigation && cameFrom == 'agenda') {
+      parentNavigation.navigate('Home'); // Navigate to 'a'
       navigation.reset({
-          index: 0,
-          routes: [{ name: 'Task' }], // Reset to the TaskList screen
+        index: 0,
+        routes: [{name: 'Task'}], // Reset to the TaskList screen
+      });
+    } else {
+      navigation.reset({
+        index: 0,
+        routes: [{name: 'Task'}], // Reset to the TaskList screen
       });
     }
-};
-
+  };
 
   return (
     <View style={styles.container}>
-      <Header
-        title="Details"
-        backButton
-        backPress={backPressHandler}        
-      />
+      <Header title="Details" backButton backPress={backPressHandler} />
       <StatusBar backgroundColor={COLORS.Gray4} />
       <ScrollView style={styles.screenBg}>
         <View style={[styles.row, {marginVertical: 16}]}>
@@ -118,7 +112,7 @@ let Signature, Remarks=""
                 dot
                 containerStyle={{backgroundColor: COLORS.Pink}}
                 txtStyles={{color: COLORS.Red1}}
-                dotStyles={{backgroundColor: COLORS.Red1}}                
+                dotStyles={{backgroundColor: COLORS.Red1}}
               />
             )}
             <Chip text={task?.status}  />

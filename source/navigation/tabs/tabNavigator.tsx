@@ -1,22 +1,16 @@
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import React, { useCallback, useEffect } from 'react';
-import {
-  Image,
-  StyleSheet,
-  TouchableOpacity
-} from 'react-native';
+import React, {useCallback} from 'react';
+import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
+import {Image, StyleSheet, TouchableOpacity} from 'react-native';
 import Home from '../../screens/home';
-import Notifications from '../../screens/notifications';
-import * as navigationPropTypes from '../navigationPropTypes';
-// import Profile from '../../screens/profile';
-import Images from '../../assets/images';
-// import Tasks from '../../screens/tasks/Tasks';
-import COLORS from '../../utils/colors';
-import Profile from '../../screens/profile';
-import useTaskStore from '../../zustand/stores/tasksStore';
 import TaskStack from '../stack/taskStack';
+import Notifications from '../../screens/notifications';
+import Profile from '../../screens/profile';
+import Images from '../../assets/images';
+import COLORS from '../../utils/colors';
+import useTaskStore from '../../zustand/stores/tasksStore';
+import {TabParamList} from '../navigationPropTypes';
 
-const Tab = createBottomTabNavigator<navigationPropTypes.TabParamList>();
+const Tab = createBottomTabNavigator<TabParamList>();
 
 type tabNamesType = {
   Home: string;
@@ -32,17 +26,19 @@ const tabName: tabNamesType = {
   Profile: 'Profile',
 };
 
-export const tabBarStyle = {borderTopLeftRadius: 15, borderTopRightRadius: 15,height:55};
+export const tabBarStyle = {
+  borderTopLeftRadius: 15,
+  borderTopRightRadius: 15,
+  height: 55,
+};
 
 export default function TabNavigator() {
   const getTabLabel = (name: string) => tabName[name] || '';
-  const {agendaTasks,}=useTaskStore()
+  const {agendaTasks} = useTaskStore();
 
-  const navigateToRoute = (navigation:any,name: keyof navigationPropTypes.TabParamList) => {
+  const navigateToRoute = (navigation: any, name: keyof TabParamList) => {
     navigation.navigate(name);
   };
- 
-
   return (
     <Tab.Navigator
       initialRouteName="Home"
@@ -51,15 +47,14 @@ export default function TabNavigator() {
       // })}
       screenOptions={({route, navigation}) => ({
         headerShown: false,
-        tabBarLabel: getTabLabel(route.name),        
-        tabBarHideOnKeyboard:true,
+        tabBarLabel: getTabLabel(route.name),
+        tabBarHideOnKeyboard: true,
         tabBarStyle: [
-          {            
+          {
             alignItems: 'center',
             ...tabBarStyle,
           },
         ],
-        
         tabBarActiveTintColor: COLORS.Red,
         tabBarIcon: ({focused}) => {
           let iconName;
@@ -79,9 +74,10 @@ export default function TabNavigator() {
             default:
               break;
           }
-const screenName = route.name as keyof navigationPropTypes.TabParamList;
+          const screenName = route.name as keyof TabParamList;
           return (
-            <TouchableOpacity onPress={() => navigateToRoute(navigation,screenName)}>              
+            <TouchableOpacity
+              onPress={() => navigateToRoute(navigation, screenName)}>
               <Image
                 source={iconName}
                 style={[
@@ -92,12 +88,23 @@ const screenName = route.name as keyof navigationPropTypes.TabParamList;
             </TouchableOpacity>
           );
         },
-      })}
-      >
-      <Tab.Screen name="Home" component={Home}       />
+      })}>
+      <Tab.Screen name="Home" component={Home} />
       <Tab.Screen name="Tasks" component={TaskStack} />
-      <Tab.Screen name="Notifications" component={Notifications}  
-                  options={agendaTasks?.length ? {tabBarBadge:agendaTasks.length}:{}}/>
+      <Tab.Screen
+        name="Notifications"
+        component={Notifications}
+        options={
+          agendaTasks?.length
+            ? {
+                tabBarBadge: agendaTasks?.length,
+                tabBarIconStyle: {
+                  width: agendaTasks?.length >= 10 ? '52%' : '38%',
+                },
+              }
+            : {}
+        }
+      />
       <Tab.Screen name="Profile" component={Profile} />
     </Tab.Navigator>
   );

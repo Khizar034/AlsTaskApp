@@ -6,8 +6,10 @@ import {
   View,
   ViewStyle,
   ImageStyle,
+  StatusBar,
 } from 'react-native';
 import FastImage, {ImageStyle as FastImageStyle} from 'react-native-fast-image';
+import COLORS from '../utils/colors';
 // Define interfaces for the component props
 interface LoaderProps {
   loading: boolean;
@@ -16,6 +18,7 @@ interface LoaderProps {
 const Loader: React.FC<LoaderProps> = ({loading}) => {
   return (
     <Modal transparent={true} animationType={'none'} visible={loading}>
+      <StatusBar backgroundColor={COLORS.Red6} />
       <View style={styles.modalBackground}>
         <View style={styles.spinnerWrapper}>
           <View

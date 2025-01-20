@@ -1,6 +1,4 @@
-import {NativeStackScreenProps} from '@react-navigation/native-stack';
-import {useEffect, useMemo, useState,useCallback} from 'react';
-import { useFocusEffect } from '@react-navigation/native';
+import React, {useEffect, useMemo, useState, useCallback} from 'react';
 import {
   FlatList,
   Image,
@@ -10,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import Images from '../../assets/images';
 import Chip from '../../components/chip';
 import Loader from '../../components/loader';
@@ -24,8 +23,6 @@ import dateUtils from '../../utils/dateUtils';
 import useAuthStore from '../../zustand/stores/authStore';
 import useTaskStore, {AgendaFilterTypes} from '../../zustand/stores/tasksStore';
 import ListEmptyMessage from '../../components/ListEmptyMessage';
-// type TasksScreenProps = NativeStackScreenProps<TabParamList, 'Tasks'>;
-type TasksScreenProps = NativeStackScreenProps<TaskStackParamList, 'Task'>;
 
 const quickFilters = [
   'Today',
@@ -34,20 +31,27 @@ const quickFilters = [
   'This Month',
   'Custom',
 ];
-interface Item {
-  id: string;
-  title: string;
-  normalImg: any;
-}
 const Tabs: string[] = ['New', 'In Progress', 'Completed', 'Canceled'];
+
+type TasksScreenProps = NativeStackScreenProps<TaskStackParamList, 'Task'>;
+
 const Tasks = ({navigation}: TasksScreenProps) => {
-  const [searchTerm, setSearchTerm] = useState('');
   const [quickFilter, setQuickFilter] = useState('Today');
+  const [searchTerm, setSearchTerm] = useState('');
   const [sortPopupVisible, setSortPopupVisible] = useState(false);
   const [filterPopupVisible, setFilterPopupVisible] = useState(false);
   const [sortBy, setSortBy] = useState('Assigned (Newest first)');
   const {user, LogoutUser} = useAuthStore();
-  const {isLoading, error, TasksList, TaskFilters, newTasks,inProgressTasks,completedTasks,cancelledTasks} = useTaskStore();
+  const {
+    isLoading,
+    error,
+    TasksList,
+    TaskFilters,
+    newTasks,
+    inProgressTasks,
+    completedTasks,
+    cancelledTasks,
+  } = useTaskStore();
   const [filters, setFilters] = useState(TaskFilters);
   const [isInputFocused, setInputFocused] = useState(false);
   const [selectedTab, setSelectedTab] = useState('New');
@@ -83,7 +87,7 @@ const Tasks = ({navigation}: TasksScreenProps) => {
   };
 
   const getRequiredArray = (optionalValue?: string) => {
-    const valueToUse = optionalValue ? optionalValue : selectedTab; // Use the optional value or fallback to selectedTab  
+    const valueToUse = optionalValue ? optionalValue : selectedTab; // Use the optional value or fallback to selectedTab
     switch (valueToUse) {
       case Tabs[0]:
         return newTasks;
@@ -101,11 +105,11 @@ const Tasks = ({navigation}: TasksScreenProps) => {
     switch (item) {
       case Tabs[0]:
         return isSelected ? Images.NewSelected : Images.New;
-        case Tabs[1]:
+      case Tabs[1]:
         return isSelected ? Images.InprogressSelected : Images.Inprogress;
-        case Tabs[2]:
+      case Tabs[2]:
         return isSelected ? Images.CompletedSelected : Images.Completed;
-        case Tabs[3]:
+      case Tabs[3]:
         return isSelected ? Images.CancelledSelcted : Images.Cancelled;
       default:
         return Images.New;
@@ -119,19 +123,23 @@ const Tasks = ({navigation}: TasksScreenProps) => {
           style={styles.tabImage}
           resizeMode="contain"
         />
-        <Text style={{fontSize: 11,color:selectedTab == item?COLORS.Red:COLORS.Black,fontWeight:selectedTab == item?'500':'400'}}>
-          {item}         
+        <Text
+          style={{
+            fontSize: 11,
+            color: selectedTab == item ? COLORS.Red : COLORS.Black,
+            fontWeight: selectedTab == item ? '500' : '400',
+          }}>
+          {item}
           <Text style={{fontSize: 8}}>
-           {` `}({getRequiredArray(item)?.length})
+            {` `}({getRequiredArray(item)?.length})
+          </Text>
         </Text>
-        </Text>
-        
       </TouchableOpacity>
     );
   };
 
   const appliedFilterKeys = useMemo(() => {
-    if(filters){      
+    if (filters) {
       return Object.keys(filters).filter(key => filters[key] !== '');
     }
   }, [filters]);
@@ -147,13 +155,18 @@ const Tasks = ({navigation}: TasksScreenProps) => {
         <Chip
           text={item}
           containerStyle={{
-            backgroundColor: quickFilter == item ? COLORS.Gray : COLORS.Gray3,
-            marginLeft: 1,
-            paddingVertical: 10,
+            backgroundColor: quickFilter == item ? COLORS.Gray5 : COLORS.Gray3,
+            marginRight: 6,
+            marginLeft: 0,
             paddingHorizontal: 15,
             borderRadius: 10,
           }}
-          txtStyles={{color: COLORS.Black, fontWeight: '500', fontSize: 14}}
+          txtStyles={{
+            color: COLORS.Black,
+            fontSize: 14,
+            fontWeight: '500',
+            marginVertical: 4,
+          }}
         />
       </TouchableOpacity>
     );
@@ -166,12 +179,13 @@ const Tasks = ({navigation}: TasksScreenProps) => {
     item: TaskListCardProp;
     index: number;
   }) => {
-
     return (
-      <View style={{marginBottom: 10}}>        
+      <View style={{marginBottom: 8}}>
         <TaskListCard
           name={item.name}
-          onPress={() => {navigation.navigate('TasksDetail', {taskId: item.taskId})}}
+          onPress={() => {
+            navigation.navigate('TasksDetail', {taskId: item.taskId});
+          }}
           status={item.status}
           priority={item.priority}
           recordType={item.recordType}
@@ -184,7 +198,7 @@ const Tasks = ({navigation}: TasksScreenProps) => {
   };
 
   const areFiltersEmpty = (filters: AgendaFilterTypes) => {
-    if(filters){
+    if (filters) {
       return Object.values(filters).every(value => value === '');
     }
   };
@@ -252,7 +266,7 @@ const Tasks = ({navigation}: TasksScreenProps) => {
           <TouchableOpacity onPress={filterClickHandler}>
             <Image
               source={Images.Search}
-              style={[styles.filterImage,]}
+              style={[styles.filterImage]}
               resizeMode="contain"
             />
           </TouchableOpacity>
@@ -265,13 +279,23 @@ const Tasks = ({navigation}: TasksScreenProps) => {
           </TouchableOpacity>
         </View>
       </View>
-      <View style={{ marginTop: 10}}>
+      <View style={{marginTop: 10, marginBottom: 4}}>
         <FlatList
           data={Tabs}
           renderItem={renderTabItem}
           keyExtractor={item => item}
           horizontal
           showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{
+            width: '100%',
+            flexGrow: 0,
+            gap: 5,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+          initialNumToRender={4}
+          maxToRenderPerBatch={3}
+          windowSize={5}
         />
       </View>
       {!isInputFocused && (
@@ -282,6 +306,10 @@ const Tasks = ({navigation}: TasksScreenProps) => {
               horizontal
               showsHorizontalScrollIndicator={false}
               renderItem={renderQuikcFilters}
+              keyExtractor={item => item}
+              initialNumToRender={5}
+              maxToRenderPerBatch={3}
+              windowSize={5}
             />
           </View>
           <Text style={[styles.title, {fontSize: 20}]}>
@@ -317,11 +345,14 @@ const Tasks = ({navigation}: TasksScreenProps) => {
                 {marginVertical: 10, paddingHorizontal: 5},
               ]}>
               <FlatList
-                data={appliedFilterKeys?appliedFilterKeys:[]}
-                keyExtractor={(item, index) => item}
+                data={appliedFilterKeys || []}
+                keyExtractor={(item, index) => item + index}
                 renderItem={renderAppliedFilter}
                 horizontal
                 showsHorizontalScrollIndicator={false}
+                initialNumToRender={5}
+                maxToRenderPerBatch={3}
+                windowSize={5}
               />
               <TouchableOpacity onPress={clearAllFilters}>
                 <Text style={{color: COLORS.Black3, fontWeight: 500}}>
@@ -332,20 +363,23 @@ const Tasks = ({navigation}: TasksScreenProps) => {
           )}
         </>
       )}
-{
-  getRequiredArray()?.length>0?(
-<FlatList
-        data={getRequiredArray()}
-        renderItem={renderTasksList}
-        keyExtractor={(item, index) =>
-          item.taskId ? item.taskId : index.toString()
-        }
-      />
-  ):(
-    <ListEmptyMessage imageSource={Images.TasksRed} message='No Task Found' />    
-  )
-}
-      
+      {getRequiredArray()?.length > 0 ? (
+        <FlatList
+          data={getRequiredArray()}
+          renderItem={renderTasksList}
+          keyExtractor={(item, index) =>
+            item.taskId ? item.taskId : index.toString()
+          }
+          initialNumToRender={10}
+          maxToRenderPerBatch={8}
+          windowSize={10}
+        />
+      ) : (
+        <ListEmptyMessage
+          imageSource={Images.TasksRed}
+          message="No Task Found"
+        />
+      )}
 
       <TaskSortPopup
         modalVisible={sortPopupVisible}
@@ -385,15 +419,12 @@ const styles = StyleSheet.create({
     paddingLeft: 5,
   },
   tab: {
+    height: 75,
+    width: 90,
     backgroundColor: COLORS.White,
     borderRadius: 10,
-    padding: 5,
     justifyContent: 'center',
     alignItems: 'center',
-    flex: 1,
-    width: 80,
-    height: 80,
-    marginLeft: 7,
   },
   tabImage: {height: 28, width: 28},
   taskCountLabel: {fontSize: 14, color: COLORS.Gray2},
@@ -409,8 +440,8 @@ const styles = StyleSheet.create({
   },
   rowStart: {flexDirection: 'row', justifyContent: 'flex-start'},
   filterImage: {height: 40, width: 40, marginRight: 5},
-  searchImg:{height: 20, width: 20,marginRight:10},
-  quickFiltersContainer: {paddingLeft: 6, marginVertical: 10},
+  searchImg: {height: 20, width: 20, marginRight: 10},
+  quickFiltersContainer: {paddingLeft: 6, marginVertical: 9},
   chevronImg: {height: 10, width: 10},
   filterChip: {
     backgroundColor: COLORS.Gray3,

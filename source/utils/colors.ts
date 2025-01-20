@@ -6,7 +6,8 @@ const COLORS = {
   Red3: '#F50000',
   Red4: '#F5DDDE',
   Red5: '#ffadad',
-  Red6: '#E30613',
+  Red6: '#E51421',
+  Red7: '#fec0c0',
 
   Pink: '#f6d1d1',
 
@@ -19,9 +20,15 @@ const COLORS = {
   Orange: '#EA580C',
   Orange2: '#FB923C',
   Orange3: '#FEE9D8',
+  Orange4: '#db672a',
 
   Golden: '#FEE7CC',
   Golden2: '#FFF3CD', //yellowish
+
+  Yellow: '#fff2c9',
+  Yellow1: '#fba300',
+  Yellow2: '#fbdfd1',
+  Yellow3: '#f9a100',
 
   Green: '#BFF3A5',
 
@@ -32,6 +39,8 @@ const COLORS = {
   Gray3: '#E0E0E0', //light gray
   Gray4: '#F6F6F6',
   NotificationBorder:'#E5E7EB',
+  Gray5: '#979797',
+
   White: '#FFFFFF',
 };
 

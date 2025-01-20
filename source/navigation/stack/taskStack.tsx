@@ -8,7 +8,9 @@ const Stack =
 
 const TaskStack = () => {
   return (
-    <Stack.Navigator screenOptions={{headerShown: false,}} initialRouteName='Task'>
+    <Stack.Navigator
+      screenOptions={{headerShown: false}}
+      initialRouteName="Task">
       <Stack.Screen name="Task" component={Tasks} />
       <Stack.Screen name="TasksDetail" component={TasksDetail} />
     </Stack.Navigator>

@@ -1,8 +1,8 @@
-import { create } from "zustand";
-import { devtools, persist } from 'zustand/middleware'
-import axiosInstance from "../../utils/interceptor";
-import { PROD_AUTH, DEV_AUTH,ENVIRONMENT,DEV_DOMAIN,PROD_DOMAIN } from '@env';
-import storageService from "../../utils/storageUtils";
+import {create} from 'zustand';
+import {devtools, persist} from 'zustand/middleware';
+import axiosInstance from '../../utils/interceptor';
+import {PROD_AUTH, DEV_AUTH, ENVIRONMENT, DEV_DOMAIN, PROD_DOMAIN} from '@env';
+import storageService from '../../utils/storageUtils';
 
 // Body types of auth Apis
 
@@ -65,57 +65,63 @@ const useAuthStore=create<AuthState>()(
         }finally{
             set({isLoading:false})
         }
-    },
+      },
 
-    LogoutUser: async (body:{},successCallback)=>{
-        set({isLoading:true})        
-        try {           
-            const response = await axiosInstance.post('/asm/1.0/user/logout', body);            
-                        if(response.status==200){
-                            successCallback()
-                        }
-            //   set({ user: null, isLoading: false });
-
+      LogoutUser: async (body: {}, successCallback) => {
+        set({isLoading: true});
+        try {
+          const response = await axiosInstance.post(
+            '/asm/1.0/user/logout',
+            body,
+          );
+          if (response.status == 200) {
+            successCallback();
+          }
+          //   set({ user: null, isLoading: false });
         } catch (error) {
-            set({error:""})
-        }finally{
-            set({isLoading:false})
+          set({error: ''});
+        } finally {
+          set({isLoading: false});
         }
-    },
-    getUserDetail: async ()=>{
-        set({isLoading:true})        
-        try {           
-            const response = await axiosInstance.get(`/asm/1.0/user/details`);              
-              set({ isLoading: false });
-              return response
+      },
+      getUserDetail: async () => {
+        set({isLoading: true});
+        try {
+          const response = await axiosInstance.get(`/asm/1.0/user/details`);
+          set({isLoading: false});
+          return response;
         } catch (error) {
-            set({error:""})
-        }finally{
-            set({isLoading:false})
+          set({error: ''});
+        } finally {
+          set({isLoading: false});
         }
-    },
-    getForgotPassword: async (email:string,)=>{
-        set({isLoading:true})        
-        try {           
-            const response = await axiosInstance.get(`/asm/1.0/request-forgot-password?email=${email}`);              
-              set({ isLoading: false });
-            //   return "response"
+      },
+      getForgotPassword: async (email: string) => {
+        set({isLoading: true});
+        try {
+          const response = await axiosInstance.get(
+            `/asm/1.0/request-forgot-password?email=${email}`,
+          );
+          set({isLoading: false});
+          //   return "response"
         } catch (error) {
-            set({error:""})
-        }finally{
-            set({isLoading:false})
+          set({error: ''});
+        } finally {
+          set({isLoading: false});
         }
-    },
-    resetPassword: async (otp:string,password:string)=>{
-        set({isLoading:true})        
-        try {           
-            const response = await axiosInstance.get(`/asm/1.0/confirm-forgot-password?otp=${otp}&password=${password}`);              
-              set({ isLoading: false });
-            //   return response
+      },
+      resetPassword: async (otp: string, password: string) => {
+        set({isLoading: true});
+        try {
+          const response = await axiosInstance.get(
+            `/asm/1.0/confirm-forgot-password?otp=${otp}&password=${password}`,
+          );
+          set({isLoading: false});
+          //   return response
         } catch (error) {
-            set({error:""})
-        }finally{
-            set({isLoading:false})
+          set({error: ''});
+        } finally {
+          set({isLoading: false});
         }
     },
     getNotifications:async ()=>{
@@ -145,4 +151,4 @@ const useAuthStore=create<AuthState>()(
 }
 )
 );
-export default useAuthStore
+export default useAuthStore;

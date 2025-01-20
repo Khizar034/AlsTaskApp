@@ -7,6 +7,7 @@ import {
   FlatList,
   Modal,
   SafeAreaView,
+  StatusBar,
 } from 'react-native';
 import {
   NativeStackNavigationProp,
@@ -17,7 +18,9 @@ import {
   TabParamList,
 } from '../../navigation/navigationPropTypes';
 import Images from '../../assets/images';
-import TaskListCard, { TaskListCardProp } from '../../components/tasks/TaskListCard';
+import TaskListCard, {
+  TaskListCardProp,
+} from '../../components/tasks/TaskListCard';
 import COLORS from '../../utils/colors';
 import TextField from '../../components/TextField';
 import {useState, useEffect, useMemo, useCallback} from 'react';
@@ -28,15 +31,14 @@ import useAuthStore from '../../zustand/stores/authStore';
 import {TaskSortPopup} from '../../components/tasks/TaskSortPopup';
 import useTaskStore, {AgendaFilterTypes} from '../../zustand/stores/tasksStore';
 import Loader from '../../components/loader';
-import { debounce } from '../../utils/performanceUtils';
+import {debounce} from '../../utils/performanceUtils';
 import storageService from '../../utils/storageUtils';
-import { RouteProp } from '@react-navigation/native';
+import {RouteProp} from '@react-navigation/native';
 
 // type HomeScreenProps = NativeStackScreenProps<TabParamList, 'Home'>;
 
 type HomeScreenProps = NativeStackScreenProps<TabParamList, 'Home'>;
-  // route: RouteProp<TabParamList, 'Home'>;
-
+// route: RouteProp<TabParamList, 'Home'>;
 
 const quickFilters = [
   'Today',
@@ -52,20 +54,32 @@ const Home = ({navigation}: HomeScreenProps) => {
   const [sortPopupVisible, setSortPopupVisible] = useState(false);
   const [filterPopupVisible, setFilterPopupVisible] = useState(false);
   const [sortBy, setSortBy] = useState('Assigned (Newest first)');
-  const { isLoading:userLoading, error:userDetailError, user, LogoutUser } = useAuthStore();
+  const {
+    isLoading: userLoading,
+    error: userDetailError,
+    user,
+    LogoutUser,
+  } = useAuthStore();
 
-  const {isLoading, error, logiTasks, AgendaFilters, agendaTasks} = useTaskStore();
+  const {isLoading, error, logiTasks, AgendaFilters, agendaTasks} =
+    useTaskStore();
   const [filters, setFilters] = useState(AgendaFilters);
   const [isInputFocused, setInputFocused] = useState(false);
   // show hide tab
   const [isVisible, setIsVisible] = useState(true);
 
-  const getTasks = async (search: string) => {            
+  const getTasks = async (search: string) => {
     await logiTasks(
       {
         userId: '4846669130204072129',
-        dueFrom: quickFilter !== 'Custom' ? dateUtils.getRequiredDateRange(quickFilter).dueFrom.toString() : '',
-        dueTo: quickFilter !== 'Custom' ? dateUtils.getRequiredDateRange(quickFilter).dueTo.toString() : '',
+        dueFrom:
+          quickFilter !== 'Custom'
+            ? dateUtils.getRequiredDateRange(quickFilter).dueFrom.toString()
+            : '',
+        dueTo:
+          quickFilter !== 'Custom'
+            ? dateUtils.getRequiredDateRange(quickFilter).dueTo.toString()
+            : '',
         searchFor: search,
         sortBy: sortBy,
         filters: filters,
@@ -77,19 +91,21 @@ const Home = ({navigation}: HomeScreenProps) => {
     );
   };
 
-  const debouncedGetTasks = useCallback(debounce((search: string) => {
-    getTasks(search);
-  }, 300), []);
+  const debouncedGetTasks = useCallback(
+    debounce((search: string) => {
+      getTasks(search);
+    }, 300),
+    [],
+  );
 
   useEffect(() => {
-    
-    if(searchTerm) {
+    if (searchTerm) {
       debouncedGetTasks(searchTerm);
     } else {
       getTasks('');
     }
-  }, [searchTerm, debouncedGetTasks,quickFilter, sortBy, filters,user]);
-  
+  }, [searchTerm, debouncedGetTasks, quickFilter, sortBy, filters, user]);
+
   const sortClickHandler = () => {
     setSortPopupVisible(true);
   };
@@ -99,9 +115,7 @@ const Home = ({navigation}: HomeScreenProps) => {
 
   const filterClickHandler = () => {
     setFilterPopupVisible(true);
-    
   };
-  
 
   const renderQuikcFilters = ({item, index}: {item: string; index: number}) => {
     return (
@@ -109,13 +123,18 @@ const Home = ({navigation}: HomeScreenProps) => {
         <Chip
           text={item}
           containerStyle={{
-            backgroundColor: quickFilter == item ? COLORS.Gray : COLORS.Gray3,
-            marginLeft: 1,
-            paddingVertical: 10,
+            backgroundColor: quickFilter == item ? COLORS.Gray5 : COLORS.Gray3,
+            marginRight: 6,
+            marginLeft: 0,
             paddingHorizontal: 15,
             borderRadius: 10,
           }}
-          txtStyles={{color: COLORS.Black, fontWeight: '500', fontSize: 14}}
+          txtStyles={{
+            color: COLORS.Black,
+            fontSize: 14,
+            fontWeight: '500',
+            marginVertical: 4,
+          }}
         />
       </TouchableOpacity>
     );
@@ -134,9 +153,15 @@ const Home = ({navigation}: HomeScreenProps) => {
 })
 }
 
-  const renderAgendaList = ({item, index}: {item:TaskListCardProp,index:number}) => {
+  const renderAgendaList = ({
+    item,
+    index,
+  }: {
+    item: TaskListCardProp;
+    index: number;
+  }) => {
     return (
-      <View style={{marginBottom: 5}}>        
+      <View style={{marginBottom: 6}}>
         {/* <Text style={{color:'#000'}}></Text> */}
         <TaskListCard 
           name={item.name} 
@@ -152,11 +177,11 @@ const Home = ({navigation}: HomeScreenProps) => {
           recordNo={item.recordNo}
           dueDate={item.dueDate}
           taskId={item.taskId}
-          />
+        />
       </View>
     );
   };
-// checking for Object is empty (mean it's all keys have no value)
+  // checking for Object is empty (mean it's all keys have no value)
   const areFiltersEmpty = (filters: AgendaFilterTypes) => {
     return Object.values(filters).every(value => value === '');
   };
@@ -174,7 +199,7 @@ const Home = ({navigation}: HomeScreenProps) => {
         <Text style={{color: '#000'}}>{filters[item]}</Text>
         <TouchableOpacity
           onPress={() => {
-            resetFilter(item);            
+            resetFilter(item);
           }}>
           <Image
             source={Images.Cross}
@@ -199,98 +224,106 @@ const Home = ({navigation}: HomeScreenProps) => {
 
   return (
     <View style={styles.container}>
-    <SafeAreaView />
+      <SafeAreaView />
+      <StatusBar backgroundColor={COLORS.Gray4} />
       {isLoading && <Loader loading={isLoading} />}
       <View style={{height: 20}} />
       <View style={styles.rowStart}>
-        <View style={{width: !isInputFocused?'85%':'100%'}}>
+        <View style={{width: !isInputFocused ? '85%' : '100%'}}>
           <TextField
             placeholder={'Search ID, Title'}
             value={searchTerm}
             onChangeText={text => setSearchTerm(text)}
-            rightIcon={Images.Search}
+            rightIcon={Images.inputSearch}
             rightIconPress={() => {}}
-            rowContainerStyle={{backgroundColor: 'transparent'}}
+            rowContainerStyle={{
+              backgroundColor: 'transparent',
+              paddingRight: 6,
+            }}
             mainContainer={{paddingHorizontal: 10}}
             onFocus={() => setInputFocused(true)}
             onBlur={() => setInputFocused(false)}
-
           />
         </View>
-        {
-          !isInputFocused &&(
-        <TouchableOpacity onPress={filterClickHandler}>
-          <Image source={Images.Filter} style={styles.filterImage} />
-        </TouchableOpacity>
-          )
-        }
-      </View>
-      {
-        !isInputFocused &&(
-          <>
-<Text style={styles.title}>Agenda</Text>
-      <View style={styles.quickFiltersContainer}>
-        <FlatList
-          data={quickFilters}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          renderItem={renderQuikcFilters}
-        />
-      </View>
-      <Text style={[styles.title, {fontSize: 20}]}>
-        {quickFilter !== 'Custom' &&
-          dateUtils.getRequiredDateRange(quickFilter).dateRange}
-      </Text>
-      <View
-        style={[
-          styles.rowSpaceBetweenCenter,
-          {marginVertical: 10, paddingHorizontal: 5},
-        ]}>
-        <Text style={styles.taskCountLabel}>
-          {' '}
-          {agendaTasks?.length} results found
-        </Text>
-        <TouchableOpacity
-          style={styles.rowEndCenter}
-          onPress={sortClickHandler}>
-          <Text style={styles.taskCountLabel}>
-            Sort By:<Text style={{color: COLORS.Black2}}>{sortBy} </Text>
-          </Text>
-          <Image
-            source={Images.ChevronDown}
-            style={styles.chevronImg}
-            resizeMode="contain"
-          />
-        </TouchableOpacity>
-      </View>
-      {!areFiltersEmpty(filters) && (
-        <View
-          style={[
-            styles.rowSpaceBetweenCenter,
-            {marginVertical: 10, paddingHorizontal: 5},
-          ]}>
-          <FlatList
-            data={appliedFilterKeys?appliedFilterKeys:[]}
-            keyExtractor={(item, index) => item}
-            renderItem={renderAppliedFilter}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-          />
-          <TouchableOpacity onPress={clearAllFilters}>
-            <Text style={{color: COLORS.Black3, fontWeight: 500}}>
-              Clear All
-            </Text>
+        {!isInputFocused && (
+          <TouchableOpacity onPress={filterClickHandler}>
+            <Image source={Images.Filter} style={styles.filterImage} />
           </TouchableOpacity>
+        )}
+      </View>
+      {!isInputFocused && (
+        <View>
+          <Text style={styles.title}>Agenda</Text>
+          <View style={styles.quickFiltersContainer}>
+            <FlatList
+              data={quickFilters}
+              horizontal
+              keyExtractor={item => item}
+              renderItem={renderQuikcFilters}
+              showsHorizontalScrollIndicator={false}
+              initialNumToRender={3}
+              maxToRenderPerBatch={3}
+              windowSize={5}
+            />
+          </View>
+          <Text style={[styles.title, {fontSize: 20}]}>
+            {quickFilter !== 'Custom' &&
+              dateUtils.getRequiredDateRange(quickFilter).dateRange}
+          </Text>
+          <View
+            style={[
+              styles.rowSpaceBetweenCenter,
+              {marginVertical: 10, paddingHorizontal: 5},
+            ]}>
+            <Text style={styles.taskCountLabel}>
+              {' '}
+              {agendaTasks?.length} results found
+            </Text>
+            <TouchableOpacity
+              style={styles.rowEndCenter}
+              onPress={sortClickHandler}>
+              <Text style={styles.taskCountLabel}>
+                Sort By:<Text style={{color: COLORS.Black2}}>{sortBy} </Text>
+              </Text>
+              <Image
+                source={Images.ChevronDown}
+                style={styles.chevronImg}
+                resizeMode="contain"
+              />
+            </TouchableOpacity>
+          </View>
+          {!areFiltersEmpty(filters) && (
+            <View
+              style={[
+                styles.rowSpaceBetweenCenter,
+                {marginVertical: 10, paddingHorizontal: 5},
+              ]}>
+              <FlatList
+                data={appliedFilterKeys || []}
+                keyExtractor={item => item}
+                renderItem={renderAppliedFilter}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+              />
+              <TouchableOpacity onPress={clearAllFilters}>
+                <Text style={{color: COLORS.Black3, fontWeight: 500}}>
+                  Clear All
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
       )}
-          </>
-        )
-      }
-      
+
       <FlatList
-        data={agendaTasks ? agendaTasks : []}
+        data={agendaTasks || []}
         renderItem={renderAgendaList}
-        keyExtractor={(item, index) => item.taskId?item.taskId:index.toString()}
+        keyExtractor={(item, index) => item.taskId || index.toString()}
+        initialNumToRender={10}
+        maxToRenderPerBatch={10}
+        windowSize={10}
+        showsVerticalScrollIndicator={false}
+        removeClippedSubviews={true}
       />
 
       <TaskSortPopup

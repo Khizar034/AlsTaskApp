@@ -1,41 +1,44 @@
-import { View, Text, ImageBackground, StatusBar, TouchableOpacity, StyleSheet } from "react-native";
-import { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
-import { RootStackParamList } from "../../navigation/navigationPropTypes";
-import COLORS from "../../utils/colors";
-import Images from "../../assets/images";
-import { useEffect } from "react";
-import storageService from "../../utils/storageUtils";
-import useAuthStore from "../../zustand/stores/authStore";
+import React, {useEffect} from 'react';
+import {StatusBar, ImageBackground, StyleSheet} from 'react-native';
+import {NativeStackScreenProps} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../../navigation/navigationPropTypes';
+import COLORS from '../../utils/colors';
+import Images from '../../assets/images';
+import storageService from '../../utils/storageUtils';
+import useAuthStore from '../../zustand/stores/authStore';
 
 type SplashScreenProps = NativeStackScreenProps<RootStackParamList, 'Splash'>;
 
-const Splash = ({ navigation }: SplashScreenProps) => {
-    const { user, LogoutUser } = useAuthStore();
+const Splash: React.FC<SplashScreenProps> = ({navigation}) => {
+  const {user} = useAuthStore();
 
-    useEffect(() => {
-        const timeout = setTimeout(async () => {
-           const userToken =await storageService.getItem("userToken")
-           if(userToken && user){
-               navigation.replace("Main");
-           }
-           else{
-               navigation.replace("Login");
-           }
-        }, 2000);
-        return () => clearTimeout(timeout);
-    }, [navigation]);
-   
-    return (
-        <>
-            <StatusBar backgroundColor={COLORS.Red3} />
-            <ImageBackground
-                style={[AppStyles.container, AppStyles.jCenterACenter]}
-                source={Images.Splash}
-                resizeMode="cover">
-            </ImageBackground>
-        </>
-    )
-}
+  useEffect(() => {
+    const timeout = setTimeout(async () => {
+      try {
+        const userToken = await storageService.getItem('userToken');
+        if (userToken && user) {
+          navigation.replace('Main');
+        } else {
+          navigation.replace('Login');
+        }
+      } catch (error) {
+        navigation.replace('Login');
+      }
+    }, 2000);
+    return () => clearTimeout(timeout);
+  }, [navigation, user]);
+
+  return (
+    <>
+      <StatusBar backgroundColor={COLORS.Red6} />
+      <ImageBackground
+        style={[AppStyles.container, AppStyles.jCenterACenter]}
+        source={Images.Splash}
+        resizeMode="cover"
+      />
+    </>
+  );
+};
 
 export default Splash;
 
@@ -44,7 +47,6 @@ const AppStyles = StyleSheet.create({
     flex: 1,
   },
   jCenterACenter: {
-    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
