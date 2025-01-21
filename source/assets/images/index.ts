@@ -15,6 +15,7 @@ const Images = {
   CrossFilled: require('./crossFilled.png'),
   CrossOutlined: require('./crossOutlined.png'),
   Edit: require('./edit.png'),
+  Empty:require('./empty.png'),
   EyeSlash: require('./eyeSlash.png'),
   Filter: require('./filter.png'),
   Home: require('./home.png'),

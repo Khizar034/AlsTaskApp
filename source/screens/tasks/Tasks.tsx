@@ -376,8 +376,8 @@ const Tasks = ({navigation}: TasksScreenProps) => {
         />
       ) : (
         <ListEmptyMessage
-          imageSource={Images.TasksRed}
-          message="No Task Found"
+          imageSource={Images.Empty}
+          message="No record found!"
         />
       )}
 

@@ -1,7 +1,5 @@
-import {
-  NativeStackScreenProps
-} from '@react-navigation/native-stack';
-import { useState } from 'react';
+import {NativeStackScreenProps} from '@react-navigation/native-stack';
+import {useEffect, useState} from 'react';
 import {
   FlatList,
   Image,
@@ -12,10 +10,10 @@ import {
   View,
 } from 'react-native';
 import Images from '../../assets/images';
-import {
-  TabParamList
-} from '../../navigation/navigationPropTypes';
+import {TabParamList} from '../../navigation/navigationPropTypes';
 import COLORS from '../../utils/colors';
+import useAuthStore from '../../zustand/stores/authStore';
+import ListEmptyMessage from '../../components/ListEmptyMessage';
 
 type NotificationScreenProps = NativeStackScreenProps<
   TabParamList,
@@ -23,9 +21,19 @@ type NotificationScreenProps = NativeStackScreenProps<
 >;
 const array = ['a', 'b', 'c'];
 const Notifications = ({navigation}: NotificationScreenProps) => {
+  const {isLoading, error, getNotifications,notifications} = useAuthStore();
   const [selectedTab, setSelectedTab] = useState('All');
+
+useEffect(()=>{
+  const notificationCall=async()=>{
+    await getNotifications()
+  }
+  notificationCall();
+},[])
+
+const geRequiredArray=()=>selectedTab=="Unread"?notifications?.unread:notifications?.all;
   return (
-    <View>
+    <View style={{flex:1}}>
       <SafeAreaView />
       <View style={styles.notificationHeader}>
         <Text style={styles.title}>Notifications</Text>
@@ -39,28 +47,26 @@ const Notifications = ({navigation}: NotificationScreenProps) => {
           }}>
           <TouchableOpacity onPress={() => setSelectedTab('All')}>
             <Text
-              style={[
-                styles.tab,
-                'All' == selectedTab && styles.SelectedTab,                
-              ]}>
-              All (10)
+              style={[styles.tab, 'All' == selectedTab && styles.SelectedTab]}>
+              All ({notifications?.allCount??''})
             </Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => setSelectedTab('Unread')}>
             <Text
               style={[
-                styles.tab,                
-                'Unread'== selectedTab && styles.SelectedTab,
+                styles.tab,
+                'Unread' == selectedTab && styles.SelectedTab,
               ]}>
-              Unread (04)
+              Unread ({notifications?.unreadCount})
             </Text>
           </TouchableOpacity>
         </View>
       </View>
-
+{
+  notifications && geRequiredArray().length>4?(
       <FlatList
-        data={array}
-        keyExtractor={(item, index) => item}
+        data={geRequiredArray()}
+        keyExtractor={(item, index) => index.toString()}
         renderItem={({item, index}) => {
           return (
             <>
@@ -111,6 +117,12 @@ const Notifications = ({navigation}: NotificationScreenProps) => {
           );
         }}
       />
+      ):(        
+<ListEmptyMessage
+          imageSource={Images.Empty}
+          message="No record found!"
+        />    
+      )}
     </View>
   );
 };
@@ -142,10 +154,10 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     fontWeight: '400',
     marginRight: 15,
-    paddingBottom:10,
-    color:COLORS.Gray2
+    paddingBottom: 10,
+    color: COLORS.Gray2,
   },
-  SelectedTab:{color:  COLORS.Black,borderBottomWidth:2,fontWeight:'500' },  
+  SelectedTab: {color: COLORS.Black, borderBottomWidth: 2, fontWeight: '500'},
   notificationContainer: {
     // marginTop:50,
     // height:150,

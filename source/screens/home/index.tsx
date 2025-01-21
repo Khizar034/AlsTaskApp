@@ -34,6 +34,7 @@ import Loader from '../../components/loader';
 import {debounce} from '../../utils/performanceUtils';
 import storageService from '../../utils/storageUtils';
 import {RouteProp} from '@react-navigation/native';
+import ListEmptyMessage from '../../components/ListEmptyMessage';
 
 // type HomeScreenProps = NativeStackScreenProps<TabParamList, 'Home'>;
 
@@ -314,7 +315,8 @@ const Home = ({navigation}: HomeScreenProps) => {
           )}
         </View>
       )}
-
+{
+  agendaTasks?.length>0?(
       <FlatList
         data={agendaTasks || []}
         renderItem={renderAgendaList}
@@ -325,7 +327,12 @@ const Home = ({navigation}: HomeScreenProps) => {
         showsVerticalScrollIndicator={false}
         removeClippedSubviews={true}
       />
-
+  ):(
+    <ListEmptyMessage
+          imageSource={Images.Empty}
+          message="No record found!"
+        />
+  )}
       <TaskSortPopup
         modalVisible={sortPopupVisible}
         handleClose={() => {

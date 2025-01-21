@@ -24,17 +24,17 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    opacity: 0.2,
+    opacity: 0.7,
   },
   image: {
     width: 150,
-    height: 150,
+    height: 100,
   },
   text: {
     marginTop:10,
     fontSize: 17,
     fontWeight: '600',
-    color: 'red', // You can replace this with your COLORS.Red constant if needed
+    // color: 'red', // You can replace this with your COLORS.Red constant if needed
   },
 });
 

@@ -26,6 +26,7 @@ interface AuthState {
     LoginUser: (username:string,password:string,onSuccess:()=>void) => Promise<void>;
     LogoutUser: (body: {},successCallback:()=>void) => Promise<void>;
     getUserDetail:() => Promise<any>;
+    getNotifications:() => Promise<any>;
     getForgotPassword:(email: string,) => Promise<void>;
     resetPassword:(otp:string,password: string,) => Promise<void>;
   }
@@ -128,13 +129,17 @@ const useAuthStore=create<AuthState>()(
         set({isLoading:true})
         try {            
             const response = await axiosInstance.get(`/nsm/1.0/logi-tasks/notifications`); 
+            // console.log("response ",response);
+            
             if(response.status==200) {
+              // console.log("response data is ",response.data);              
                 const notifications={
                     allCount:response?.data?.allCount,
                     unreadCount:response?.data?.unreadCount,
                     all:response?.data?.all,
                     unread:response?.data?.unread
                 }
+              console.log(JSON.stringify(notifications?.all,null,2));              
                 set({ isLoading: false,notifications:notifications });
             }            
         } catch (error) {
