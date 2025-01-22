@@ -14,11 +14,14 @@ import COLORS from '../utils/colors';
 interface SwipeToStartTaskProps {
   onComplete: () => void;
   onCancel: () => void;
+  onStart: () => void;
+
 }
 
 const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
   onComplete,
   onCancel,
+  onStart
 }) => {
   const [taskStarted, setTaskStarted] = useState(false);
   const translateX = useRef(new Animated.Value(0)).current;
@@ -34,6 +37,7 @@ const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
     if (state === State.END) {
       if (translationX > 250) {
         setTaskStarted(true);
+        onStart();
         Animated.timing(translateX, {
           toValue: 250,
           duration: 300,

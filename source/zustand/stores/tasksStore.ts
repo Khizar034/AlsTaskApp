@@ -75,6 +75,7 @@ interface TasksState {
     TaskFilters: AgendaFilterTypes,
     logiTasks: (body: AgendaTasksBodyType, onSuccess: () => void) => Promise<void>;
     TasksList: (body: TasksBodyType, onSuccess: () => void) => Promise<void>;
+    performOperation: (body: any, onSuccess: () => void) => Promise<void>;
     getTaskDetail:(taskId:string,onSuccess: () => void)=>Promise<void>;
     newTasks: [],
     inProgressTasks: [],
@@ -153,8 +154,7 @@ const useTaskStore = create<TasksState>()(
                             onSuccess();
                         }
                         else{
-                            console.log("inside else of response 200");
-                            
+                            console.log("inside else of response 200");                            
                         }                                        
                 } catch (error) {   
                     console.log("unable to get Task detail", error);
@@ -163,7 +163,31 @@ const useTaskStore = create<TasksState>()(
                 finally{
                     set({ isLoading: false })
                 }
-            }
+            },
+            performOperation:async(body:any,onSuccess:()=>void)=>{                                                               
+                set({isLoading:true})
+                try {                                       
+                   const response=await axiosInstance.put(`/tmsm/1.0/logi-tasks/operations`,body)
+                        if(response.status==200){
+                            console.log("response is ",response.data);
+                            const resp=await axiosInstance.get(`/tmsm/1.0/logi-tasks/detail?taskId=${body?.taskId}`)
+                        if(resp.status==200){
+                            console.log("response is ",response.data);
+                            set({task:response.data.taskDetail})
+                            onSuccess();
+                        }                            
+                        }
+                        else{
+                            console.log("inside else of response 200");                            
+                        }                                        
+                } catch (error) {   
+                    console.log("unable to get Task detail", error);
+                    set({ error: "unable to get Task detail" })
+                }
+                finally{
+                    set({ isLoading: false })
+                }
+            },
         })),
         {
             name: "task-storage",

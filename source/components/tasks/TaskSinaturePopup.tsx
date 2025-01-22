@@ -1,0 +1,177 @@
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Platform,
+  ViewStyle,
+  TextStyle,
+  StyleProp,
+  DimensionValue,
+  Image,
+  Modal,
+  FlatList,
+  Alert,
+} from 'react-native';
+import React, {useEffect, useState} from 'react';
+import Images from '../../assets/images';
+import COLORS from '../../utils/colors';
+import Sign from '../sign';
+import Divider from '../divider';
+import Button from '../Button';
+import ALSDropdown from '../dropdown';
+import {capitalizeWords} from '../../utils/stringUtils';
+const filtersArray = ['status', 'priority', 'recordType'];
+const tasksFilterArray = ['priority', 'recordType', ''];
+
+interface TaskSignaturePopupProps {
+  modalType?: string;
+  modalVisible: boolean;
+  modalStyle?: StyleProp<ViewStyle>;
+  text: string;
+  onOK: () => void;
+  handleClose: () => void;
+  // selectedFilters: {status: string; priority: string; recordType: string};
+  // cameFrom?:string, // i changed this
+  // onApplyFilter: (option: {
+  //   status: string;
+  //   priority: string;
+  //   recordType: string;
+  // }) => void;
+
+  // AppModalTitle?: string;
+  // AppModalDescription?: string;
+  // outlinedRedButton?: boolean;
+  // btnText?: string;
+  // outlined?: boolean;
+  // AppModalDescriptionComponent?: React.ComponentType;
+}
+
+export const TaskSignaturePopup: React.FC<TaskSignaturePopupProps> = ({
+  modalVisible,
+  modalType,
+  handleClose,
+  modalStyle,
+  text,
+  onOK,
+}) => {
+  // const [filtersValue, setFiltersValue] = useState(selectedFilters);
+  //    const [filtersValue,setFiltersValue]=useState({status:'',priority:'',recordType:''});
+  const [openDropdown, setOpenDropdown] = useState<number | null>(null);
+
+  // useEffect(()=>{
+  //     setFiltersValue(selectedFilters)
+  // },[modalVisible])
+
+  return (
+    <Modal
+      visible={modalVisible}
+      transparent={true}
+      animationType={modalType == 'bottomSheet' ? 'fade' : 'slide'}>
+      <View style={styles.centeredView}>
+        <View
+          style={[
+            modalType == 'bottomSheet' ? styles.sheetView : styles.sidePopup,
+            modalStyle,
+          ]}>
+          <View style={{position: 'relative', flex: 1}}>
+          <View
+              style={[
+                styles.rowSpaceBetweenCenter,
+                {paddingHorizontal: 10, marginBottom: 10},
+              ]}>
+              <Text style={styles.title}>Add Signature</Text>
+              <TouchableOpacity onPress={handleClose}>
+                <Image
+                  source={Images.CrossOutlined}
+                  style={styles.filterImage}
+                />
+              </TouchableOpacity>
+            </View>
+            <Divider color={COLORS.Gray3} />
+<View style={{width:'100%',height:'100%',alignSelf:'center',alignItems:'center',marginTop:20}}>
+            <Sign text={text} onOK={onOK} />
+            </View>
+            <View
+              style={[
+                {
+                  width: '100%',
+                  paddingHorizontal: 30,
+                  position: 'absolute',
+                  bottom: 20,
+                },
+              ]}>
+              <View style={styles.rowSpaceBetweenCenter}>
+                <TouchableOpacity onPress={handleClose}>
+                <Text style={[styles.title, {color: COLORS.Gray2}]}>
+                  Clear
+                </Text>
+                </TouchableOpacity>
+                <Button
+                  title="Save"
+                  onPress={handleClose}
+                  textStyle={{fontWeight: '500'}}
+                  btnStyle={{
+                    paddingHorizontal: modalType == 'bottomSheet' ? 50 : 20,
+                  }}
+                />
+              </View>
+            </View>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  centeredView: {
+    flex: 1,
+    width:"100%",
+    height:'100%',
+    justifyContent: 'flex-end',
+    alignItems: 'flex-end',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Optional: semi-transparent background for better focus
+  },
+  sheetView: {
+    backgroundColor: COLORS.White,
+    borderRadius: 20,
+    padding: 5,
+    width: '100%',
+    height: '52%',
+    paddingVertical: 15,
+    // alignItems: 'fl',
+  },
+  sidePopup: {
+    backgroundColor: COLORS.White,
+    borderRadius: 20,
+    padding: 5,
+    width: '70%',
+    height: '100%',
+    paddingVertical: 15,
+  },
+  title: {
+    fontSize: 18,
+    color: COLORS.Black,
+    fontWeight: '500',
+  },
+  rowSpaceBetweenCenter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  rowStartCenter: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+  },
+  rowStart: {flexDirection: 'row', justifyContent: 'flex-start'},
+  filterImage: {height: 45, width: 45},
+  dropdownTitle: {
+    fontSize: 14,
+    color: COLORS.Black,
+    marginLeft: 11,
+    marginBottom: 3,
+    marginTop: 15,
+  },
+});

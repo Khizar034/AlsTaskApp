@@ -1,5 +1,6 @@
 import React, {useEffect, useMemo, useState, useCallback} from 'react';
 import {
+  Alert,
   FlatList,
   Image,
   SafeAreaView,
@@ -23,6 +24,8 @@ import dateUtils from '../../utils/dateUtils';
 import useAuthStore from '../../zustand/stores/authStore';
 import useTaskStore, {AgendaFilterTypes} from '../../zustand/stores/tasksStore';
 import ListEmptyMessage from '../../components/ListEmptyMessage';
+import { hp, wp } from '../../utils/responsiveUtils';
+import Sign from '../../components/sign';
 
 const quickFilters = [
   'Today',
@@ -287,7 +290,7 @@ const Tasks = ({navigation}: TasksScreenProps) => {
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{
-            width: '100%',
+            width: wp("98%"),
             flexGrow: 0,
             gap: 5,
             justifyContent: 'center',
@@ -400,7 +403,7 @@ const Tasks = ({navigation}: TasksScreenProps) => {
         // selectedSorting={sortBy}
         selectedFilters={filters}
         onApplyFilter={setFilters}
-      />
+      />      
     </View>
   );
 };
@@ -417,10 +420,12 @@ const styles = StyleSheet.create({
     color: COLORS.Black,
     fontWeight: '600',
     paddingLeft: 5,
-  },
+  },  
   tab: {
-    height: 75,
-    width: 90,
+    // height: 75,
+    height: hp('9.3%'),
+    // width: 90,
+    width: wp('22.8%'),
     backgroundColor: COLORS.White,
     borderRadius: 10,
     justifyContent: 'center',

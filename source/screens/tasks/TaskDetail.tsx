@@ -1,4 +1,4 @@
-import React,{useCallback, useEffect} from 'react';
+import React,{useCallback, useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   StatusBar,
   Image,
   TouchableOpacity,
+  SafeAreaView,
 } from 'react-native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {TaskStackParamList} from '../../navigation/navigationPropTypes';
@@ -18,6 +19,8 @@ import SwipeToStartTask from '../../components/swipeSlider';
 import { useFocusEffect } from '@react-navigation/native';
 import useTaskStore from '../../zustand/stores/tasksStore';
 import dateUtils from '../../utils/dateUtils';
+import Loader from '../../components/loader';
+import { TaskSignaturePopup } from '../../components/tasks/TaskSinaturePopup';
 
 
 type TaskDetailsProps = NativeStackScreenProps<
@@ -56,12 +59,13 @@ const LabelValueRow: React.FC<LabelValueRowProps> = ({
 
 const TaskDetails: React.FC<TaskDetailsProps> = ({navigation, route}) => {
   const {taskId,cameFrom} = route.params;
-  const {task,getTaskDetail}=useTaskStore()
+  const [modalVisible,setModalVisible]=useState(false)
+  const {isLoading,task,getTaskDetail,performOperation}=useTaskStore()
 
   
   useEffect(()=>{ 
     const getDetail=()=>{
-       getTaskDetail("8",()=>{
+       getTaskDetail(taskId,()=>{
        console.log("task detail fetched.");       
      })     
    }   
@@ -73,7 +77,18 @@ let Signature, Remarks=""
   const status = 'In Progress';
   const isCritical = true;
 
-  const handleComplete = () => {
+  const onStart=async()=>{
+    const body={
+    taskId:taskId,
+    operation:"start", //start/complete/cancel/checkin/checkout.
+    remarks:"Dummy remarks"
+    }
+   await performOperation(body,()=>{
+      console.log("operation succeeded!");      
+    })
+  }
+
+  const handleComplete = async() => {
     // Handle the "Complete" action here
   };
 
@@ -100,6 +115,8 @@ let Signature, Remarks=""
 
   return (
     <View style={styles.container}>
+      <SafeAreaView />
+      {isLoading && <Loader loading={isLoading} />}
       <Header title="Details" backButton backPress={backPressHandler} />
       <StatusBar backgroundColor={COLORS.Gray4} />
       <ScrollView style={styles.screenBg}>
@@ -160,7 +177,7 @@ let Signature, Remarks=""
         </Text>
         <Text style={styles.sectionTitle}>Notes</Text>
         <Text style={styles.value}>
-          {task.notes || `Lorem Ipsum has been the industry's standard dummy text ever since the
+          {task?.notes ?? `Lorem Ipsum has been the industry's standard dummy text ever since the
           1500s, when an unknown printer.`}
         </Text>
         <View style={styles.divider} />
@@ -193,14 +210,21 @@ let Signature, Remarks=""
           <>
             <Text style={styles.value}>
               Your remarks are important to us. So take a moment to add them
-              <TouchableOpacity style={styles.addButton}>
+              <TouchableOpacity style={styles.addButton} onPress={()=>{setModalVisible(true)}}>
                 <Image source={Images.AddFilled} style={styles.addIcon} />
               </TouchableOpacity>
             </Text>
           </>
         )}
         <View style={styles.divider} />
-        <SwipeToStartTask onComplete={handleComplete} onCancel={handleCancel} />
+        <SwipeToStartTask onComplete={handleComplete} onCancel={handleCancel} onStart={onStart} />
+        <TaskSignaturePopup 
+        modalType='bottomSheet'
+        modalVisible={modalVisible}
+        text='Signature here'
+        handleClose={()=>{setModalVisible(false)}}
+        onOK={()=>{}}
+        />
       </ScrollView>
     </View>
   );

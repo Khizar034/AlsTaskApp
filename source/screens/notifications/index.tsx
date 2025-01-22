@@ -14,6 +14,7 @@ import {TabParamList} from '../../navigation/navigationPropTypes';
 import COLORS from '../../utils/colors';
 import useAuthStore from '../../zustand/stores/authStore';
 import ListEmptyMessage from '../../components/ListEmptyMessage';
+import Loader from '../../components/loader';
 
 type NotificationScreenProps = NativeStackScreenProps<
   TabParamList,
@@ -35,6 +36,7 @@ const geRequiredArray=()=>selectedTab=="Unread"?notifications?.unread:notificati
   return (
     <View style={{flex:1}}>
       <SafeAreaView />
+      {isLoading && <Loader loading={isLoading} />}
       <View style={styles.notificationHeader}>
         <Text style={styles.title}>Notifications</Text>
         <View
@@ -63,7 +65,7 @@ const geRequiredArray=()=>selectedTab=="Unread"?notifications?.unread:notificati
         </View>
       </View>
 {
-  notifications && geRequiredArray().length>4?(
+  notifications && geRequiredArray()?.length>0?(
       <FlatList
         data={geRequiredArray()}
         keyExtractor={(item, index) => index.toString()}
