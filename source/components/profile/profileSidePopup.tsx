@@ -3,24 +3,16 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  Platform,
-  ViewStyle,
-  TextStyle,
-  StyleProp,
-  DimensionValue,
   Image,
   Modal,
-  Alert,
 } from 'react-native';
-import React, {useEffect} from 'react';
+import React from 'react';
 import Images from '../../assets/images';
 import COLORS from '../../utils/colors';
-import {title} from 'process';
 import Divider from '../divider';
 import useAuthStore from '../../zustand/stores/authStore';
-
-import storageService from '../../utils/storageUtils';
-import {useNavigation} from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
+import { hp, wp } from '../../utils/responsiveUtils';
 
 interface ProfilePopupProps {
   modalVisible: boolean;
@@ -39,7 +31,7 @@ export const ProfilePopup: React.FC<ProfilePopupProps> = ({
   confirmationHandler,
   navigationHandler,
 }) => {
-  const {error, user, LogoutUser} = useAuthStore();
+  const { error, user, LogoutUser } = useAuthStore();
   const navigation = useNavigation();
 
   const handleNavigatorMove = (screenName: NavigationOption) => {
@@ -65,10 +57,10 @@ export const ProfilePopup: React.FC<ProfilePopupProps> = ({
             {/* USER NAME */}
             <Text style={styles.title}>{user?.name}</Text>
             <Text style={styles.userRole}>{user?.type}</Text>
-            <Text style={[styles.userRole, {color: COLORS.Gray2}]}>
+            <Text style={[styles.userRole, { color: COLORS.Gray2 }]}>
               {user?.email}
             </Text>
-            <Text style={[styles.userRole, {color: COLORS.Gray2}]}>
+            <Text style={[styles.userRole, { color: COLORS.Gray2 }]}>
               {user?.contact}
             </Text>
             <View style={styles.sapce} />
@@ -145,17 +137,17 @@ const styles = StyleSheet.create({
   },
   modalView: {
     flex: 1,
+    width: wp('69%'),
+    height: hp('100%'),
     backgroundColor: COLORS.White,
-    borderTopRightRadius: 30,
-    borderBottomRightRadius: 30,
+    borderTopRightRadius: 20,
+    borderBottomRightRadius: 20,
     padding: 5,
-    width: '70%',
-    height: '100%',
     paddingTop: 16,
   },
-  backImg: {width: 21, height: 20, marginHorizontal: 14},
-  userRole: {fontSize: 14, color: COLORS.Gray0},
-  title: {fontSize: 21, color: COLORS.Black},
+  backImg: { width: 21, height: 20, marginHorizontal: 14 },
+  userRole: { fontSize: 14, color: COLORS.Gray0 },
+  title: { fontSize: 21, color: COLORS.Black },
   circle: {
     marginLeft: -4,
     marginVertical: 8,
@@ -175,14 +167,14 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     alignItems: 'center',
   },
-  rowStart: {flexDirection: 'row', justifyContent: 'flex-start'},
+  rowStart: { flexDirection: 'row', justifyContent: 'flex-start' },
   contentContainer: {
     alignItems: 'flex-start',
     position: 'relative',
     paddingHorizontal: 18,
     flex: 1,
   },
-  sapce: {height: 20},
+  sapce: { height: 20 },
   optionContainer: {
     height: 35,
     width: 35,
@@ -193,9 +185,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginRight: 15,
   },
-  optionImg: {width: 25, height: 25},
-  optionTxt: {fontSize: 16, color: COLORS.Black, fontWeight: '500'},
-  logoContainer: {position: 'absolute', bottom: -15, left: 4},
-  logo: {width: 90, height: 90, marginHorizontal: 8},
-  appVersion: {fontSize: 10, color: COLORS.Gray2},
+  optionImg: { width: 24, height: 24 },
+  optionTxt: { fontSize: 16, color: COLORS.Black, fontWeight: '500' },
+  logoContainer: { position: 'absolute', bottom: hp(-1.5), left: wp(0.9) },
+  logo: { width: 90, height: 90, marginHorizontal: 8 },
+  appVersion: { fontSize: 10, color: COLORS.Gray2 },
 });

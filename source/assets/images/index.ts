@@ -1,4 +1,3 @@
-import Splash from '../../screens/splash';
 
 const Images = {
   AddFilled: require('./addFilled.png'),
@@ -15,7 +14,7 @@ const Images = {
   CrossFilled: require('./crossFilled.png'),
   CrossOutlined: require('./crossOutlined.png'),
   Edit: require('./edit.png'),
-  Empty:require('./empty.png'),
+  Empty: require('./empty.png'),
   EyeSlash: require('./eyeSlash.png'),
   Filter: require('./filter.png'),
   Home: require('./home.png'),
@@ -28,9 +27,9 @@ const Images = {
   Notifications: require('./notifications.png'),
   PrivacyPolicy: require('./privacyPolicy.png'),
   Profile: require('./profile.png'),
-    ProfileImage:require('./profileImage.png'),
-    ProfileImage1:require('./profileImage1.jpeg'),
-    ProfileImage2:require('./profileImage2.jpeg'),
+  ProfileImage: require('./profileImage.png'),
+  ProfileImage1: require('./profileImage1.jpeg'),
+  ProfileImage2: require('./profileImage2.jpeg'),
   Radio: require('./radio.png'),
   RadioFilled: require('./radioFilled.png'),
   Search: require('./search.png'),
@@ -43,4 +42,5 @@ const Images = {
   inputSearch: require('./inputSearch.png'),
   SwipeArrow: require('./swipeArrow.png'),
 };
+
 export default Images;

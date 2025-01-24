@@ -1,159 +1,196 @@
-import {create} from 'zustand';
-import {devtools, persist} from 'zustand/middleware';
+import { create } from 'zustand';
+import { devtools, persist } from 'zustand/middleware';
 import axiosInstance from '../../utils/interceptor';
-import {PROD_AUTH, DEV_AUTH, ENVIRONMENT, DEV_DOMAIN, PROD_DOMAIN} from '@env';
 import storageService from '../../utils/storageUtils';
+import { PROD_AUTH, DEV_AUTH, ENVIRONMENT, DEV_DOMAIN, PROD_DOMAIN } from '@env';
 
 // Body types of auth Apis
 
-type loginApiBodyType={
-    password:string,
-    username:string
+type LoginApiBodyType = {
+  password: string,
+  username: string
 }
- type notificationType={
-allCount:number,
-unreadCount:number,
-all:[],
-unread:[]
- }
+
+type NotificationType = {
+  allCount: number,
+  unreadCount: number,
+  all: [],
+  unread: []
+}
 
 interface AuthState {
-    user: any;
-    isLoading: boolean;
-    error: string | null;
-    isLoggedIn:boolean,
-    notifications:notificationType,
-    LoginUser: (username:string,password:string,onSuccess:()=>void) => Promise<void>;
-    LogoutUser: (body: {},successCallback:()=>void) => Promise<void>;
-    getUserDetail:() => Promise<any>;
-    getNotifications:() => Promise<any>;
-    getForgotPassword:(email: string,) => Promise<void>;
-    resetPassword:(otp:string,password: string,) => Promise<void>;
-  }
+  user: any;
+  isLoading: boolean;
+  error: string | null;
+  isLoggedIn: boolean,
+  notifications: NotificationType,
+  LoginUser: (username: string, password: string, onSuccess: () => void) => Promise<void>;
+  LogoutUser: (body: {}, successCallback: () => void) => Promise<void>;
+  getUserDetail: () => Promise<any>;
+  getNotifications: () => Promise<any>;
+  getForgotPassword: (email: string,) => Promise<void>;
+  resetPassword: (otp: string, password: string,) => Promise<void>;
+}
 
-  
-const useAuthStore=create<AuthState>()(
-    persist(
-        devtools((set) => ({
-    isLoading:false,
-    error:null,
-    isLoggedIn:false,
-    user:null,
-    notifications:[],
-    LoginUser: async (username:string,password:string,onSuccess:()=>void)=>{        
-        set({isLoading:true})
-        const token=ENVIRONMENT=="PRODUCTION"?PROD_AUTH:DEV_AUTH;        
-        try {                    
-            const response = await axiosInstance.post('/asm/1.0/user/token', {username,password}, {
-                headers: {'Authorization': `Basic ${token}`,'Origin':'mobile'},
-              });                
-              const loginData = response.data;
-              const result=await storageService.setItem('userToken', loginData.accessToken);                          
-              if(result){
-                // get userDetail after getting access Token
-                const userDetailResponse = await axiosInstance.get(`/asm/1.0/user/details`); 
-              const userData = userDetailResponse?.data?.userDetail;
-              if(userData){
-                // console.log("user deail is ",userData);
-                // await storageService.setItem("userDetail",userData); // no need because we already use persist
-                  set({ user: userData, isLoggedIn:true, isLoading: false,error:null });                                  
-                onSuccess(); 
-              }                      
-              }
-        } catch (error) {            
-            set({error:"Invalid username or password"}) 
-            console.log("error logging in");                       
-        }finally{
-            set({isLoading:false})
+// API Endpoints
+const API = {
+  LOGIN: '/asm/1.0/user/token',
+  USER_DETAILS: '/asm/1.0/user/details',
+  LOGOUT: '/asm/1.0/user/logout',
+  FORGOT_PASSWORD: '/asm/1.0/request-forgot-password',
+  RESET_PASSWORD: '/asm/1.0/confirm-forgot-password',
+  NOTIFICATIONS: '/nsm/1.0/logi-tasks/notifications',
+};
+//  '/asm/1.0/user/token'
+//  `/asm/1.0/user/details`
+//  '/asm/1.0/user/logout'
+//  `/asm/1.0/user/details`
+//  `/nsm/1.0/logi-tasks/notifications`
+//  /asm/1.0/request-forgot-password
+//  /asm/1.0/confirm-forgot-password
+
+const handleApiError = (error: any, set: (state: Partial<AuthState>) => void) => {
+  set({ error: error || 'An unexpected error occurred' });
+  console.error(error);
+};
+
+const initialNotifications: NotificationType = {
+  allCount: 0,
+  unreadCount: 0,
+  all: [],
+  unread: [],
+};
+
+const useAuthStore = create<AuthState>()(
+  persist(
+    devtools((set) => ({
+      user: null,
+      isLoading: false,
+      error: null,
+      isLoggedIn: false,
+      notifications: initialNotifications,
+
+      LoginUser: async (username: string, password: string, onSuccess: () => void) => {
+        set({ isLoading: true, error: null })
+        const token = ENVIRONMENT == "PRODUCTION" ? PROD_AUTH : DEV_AUTH;
+
+        try {
+          const { data: loginData } = await axiosInstance.post(API.LOGIN, { username, password }, {
+            headers: { 'Authorization': `Basic ${token}`, 'Origin': 'mobile' },
+          });
+          // const loginData = response.data;
+          const result = await storageService.setItem('userToken', loginData?.accessToken);
+          if (result) {
+            // get userDetail after getting access Token
+            const { data: userDetails } = await axiosInstance.get(API.USER_DETAILS);
+            const userData = userDetails?.userDetail;
+            if (userData) {
+              // console.log("user deail is ",userData);
+              // await storageService.setItem("userDetail",userData); // no need because we already use persist
+              set({ user: userData, isLoggedIn: true, isLoading: false });
+              onSuccess();
+            }
+          }
+        } catch (error) {
+          handleApiError("Invalid username or password", set);
+          console.log("error logging in");
+          // set({ error: "Invalid username or password" })
+        } finally {
+          set({ isLoading: false })
         }
       },
 
       LogoutUser: async (body: {}, successCallback) => {
-        set({isLoading: true});
+        set({ isLoading: true });
         try {
-          const response = await axiosInstance.post(
-            '/asm/1.0/user/logout',
-            body,
-          );
+          const response = await axiosInstance.post(API.LOGOUT, body);
           if (response.status == 200) {
             successCallback();
+            set({ user: null, isLoggedIn: false, isLoading: false });
           }
-          //   set({ user: null, isLoading: false });
         } catch (error) {
-          set({error: ''});
+          // set({ error: '' });
+          handleApiError(' ', set);
         } finally {
-          set({isLoading: false});
+          set({ isLoading: false });
         }
       },
+
       getUserDetail: async () => {
-        set({isLoading: true});
+        set({ isLoading: true });
         try {
-          const response = await axiosInstance.get(`/asm/1.0/user/details`);
-          set({isLoading: false});
+          const response = await axiosInstance.get(API.USER_DETAILS);
+          set({ isLoading: false });
           return response;
         } catch (error) {
-          set({error: ''});
+          // set({ error: '' });
+          handleApiError(' ', set);
         } finally {
-          set({isLoading: false});
+          set({ isLoading: false });
         }
       },
+
       getForgotPassword: async (email: string) => {
-        set({isLoading: true});
+        set({ isLoading: true });
         try {
-          const response = await axiosInstance.get(
-            `/asm/1.0/request-forgot-password?email=${email}`,
-          );
-          set({isLoading: false});
+          const response = await axiosInstance.get(`${API.FORGOT_PASSWORD}?email=${email}`);
+          set({ isLoading: false });
           //   return "response"
         } catch (error) {
-          set({error: ''});
+          // set({ error: '' });
+          handleApiError(' ', set);
         } finally {
-          set({isLoading: false});
+          set({ isLoading: false });
         }
       },
+
       resetPassword: async (otp: string, password: string) => {
-        set({isLoading: true});
+        set({ isLoading: true });
         try {
-          const response = await axiosInstance.get(
-            `/asm/1.0/confirm-forgot-password?otp=${otp}&password=${password}`,
-          );
-          set({isLoading: false});
+          const response = await axiosInstance.get(`${API.RESET_PASSWORD}?otp=${otp}&password=${password}`);
+          set({ isLoading: false });
           //   return response
         } catch (error) {
-          set({error: ''});
+          // set({ error: '' });
+          handleApiError(' ', set);
         } finally {
-          set({isLoading: false});
+          set({ isLoading: false });
         }
-    },
-    getNotifications:async ()=>{
-        set({isLoading:true})
-        try {            
-            const response = await axiosInstance.get(`/nsm/1.0/logi-tasks/notifications`); 
-            // console.log("response ",response);
-            
-            if(response.status==200) {
-              // console.log("response data is ",response.data);              
-                const notifications={
-                    allCount:response?.data?.allCount,
-                    unreadCount:response?.data?.unreadCount,
-                    all:response?.data?.all,
-                    unread:response?.data?.unread
-                }
-              console.log(JSON.stringify(notifications?.all,null,2));              
-                set({ isLoading: false,notifications:notifications });
-            }            
+      },
+
+      getNotifications: async () => {
+        set({ isLoading: true })
+        try {
+          const response = await axiosInstance.get(API.NOTIFICATIONS);
+
+          if (response?.status == 200) {
+            const { allCount, unreadCount, all, unread } = response?.data;
+            // console.log("response data is ",response.data);              
+            // const notifications = {
+            //   allCount: response?.data?.allCount,
+            //   unreadCount: response?.data?.unreadCount,
+            //   all: response?.data?.all,
+            //   unread: response?.data?.unread
+            // }
+            // set({ isLoading: false, notifications: notifications });
+            console.log(JSON.stringify(all, null, 2));
+            set({
+              notifications: { allCount, unreadCount, all, unread },
+              isLoading: false,
+            });
+          }
         } catch (error) {
-            
+          handleApiError(' ', set);
         }
-        finally{
-            set({isLoading:false})
+        finally {
+          set({ isLoading: false })
         }
+      }
+    })),
+    {
+      name: "auth-storage", // Unique name for the storage 
+      storage: storageService, // You can use AsyncStorage for React Native
     }
-})),
-{
-    name: "auth-storage", // Unique name for the storage 
-    storage: storageService, // You can use AsyncStorage for React Native
-}
-)
+  )
 );
 export default useAuthStore;

@@ -1,6 +1,6 @@
-import React, {useCallback} from 'react';
-import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
-import {Image, StyleSheet, TouchableOpacity} from 'react-native';
+import React from 'react';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Image, StyleSheet, TouchableOpacity } from 'react-native';
 import Home from '../../screens/home';
 import TaskStack from '../stack/taskStack';
 import Notifications from '../../screens/notifications';
@@ -8,7 +8,8 @@ import Profile from '../../screens/profile';
 import Images from '../../assets/images';
 import COLORS from '../../utils/colors';
 import useTaskStore from '../../zustand/stores/tasksStore';
-import {TabParamList} from '../navigationPropTypes';
+import { TabParamList } from '../navigationPropTypes';
+import { hp } from '../../utils/responsiveUtils';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
@@ -19,6 +20,7 @@ type tabNamesType = {
   Profile: string;
   [key: string]: string;
 };
+
 const tabName: tabNamesType = {
   Home: 'Home',
   Tasks: 'Tasks',
@@ -27,62 +29,57 @@ const tabName: tabNamesType = {
 };
 
 export const tabBarStyle = {
-  borderTopLeftRadius: 15,
-  borderTopRightRadius: 15,
-  height: 55,
+  height: hp('7%'),
+  borderTopLeftRadius: 16,
+  borderTopRightRadius: 16,
+  paddingTop: 3,
+};
+
+const getTabIcon = (routeName: keyof TabParamList) => {
+  switch (routeName) {
+    case 'Home':
+      return Images.Home;
+    case 'Tasks':
+      return Images.Tasks;
+    case 'Notifications':
+      return Images.Notifications;
+    case 'Profile':
+      return Images.Profile;
+    default:
+      return null;
+  }
 };
 
 export default function TabNavigator() {
-  const getTabLabel = (name: string) => tabName[name] || '';
-  const {agendaTasks} = useTaskStore();
+  const { agendaTasks } = useTaskStore();
 
-  const navigateToRoute = (navigation: any, name: keyof TabParamList) => {
-    navigation.navigate(name);
+  const navigateToRoute = (navigation: any, routeName: keyof TabParamList) => {
+    navigation.navigate(routeName);
   };
+
   return (
     <Tab.Navigator
       initialRouteName="Home"
-      // options={({ route }) => ({
-      //   tabBarStyle: { display: route?.name === 'TasksDetail' ? 'none' : 'flex' },
-      // })}
-      screenOptions={({route, navigation}) => ({
+      screenOptions={({ route, navigation }) => ({
         headerShown: false,
-        tabBarLabel: getTabLabel(route.name),
+        tabBarLabel: tabName[route.name as keyof TabParamList] || '',
         tabBarHideOnKeyboard: true,
-        tabBarStyle: [
-          {
-            alignItems: 'center',
-            ...tabBarStyle,
-          },
-        ],
+        tabBarStyle,
         tabBarActiveTintColor: COLORS.Red,
-        tabBarIcon: ({focused}) => {
-          let iconName;
-          switch (route.name) {
-            case 'Home':
-              iconName = Images.Home;
-              break;
-            case 'Tasks':
-              iconName = Images.Tasks;
-              break;
-            case 'Notifications':
-              iconName = Images.Notifications;
-              break;
-            case 'Profile':
-              iconName = Images.Profile;
-              break;
-            default:
-              break;
-          }
-          const screenName = route.name as keyof TabParamList;
+        tabBarIcon: ({ focused }) => {
+          const iconName = getTabIcon(route.name as keyof TabParamList);
+          if (!iconName) return null;
+
           return (
             <TouchableOpacity
-              onPress={() => navigateToRoute(navigation, screenName)}>
+              onPress={() =>
+                navigateToRoute(navigation, route.name as keyof TabParamList)
+              }>
               <Image
                 source={iconName}
                 style={[
                   styles.iconStyle,
-                  {tintColor: focused ? COLORS.Red : COLORS.Gray},
+                  { tintColor: focused ? COLORS.Red : COLORS.Gray },
                 ]}
               />
             </TouchableOpacity>
@@ -97,11 +94,11 @@ export default function TabNavigator() {
         options={
           agendaTasks?.length
             ? {
-                tabBarBadge: agendaTasks?.length,
-                tabBarIconStyle: {
-                  width: agendaTasks?.length >= 10 ? '52%' : '38%',
-                },
-              }
+              tabBarBadge: agendaTasks?.length,
+              tabBarIconStyle: {
+                width: agendaTasks?.length >= 10 ? '52%' : '38%',
+              },
+            }
             : {}
         }
       />
@@ -111,20 +108,9 @@ export default function TabNavigator() {
 }
 
 const styles = StyleSheet.create({
-  mainContainer: {
-    height: '100%',
-    width: 60,
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    borderRadius: 4,
-    marginTop: 15,
-  },
   iconStyle: {
-    height: 21,
-    width: 21,
+    height: 22,
+    width: 22,
     resizeMode: 'contain',
-  },
-  labelStyle: {
-    fontSize: 10,
   },
 });

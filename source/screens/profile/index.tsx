@@ -1,6 +1,6 @@
 import {
-    NativeStackScreenProps,
-    NativeStackNavigationProp
+  NativeStackScreenProps,
+  NativeStackNavigationProp,
 } from '@react-navigation/native-stack';
 import {useEffect, useState} from 'react';
 import {View} from 'react-native';

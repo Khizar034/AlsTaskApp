@@ -5,10 +5,10 @@ import storageService from "../../utils/storageUtils";
 import axios from "axios";
 
 
-type Task={
-    taskId:string,
+type Task = {
+    taskId: string,
     taskType?: "BASIC",
-    name:string,
+    name: string,
     status: "New",  // what type of status could be there in place of [status]
     priority: "Low", // what type of priority could be there in place of [priority]
     recordType: "declaration", // what type of recordType could be there in place of [recordType]
@@ -18,21 +18,21 @@ type Task={
     partyType: "Agent", //what type of parties could be there in place of [Agent]
     location: string,
     notes: string,
-    appointmentId:string,
-    appointmentStatus:string,
-    clientRefNo:string,
-    dock:string|null,
-    taskDuration: string|null,
-    appointmentDuration: string|null,
-    estimatedDuration: string|null,
-    remarks: string|null,
-    dueDate: string|null,
-    startedAt: string|null,
-    completedAt: string|null,
-    canceledAt: string|null,
-    appointmentDate: string|null,
-    checkIn: string|null,
-    checkOut: string|null
+    appointmentId: string,
+    appointmentStatus: string,
+    clientRefNo: string,
+    dock: string | null,
+    taskDuration: string | null,
+    appointmentDuration: string | null,
+    estimatedDuration: string | null,
+    remarks: string | null,
+    dueDate: string | null,
+    startedAt: string | null,
+    completedAt: string | null,
+    canceledAt: string | null,
+    appointmentDate: string | null,
+    checkIn: string | null,
+    checkOut: string | null
 }
 
 export type AgendaFilterTypes = {
@@ -76,18 +76,19 @@ interface TasksState {
     logiTasks: (body: AgendaTasksBodyType, onSuccess: () => void) => Promise<void>;
     TasksList: (body: TasksBodyType, onSuccess: () => void) => Promise<void>;
     performOperation: (body: any, onSuccess: () => void) => Promise<void>;
-    getTaskDetail:(taskId:string,onSuccess: () => void)=>Promise<void>;
+    getTaskDetail: (taskId: string, onSuccess: () => void) => Promise<void>;
     newTasks: [],
     inProgressTasks: [],
     completedTasks: [],
     cancelledTasks: [],
-    task:Task,
+    task: Task,
     // newTasks: {resultsFound:string,tasks:{}[]};
     // inProgressTasks: {resultsFound:string,tasks:{}[]};
     // completedTasks: {resultsFound:string,tasks:{}[]};
     // cancelledTasks: {resultsFound:string,tasks:{}[]};
     agendaTasks: [];
 }
+
 const useTaskStore = create<TasksState>()(
     persist(
         devtools((set) => ({
@@ -98,10 +99,10 @@ const useTaskStore = create<TasksState>()(
             newTasks: [],
             inProgressTasks: [],
             completedTasks: [],
-            cancelledTasks: [],            
+            cancelledTasks: [],
             agendaTasks: [],
-            
-            logiTasks: async (body: AgendaTasksBodyType, onSuccess: () => void) => {                
+
+            logiTasks: async (body: AgendaTasksBodyType, onSuccess: () => void) => {
                 set({ isLoading: true })
                 try {
                     const response = await axiosInstance.post('/tmsm/1.0/logi-tasks', body);
@@ -120,7 +121,7 @@ const useTaskStore = create<TasksState>()(
                     set({ isLoading: false })
                 }
             },
-            TasksList: async (body: TasksBodyType, onSuccess: () => void) => {                
+            TasksList: async (body: TasksBodyType, onSuccess: () => void) => {
                 set({ isLoading: true })
                 try {
                     const response = await axiosInstance.post('/tmsm/1.0/logi-tasks/tasks', body);
@@ -142,49 +143,49 @@ const useTaskStore = create<TasksState>()(
                     set({ isLoading: false })
                 }
             },
-            getTaskDetail:async(taskId:string="8",onSuccess:()=>void)=>{
-                console.log("taskId ",taskId);
-                                               
-                set({isLoading:true})
-                try {                                       
-                   const response=await axiosInstance.get(`/tmsm/1.0/logi-tasks/detail?taskId=${taskId}`)
-                        if(response.status==200){
-                            console.log("response is ",response.data);
-                            set({task:response.data.taskDetail})
-                            onSuccess();
-                        }
-                        else{
-                            console.log("inside else of response 200");                            
-                        }                                        
-                } catch (error) {   
+            getTaskDetail: async (taskId: string = "8", onSuccess: () => void) => {
+                console.log("taskId ", taskId);
+
+                set({ isLoading: true })
+                try {
+                    const response = await axiosInstance.get(`/tmsm/1.0/logi-tasks/detail?taskId=${taskId}`)
+                    if (response.status == 200) {
+                        console.log("response is ", response.data);
+                        set({ task: response.data.taskDetail })
+                        onSuccess();
+                    }
+                    else {
+                        console.log("inside else of response 200");
+                    }
+                } catch (error) {
                     console.log("unable to get Task detail", error);
                     set({ error: "unable to get Task detail" })
                 }
-                finally{
+                finally {
                     set({ isLoading: false })
                 }
             },
-            performOperation:async(body:any,onSuccess:()=>void)=>{                                                               
-                set({isLoading:true})
-                try {                                       
-                   const response=await axiosInstance.put(`/tmsm/1.0/logi-tasks/operations`,body)
-                        if(response.status==200){
-                            console.log("response is ",response.data);
-                            const resp=await axiosInstance.get(`/tmsm/1.0/logi-tasks/detail?taskId=${body?.taskId}`)
-                        if(resp.status==200){
-                            console.log("response is ",response.data);
-                            set({task:response.data.taskDetail})
+            performOperation: async (body: any, onSuccess: () => void) => {
+                set({ isLoading: true })
+                try {
+                    const response = await axiosInstance.put(`/tmsm/1.0/logi-tasks/operations`, body)
+                    if (response.status == 200) {
+                        console.log("response is ", response.data);
+                        const resp = await axiosInstance.get(`/tmsm/1.0/logi-tasks/detail?taskId=${body?.taskId}`)
+                        if (resp.status == 200) {
+                            console.log("response is ", response.data);
+                            set({ task: response.data.taskDetail })
                             onSuccess();
-                        }                            
                         }
-                        else{
-                            console.log("inside else of response 200");                            
-                        }                                        
-                } catch (error) {   
+                    }
+                    else {
+                        console.log("inside else of response 200");
+                    }
+                } catch (error) {
                     console.log("unable to get Task detail", error);
                     set({ error: "unable to get Task detail" })
                 }
-                finally{
+                finally {
                     set({ isLoading: false })
                 }
             },
