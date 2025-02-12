@@ -55,6 +55,7 @@ const Home = ({navigation}: HomeScreenProps) => {
   const [sortPopupVisible, setSortPopupVisible] = useState(false);
   const [filterPopupVisible, setFilterPopupVisible] = useState(false);
   const [sortBy, setSortBy] = useState('Assigned (Newest first)');
+  
   const {
     isLoading: userLoading,
     error: userDetailError,
@@ -222,6 +223,12 @@ const Home = ({navigation}: HomeScreenProps) => {
   const clearAllFilters = () => {
     setFilters({status: '', priority: '', recordType: ''}); // Reset all filters to empty strings
   };
+  const sortSelectHandler = useCallback((value: string) => {
+    if (sortBy !== value) {
+        console.log("inside sort Select handler");
+        setSortBy(value);
+    }
+}, [sortBy]);
 
   return (
     <View style={styles.container}>
@@ -322,10 +329,11 @@ const Home = ({navigation}: HomeScreenProps) => {
         renderItem={renderAgendaList}
         keyExtractor={(item, index) => item.taskId || index.toString()}
         initialNumToRender={10}
-        maxToRenderPerBatch={10}
-        windowSize={10}
+        maxToRenderPerBatch={5}
+        windowSize={5}
         showsVerticalScrollIndicator={false}
         removeClippedSubviews={true}
+        extraData={sortBy}
       />
   ):(
     <ListEmptyMessage
@@ -340,7 +348,7 @@ const Home = ({navigation}: HomeScreenProps) => {
         }}
         modalType="bottomSheet"
         selectedSorting={sortBy}
-        onSelect={setSortBy}
+        onSelect={sortSelectHandler}
       />
       <TaskFilterPopup
         modalVisible={filterPopupVisible}

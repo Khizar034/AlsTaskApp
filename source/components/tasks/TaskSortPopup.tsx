@@ -6,7 +6,7 @@ import Sign from '../sign';
 import Divider from '../divider';
 import Button from '../Button';
 
-const sortingOptions = ["Assigned (Newest first)", "Assigned (Oldest first)", "Priority (Low to Critical)", "Priority (Critical to low)", "Deadline (Latest to Oldest)", "Deadline (Oldest to latest)"]
+export const sortingOptions = ["Assigned (Newest first)", "Assigned (Oldest first)", "Priority (Low to Critical)", "Priority (Critical to low)", "Deadline (Latest to Oldest)", "Deadline (Oldest to latest)"]
 interface TaskSortPopupProps {
     modalType?: string,
     modalVisible: boolean;
@@ -31,8 +31,10 @@ export const TaskSortPopup: React.FC<TaskSortPopupProps> = ({
     }, [modalVisible])
 
     const sortClickHandler = () => {
-        onSelect(sortValue)
-        handleClose()
+        onSelect(sortValue);
+        setTimeout(() => {
+            handleClose();
+        }, 200);
     }
     const rednerSortOption=({ item, index }:{item:string,index:number}) => {
         return (
@@ -43,7 +45,10 @@ export const TaskSortPopup: React.FC<TaskSortPopupProps> = ({
         )
     }
     return (
-        <Modal visible={modalVisible} transparent={true} animationType={modalType == "bottomSheet" ? "fade" : 'slide'}>
+        <Modal visible={modalVisible} transparent={true} 
+        animationType={modalType == "bottomSheet" ? "fade" : 'slide'}                
+        onRequestClose={handleClose}
+        >
             <View style={styles.centeredView}>
                 <View style={[modalType == "bottomSheet" ? styles.sheetView : styles.sidePopup, modalStyle]}>
                     <View style={{ position: 'relative', flex: 1 }}>

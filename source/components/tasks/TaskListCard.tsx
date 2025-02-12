@@ -70,7 +70,7 @@ const TaskListCard = ({
   dueDate,
 }: TaskListCardProp) => {
   return (
-    <View style={styles.container}>
+    <TouchableOpacity style={styles.container} onPress={onPress}>
       <View style={[styles.rowSpaceBetweenCenter, {width: '100%'}]}>
         <View style={{width: '56%'}}>
           <Text style={[styles.title]}>{name}</Text>
@@ -111,11 +111,11 @@ const TaskListCard = ({
         ) : (
           <View style={{height: 8}} />
         )}
-        <TouchableOpacity onPress={onPress}>
-          <Text style={styles.viewDetail}>View details</Text>
-        </TouchableOpacity>
+        <View>
+          {/* <Text style={styles.viewDetail}>View details</Text> */}
+        </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 

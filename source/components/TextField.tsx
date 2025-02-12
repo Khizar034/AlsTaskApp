@@ -134,7 +134,7 @@ const TextField = forwardRef(
             numberOfLines={numberOfLines ?? 1}
             returnKeyType={returnKeyType}
             onSubmitEditing={onSubmitEditing}
-            maxLength={maxLength}
+            maxLength={maxLength}         
           />
           {!!rightIcon && (
             <TouchableOpacity onPress={rightIconPress}>

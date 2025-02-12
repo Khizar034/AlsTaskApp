@@ -21,7 +21,9 @@ import useTaskStore from '../../zustand/stores/tasksStore';
 import dateUtils from '../../utils/dateUtils';
 import Loader from '../../components/loader';
 import { TaskSignaturePopup } from '../../components/tasks/TaskSinaturePopup';
-
+import Toast from 'react-native-toast-message';
+import { TaskRemarksPopup } from '../../components/tasks/TaskRmarksPopup';
+import { convertToLowerCase } from '../../utils/stringUtils';
 
 type TaskDetailsProps = NativeStackScreenProps<
   TaskStackParamList,
@@ -60,9 +62,12 @@ const LabelValueRow: React.FC<LabelValueRowProps> = ({
 const TaskDetails: React.FC<TaskDetailsProps> = ({navigation, route}) => {
   const {taskId,cameFrom} = route.params;
   const [modalVisible,setModalVisible]=useState(false)
-  const {isLoading,task,getTaskDetail,performOperation}=useTaskStore()
-
+  const [remarksModalVisible,setRemarksModalVisible]=useState(false)
+  const {isLoading,task,getTaskDetail,performOperation}=useTaskStore();
+  const [Remarks,setRemarks]=useState(task?.remarks??'');
+  const [signature,setSignature]=useState('');
   
+  let mytaskStatus="inProgress"
   useEffect(()=>{ 
     const getDetail=()=>{
        getTaskDetail(taskId,()=>{
@@ -73,18 +78,36 @@ const TaskDetails: React.FC<TaskDetailsProps> = ({navigation, route}) => {
     getDetail();
   }
   },[taskId])
-let Signature, Remarks=""
+  
+let Signature=""
   const status = 'In Progress';
   const isCritical = true;
 
+  const signatureHandler=(sign:string)=>{
+setSignature(sign)
+  }
+  const getRequiredText=(status:string)=>{    
+    return status=="New"?"Started":"Completed"
+  }
+  // const getRequiredStatus=(status:string)=>{    
+  //   return status=="New"?"start":"Completed"
+  // }
   const onStart=async()=>{
+    console.log("task is ",task);
+    
     const body={
     taskId:taskId,
-    operation:"start", //start/complete/cancel/checkin/checkout.
+    operation:convertToLowerCase(task.status)=="New"?"start":"", //start/complete/cancel/checkin/checkout.
     remarks:"Dummy remarks"
     }
+
    await performOperation(body,()=>{
       console.log("operation succeeded!");      
+      Toast.show({
+        type: 'success',
+        text1: `Task Status Changed!`,
+        text2: `Task No. ${taskId} ${getRequiredText(task.status)} Successfully! 👋`
+      });
     })
   }
 
@@ -182,17 +205,21 @@ let Signature, Remarks=""
         </Text>
         <View style={styles.divider} />
         <Text style={styles.sectionTitle}>
-          {Signature ? 'Signature' : 'Add Signature'}
-        </Text>
-        {Signature ? (
-          <Text style={[styles.value, styles.signature, {textAlign: 'center'}]}>
-            JohnDoe
-          </Text>
+          {signature ? 'Signature' : 'Add Signature'}
+        </Text>        
+        {signature ? (
+          <TouchableOpacity onPress={()=>{setModalVisible(true)}}>
+          <Image
+            resizeMode={"contain"}
+            style={{ width: "100%",paddingTop:50,marginTop:5, height: 100 }}
+            source={{ uri: signature }}
+          />
+          </TouchableOpacity>
         ) : (
           <>
             <Text style={styles.value}>
               Your signatures are important to us. So take a moment to add them
-              <TouchableOpacity style={styles.addButton}>
+              <TouchableOpacity style={styles.addButton} onPress={()=>{setModalVisible(true)}}>
                 <Image source={Images.AddFilled} style={styles.addIcon} />
               </TouchableOpacity>
             </Text>
@@ -204,13 +231,13 @@ let Signature, Remarks=""
         </Text>
         {Remarks ? (
           <Text style={styles.value}>
-           {task?.remarks}
+           {Remarks}
           </Text>
         ) : (
           <>
             <Text style={styles.value}>
-              Your remarks are important to us. So take a moment to add them
-              <TouchableOpacity style={styles.addButton} onPress={()=>{setModalVisible(true)}}>
+            Your Remarks are important to us. So take a moment to add them
+              <TouchableOpacity style={styles.addButton} onPress={()=>{setRemarksModalVisible(true)}}>
                 <Image source={Images.AddFilled} style={styles.addIcon} />
               </TouchableOpacity>
             </Text>
@@ -223,7 +250,14 @@ let Signature, Remarks=""
         modalVisible={modalVisible}
         text='Signature here'
         handleClose={()=>{setModalVisible(false)}}
-        onOK={()=>{}}
+        onOK={signatureHandler}
+        />
+        <TaskRemarksPopup 
+        modalType='bottomSheet'
+        modalVisible={remarksModalVisible}
+        text='Add Remarks..'
+        handleClose={()=>{setRemarksModalVisible(false)}}
+        onSave={setRemarks}
         />
       </ScrollView>
     </View>

@@ -3,6 +3,7 @@ import { devtools, persist } from 'zustand/middleware';
 import axiosInstance from "../../utils/interceptor";
 import storageService from "../../utils/storageUtils";
 import axios from "axios";
+import API from "../urls";
 
 
 type Task = {
@@ -36,7 +37,7 @@ type Task = {
 }
 
 export type AgendaFilterTypes = {
-    status: string,
+    status: string, //need this in agenda filters and not in task filters
     priority: string,
     recordType: string,
     [key: string]: string
@@ -44,7 +45,7 @@ export type AgendaFilterTypes = {
 }
 
 export type TasksFilterTypes = {
-    status: string,
+    status: string,  // i don't need this  for tasks filter
     priority: string,
     recordType: string,
     [key: string]: string
@@ -67,6 +68,11 @@ type TasksBodyType = {
     searchFor: string,
     filters: TasksFilterTypes,
 }
+type TaskDetailBodyType={
+    taskId:string,
+operation:string,
+remarks:string,
+}
 
 interface TasksState {
     isLoading: boolean;
@@ -74,10 +80,11 @@ interface TasksState {
     AgendaFilters: AgendaFilterTypes,
     TaskFilters: AgendaFilterTypes,
     logiTasks: (body: AgendaTasksBodyType, onSuccess: () => void) => Promise<void>;
-    TasksList: (body: TasksBodyType, onSuccess: () => void) => Promise<void>;
     performOperation: (body: any, onSuccess: () => void) => Promise<void>;
     getTaskDetail: (taskId: string, onSuccess: () => void) => Promise<void>;
     newTasks: [],
+    TasksList: (body: TasksBodyType, onSuccess: () => void) => Promise<void>;
+    taskSearchResult:[],
     inProgressTasks: [],
     completedTasks: [],
     cancelledTasks: [],
@@ -97,6 +104,7 @@ const useTaskStore = create<TasksState>()(
             AgendaFilters: { status: '', priority: '', recordType: '' },
             TaskFilters: { status: '', priority: '', recordType: '' },
             newTasks: [],
+            taskSearchResult:[],
             inProgressTasks: [],
             completedTasks: [],
             cancelledTasks: [],
@@ -107,7 +115,7 @@ const useTaskStore = create<TasksState>()(
                 try {
                     const response = await axiosInstance.post('/tmsm/1.0/logi-tasks', body);
                     if (response.status == 200) {
-                        // console.log("response is ", body);
+                        console.log("✅ API Response:", JSON.stringify(response,null,2));
                         set({
                             agendaTasks: response.data.tasks,
                             AgendaFilters: response.data.appliedFilters
@@ -122,33 +130,54 @@ const useTaskStore = create<TasksState>()(
                 }
             },
             TasksList: async (body: TasksBodyType, onSuccess: () => void) => {
-                set({ isLoading: true })
+                console.log("🔍 Request Body for Tasks List:", body);
+            
+                set({ isLoading: true });
+            
                 try {
-                    const response = await axiosInstance.post('/tmsm/1.0/logi-tasks/tasks', body);
-                    if (response.status == 200) {
-                        console.log("response is ", response.data);
-                        set({
-                            newTasks: response?.data?.status?.new?.tasks,
-                            inProgressTasks: response?.data?.status?.inProgress.tasks,
-                            completedTasks: response?.data?.status?.completed.tasks,
-                            cancelledTasks: response?.data?.status?.cancelled.tasks,
-                            TaskFilters: response?.data?.appliedFilters
-                        })
-                        onSuccess()
+                    const { data, status } = await axiosInstance.post(API.TASKS_LIST, body);
+            
+                    if (status === 200) {
+                        console.log("✅ API Response:", JSON.stringify(data));
+            
+                        const { status: taskStatus, appliedFilters } = data;
+            
+                        // Check if search is active
+                        if (body.searchFor && body.searchFor.trim() !== "") {
+                            console.log("🔎 Search Active: Updating taskSearchResult...");
+                            set({
+                                taskSearchResult: taskStatus?.searchResults?.tasks ||[]
+                            });            
+                        } else {
+                            console.log("📌 No Search: Updating categorized task lists...");                            
+                            set({
+                                newTasks: taskStatus?.new?.tasks || [],
+                                inProgressTasks: taskStatus?.inProgress?.tasks || [],
+                                completedTasks: taskStatus?.completed?.tasks || [],
+                                cancelledTasks: taskStatus?.cancelled?.tasks || [],
+                                taskSearchResult: [], // Reset search results when no search term is used
+                                TaskFilters: appliedFilters || {},
+                            });
+                        }
+                        // Verify the update
+                        set(state => {
+                            console.log("✅ Zustand taskSearchResult Updated:", state.taskSearchResult);
+                            return state;
+                        });
+                        onSuccess();
                     }
                 } catch (error) {
-                    console.log("error from Task API call", error);
-                    set({ error: "error in getLogi Tasks" })
+                    console.error("❌ Task API call failed:", (error as Error)?.message);
+                    set({ error: "Error fetching tasks. Please try again." });
                 } finally {
-                    set({ isLoading: false })
+                    set({ isLoading: false });
                 }
             },
             getTaskDetail: async (taskId: string = "8", onSuccess: () => void) => {
                 console.log("taskId ", taskId);
-
                 set({ isLoading: true })
                 try {
-                    const response = await axiosInstance.get(`/tmsm/1.0/logi-tasks/detail?taskId=${taskId}`)
+                    const response = await axiosInstance.get(`${API.TASK_DETAIL}?taskId=${taskId}`)
                     if (response.status == 200) {
                         console.log("response is ", response.data);
                         set({ task: response.data.taskDetail })
@@ -165,16 +194,22 @@ const useTaskStore = create<TasksState>()(
                     set({ isLoading: false })
                 }
             },
-            performOperation: async (body: any, onSuccess: () => void) => {
+            performOperation: async (body: TaskDetailBodyType, onSuccess: () => void) => {
                 set({ isLoading: true })
                 try {
-                    const response = await axiosInstance.put(`/tmsm/1.0/logi-tasks/operations`, body)
+                    // console.log("before ");
+                    
+                    // const response = await axiosInstance.put(API.TASK_OPERATIONS, body)
+                    const response = await axiosInstance.put('/tmsm/1.0/logi-tasks/operations', body)
                     if (response.status == 200) {
-                        console.log("response is ", response.data);
-                        const resp = await axiosInstance.get(`/tmsm/1.0/logi-tasks/detail?taskId=${body?.taskId}`)
+                        console.log("response of operation api is ", response.data);
+                        let {taskId}=body;
+                        console.log("here id is ",taskId);
+                        
+                        const resp = await axiosInstance.get(`${API.TASK_DETAIL}?taskId=${taskId}`)
                         if (resp.status == 200) {
-                            console.log("response is ", response.data);
-                            set({ task: response.data.taskDetail })
+                            console.log("response of inside detail is  ", resp.data);
+                            set({ task: resp.data.taskDetail })
                             onSuccess();
                         }
                     }
@@ -182,7 +217,7 @@ const useTaskStore = create<TasksState>()(
                         console.log("inside else of response 200");
                     }
                 } catch (error) {
-                    console.log("unable to get Task detail", error);
+                    console.log("Unable to perform operation ", error);
                     set({ error: "unable to get Task detail" })
                 }
                 finally {

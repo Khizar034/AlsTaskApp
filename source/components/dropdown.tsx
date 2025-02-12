@@ -57,9 +57,14 @@ const ALSDropdown: React.FC<ALSDropdownProps> = ({
       style={[styles.style, {zIndex: zIndex}]}
       onSelectItem={onChangeHandler}
       containerStyle={styles.container}
+      // autoScroll={true}
+      listMode='SCROLLVIEW'
+      scrollViewProps={{nestedScrollEnabled:true}}
+      // mode='MODAL'
       dropDownContainerStyle={[
+        // {marginBottom: isLastIndex ? -15 : -15},
+        {marginBottom:-15},
         styles.dropDownContainerStyle,
-        {marginBottom: isLastIndex ? -15 : 0},
       ]}
       TickIconComponent={({style}) => (
         <Image

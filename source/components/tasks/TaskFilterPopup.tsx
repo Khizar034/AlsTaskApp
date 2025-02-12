@@ -115,16 +115,27 @@ onApplyFilter({
         ];
       case 'priority':      
         return [
-          {label: 'High', value: 'High'},
           {label: 'Low', value: 'Low'},
           {label: 'Medium', value: 'Medium'},
+          {label: 'High', value: 'High'},
           {label: 'Critical', value: 'Critical'},
         ];
       case 'recordType':      
         return [
-          {label: 'Option 1', value: 'option1'},
-          {label: 'Option 2', value: 'option2'},
-          {label: 'Option 3', value: 'option3'},
+          {label: 'Quotations', value: 'quotations'},
+          {label: 'Freight Shipments', value: 'freight_shipments'},
+          {label: 'Clearance Shipments', value: 'clearance_shipments'},
+          {label: 'Transport Shipments', value: 'transport_shipments'},
+          {label: 'Other Shipments-Documents', value: 'other_shipments-documentation'},
+          {label: 'Other Shipments-Transport ', value: 'other_shipments-Transport'},
+          {label: 'Other Shipments-Warehouse ', value: 'other_shipments-Warehouse'},
+          {label: 'Other Shipments-Customs ', value: 'other_shipments-Customs'},
+          {label: 'Carrier Release', value: 'carrier_release'},
+          {label: 'Carrier Booking', value: 'carrier_booking'},
+          {label: 'Compliance', value: 'compliance'},
+          {label: 'Declaration', value: 'declaration'},
+          {label: 'SI', value: 'si'},
+          {label: 'Loads', value: 'loads'},
         ];
       case 'sortBy':
         return [
@@ -133,7 +144,9 @@ onApplyFilter({
           {label: ' 3', value: 'option3'},
         ];
       default:
-        return [{label: '', value: ''}];
+        // break;
+          
+          return [{label: ' 1', value: 'option1'},];
     }
   };
     const getDefaultValue=(item:string)=>{
@@ -159,7 +172,8 @@ onApplyFilter({
           placeholder={`Select ${item}`}
           onChangeItem={handleDropdownChange}
           open={openDropdown === index}
-          defaultValue={getDefaultValue(item)}
+          defaultValue={getDefaultValue(item)}  
+          // dropDownContainerStyle={{}}        
           type={item}
           //   setOpen={(open) => setOpenDropdown(open ? index : null)} // Set the open state
           setOpen={open => {
@@ -201,36 +215,12 @@ onApplyFilter({
                 />
               </TouchableOpacity>
             </View>
-            <Divider color={COLORS.Gray3} />
-            {/* <View style={{height:5}} /> */}
-            {/* {filtersArray.map((item: string, index: number) => (
-              <View style={{marginTop: 15}}>
-                <Text style={styles.dropdownTitle}>{item}</Text>
-                <ALSDropdown
-                  key={item}
-                  items={getDropdownItems(item)}
-                  placeholder={`Select ${item}`}
-                  onChangeItem={handleDropdownChange}
-                  open={openDropdown === index}
-                  defaultValue={filtersValue[item]}
-                  type={item}
-                  //   setOpen={(open) => setOpenDropdown(open ? index : null)} // Set the open state
-                  setOpen={open => {
-                    if (open) {
-                      setOpenDropdown(index); // Open this dropdown and close others
-                    } else {
-                      setOpenDropdown(null); // Close dropdown
-                    }
-                  }}
-                  isLastIndex={index == filtersArray.length - 1}
-                  zIndex={openDropdown === index ? 1000 - index : 1} // Assign higher zIndex to the active dropdown
-                />
-              </View>
-            ))} */}
+            <Divider color={COLORS.Gray3} />            
             <FlatList 
             data={cameFrom=="Tasks"?tasksFilterArray:filtersArray}
             keyExtractor={(item,index)=>item}
             renderItem={renderFilterItem}
+            nestedScrollEnabled={true}
             />
             {/* buttons side by side */}
             <View

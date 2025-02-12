@@ -1,50 +1,27 @@
+import React, {useState} from 'react';
 import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Platform,
-  ViewStyle,
-  TextStyle,
-  StyleProp,
-  DimensionValue,
   Image,
   Modal,
-  FlatList,
-  Alert,
+  StyleProp,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  ViewStyle,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
 import Images from '../../assets/images';
 import COLORS from '../../utils/colors';
-import Sign from '../sign';
-import Divider from '../divider';
 import Button from '../Button';
-import ALSDropdown from '../dropdown';
-import {capitalizeWords} from '../../utils/stringUtils';
-const filtersArray = ['status', 'priority', 'recordType'];
-const tasksFilterArray = ['priority', 'recordType', ''];
+import Divider from '../divider';
+import Sign from '../sign';
 
 interface TaskSignaturePopupProps {
   modalType?: string;
   modalVisible: boolean;
   modalStyle?: StyleProp<ViewStyle>;
   text: string;
-  onOK: () => void;
+  onOK: (sign:string) => void;
   handleClose: () => void;
-  // selectedFilters: {status: string; priority: string; recordType: string};
-  // cameFrom?:string, // i changed this
-  // onApplyFilter: (option: {
-  //   status: string;
-  //   priority: string;
-  //   recordType: string;
-  // }) => void;
-
-  // AppModalTitle?: string;
-  // AppModalDescription?: string;
-  // outlinedRedButton?: boolean;
-  // btnText?: string;
-  // outlined?: boolean;
-  // AppModalDescriptionComponent?: React.ComponentType;
 }
 
 export const TaskSignaturePopup: React.FC<TaskSignaturePopupProps> = ({
@@ -55,14 +32,22 @@ export const TaskSignaturePopup: React.FC<TaskSignaturePopupProps> = ({
   text,
   onOK,
 }) => {
-  // const [filtersValue, setFiltersValue] = useState(selectedFilters);
-  //    const [filtersValue,setFiltersValue]=useState({status:'',priority:'',recordType:''});
   const [openDropdown, setOpenDropdown] = useState<number | null>(null);
+  const [signature,setSignature]=useState('');
 
-  // useEffect(()=>{
-  //     setFiltersValue(selectedFilters)
-  // },[modalVisible])
+const saveSignatureClickHandler=()=>{
+console.log("save clicked ",signature);
 
+  onOK(signature);
+  // handleClose()
+}
+
+const signatureHandler=(sign:string)=>{
+  console.log("sign is ",sign);
+setSignature(sign)
+
+setSignature(sign);
+}
   return (
     <Modal
       visible={modalVisible}
@@ -75,7 +60,7 @@ export const TaskSignaturePopup: React.FC<TaskSignaturePopupProps> = ({
             modalStyle,
           ]}>
           <View style={{position: 'relative', flex: 1}}>
-          <View
+            <View
               style={[
                 styles.rowSpaceBetweenCenter,
                 {paddingHorizontal: 10, marginBottom: 10},
@@ -88,9 +73,23 @@ export const TaskSignaturePopup: React.FC<TaskSignaturePopupProps> = ({
                 />
               </TouchableOpacity>
             </View>
-            <Divider color={COLORS.Gray3} />
-<View style={{width:'100%',height:'100%',alignSelf:'center',alignItems:'center',marginTop:20}}>
-            <Sign text={text} onOK={onOK} />
+            {signature ? (
+          <Image
+            resizeMode={"contain"}
+            style={{ width: 35, height: 34 }}
+            source={{ uri: signature }}
+          />
+        ) : <Divider color={COLORS.Gray3} />}
+            {/* <Divider color={COLORS.Gray3} /> */}
+            <View
+              style={{
+                width: '100%',
+                height: '100%',
+                alignSelf: 'center',
+                alignItems: 'center',
+                marginTop: 20,
+              }}>
+              <Sign text={text} onOK={signatureHandler} />
             </View>
             <View
               style={[
@@ -103,13 +102,13 @@ export const TaskSignaturePopup: React.FC<TaskSignaturePopupProps> = ({
               ]}>
               <View style={styles.rowSpaceBetweenCenter}>
                 <TouchableOpacity onPress={handleClose}>
-                <Text style={[styles.title, {color: COLORS.Gray2}]}>
-                  Clear
-                </Text>
+                  <Text style={[styles.title, {color: COLORS.Gray2}]}>
+                    Clear
+                  </Text>
                 </TouchableOpacity>
                 <Button
                   title="Save"
-                  onPress={handleClose}
+                  onPress={saveSignatureClickHandler}
                   textStyle={{fontWeight: '500'}}
                   btnStyle={{
                     paddingHorizontal: modalType == 'bottomSheet' ? 50 : 20,
@@ -127,8 +126,8 @@ export const TaskSignaturePopup: React.FC<TaskSignaturePopupProps> = ({
 const styles = StyleSheet.create({
   centeredView: {
     flex: 1,
-    width:"100%",
-    height:'100%',
+    width: '100%',
+    height: '100%',
     justifyContent: 'flex-end',
     alignItems: 'flex-end',
     backgroundColor: 'rgba(0, 0, 0, 0.5)', // Optional: semi-transparent background for better focus

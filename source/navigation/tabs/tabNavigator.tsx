@@ -7,9 +7,9 @@ import Notifications from '../../screens/notifications';
 import Profile from '../../screens/profile';
 import Images from '../../assets/images';
 import COLORS from '../../utils/colors';
-import useTaskStore from '../../zustand/stores/tasksStore';
 import { TabParamList } from '../navigationPropTypes';
 import { hp } from '../../utils/responsiveUtils';
+import useAuthStore from '../../zustand/stores/authStore';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
@@ -51,7 +51,7 @@ const getTabIcon = (routeName: keyof TabParamList) => {
 };
 
 export default function TabNavigator() {
-  const { agendaTasks } = useTaskStore();
+  const { notifications } = useAuthStore();
 
   const navigateToRoute = (navigation: any, routeName: keyof TabParamList) => {
     navigation.navigate(routeName);
@@ -92,11 +92,11 @@ export default function TabNavigator() {
         name="Notifications"
         component={Notifications}
         options={
-          agendaTasks?.length
+          notifications
             ? {
-              tabBarBadge: agendaTasks?.length,
+              tabBarBadge: notifications?.unreadCount,
               tabBarIconStyle: {
-                width: agendaTasks?.length >= 10 ? '52%' : '38%',
+                width: notifications?.unreadCount >= 10 ? '52%' : '38%',
               },
             }
             : {}

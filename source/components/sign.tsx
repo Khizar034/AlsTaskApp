@@ -19,10 +19,12 @@ const Sign: React.FC<Props> = ({text, onOK}) => {
   const ref = useRef<SignatureViewRef>(null);
 
   const handleSignature = (signature: string) => {
-    console.log(signature);
+    // console.log( ref.current.readSignature());
+    console.log("on ok ");
+    
     onOK(signature);
   };
-
+ 
   const handleEmpty = () => {
     console.log('Empty');
   };
@@ -49,15 +51,36 @@ const Sign: React.FC<Props> = ({text, onOK}) => {
   return (
     <View style={{width: imgWidth, height: imgHeight}}>
       <SignatureScreen
-        ref={ref}
+      ref={ref}
+      onEnd={handleEnd}
+      webStyle={style}
+      bgWidth={imgWidth}
+      bgHeight={imgHeight}
+
         bgSrc="https://via.placeholder.com/300x200/ff726b"
-        bgWidth={imgWidth}
-        bgHeight={imgHeight}
-        webStyle={style}
-        // onOK={handleOK}
-      />
+      onOK={handleSignature}
+      // onEmpty={handleEmpty}
+      onClear={handleClear}
+      autoClear={true}
+      descriptionText={text}
+    />
     </View>
   );
 };
 
 export default Sign;
+
+
+
+{/* <View style={{width: imgWidth, height: imgHeight}}>
+      <SignatureScreen
+        ref={ref}
+        // bgSrc="https://via.placeholder.com/300x200/ff726b"
+        bgWidth={imgWidth}
+        onEnd={()}
+        bgHeight={imgHeight}
+        webStyle={style}
+        // onOK={handleSignature}
+        onEmpty={handleEmpty}
+      />
+    </View> */}

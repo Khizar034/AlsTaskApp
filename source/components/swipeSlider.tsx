@@ -15,7 +15,6 @@ interface SwipeToStartTaskProps {
   onComplete: () => void;
   onCancel: () => void;
   onStart: () => void;
-
 }
 
 const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({

@@ -3,7 +3,7 @@ import { devtools, persist } from 'zustand/middleware';
 import axiosInstance from '../../utils/interceptor';
 import storageService from '../../utils/storageUtils';
 import { PROD_AUTH, DEV_AUTH, ENVIRONMENT, DEV_DOMAIN, PROD_DOMAIN } from '@env';
-
+import API from "../urls";
 // Body types of auth Apis
 
 type LoginApiBodyType = {
@@ -33,14 +33,15 @@ interface AuthState {
 }
 
 // API Endpoints
-const API = {
-  LOGIN: '/asm/1.0/user/token',
-  USER_DETAILS: '/asm/1.0/user/details',
-  LOGOUT: '/asm/1.0/user/logout',
-  FORGOT_PASSWORD: '/asm/1.0/request-forgot-password',
-  RESET_PASSWORD: '/asm/1.0/confirm-forgot-password',
-  NOTIFICATIONS: '/nsm/1.0/logi-tasks/notifications',
-};
+// const API = {
+//   LOGIN: '/asm/1.0/user/token',
+//   USER_DETAILS: '/asm/1.0/user/details',
+//   LOGOUT: '/asm/1.0/user/logout',
+//   FORGOT_PASSWORD: '/asm/1.0/request-forgot-password',
+//   RESET_PASSWORD: '/asm/1.0/confirm-forgot-password',
+//   NOTIFICATIONS: '/nsm/1.0/logi-tasks/notifications',
+// };
+
 //  '/asm/1.0/user/token'
 //  `/asm/1.0/user/details`
 //  '/asm/1.0/user/logout'

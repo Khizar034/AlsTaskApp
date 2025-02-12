@@ -37,6 +37,10 @@ const getTwoLetters = (inputString: string): string => {
 const convertToUpperCase = (text: string): string => {
   return text.toUpperCase();
 };
+// Convert the input string to lowercase
+const convertToLowerCase = (text: string): string => {
+  return text.toLowerCase();
+};
 
 export {
   CapitalizeFirstLetter,
@@ -44,4 +48,5 @@ export {
   containsSubstring,
   getTwoLetters,
   convertToUpperCase,
+  convertToLowerCase
 };

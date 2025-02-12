@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useState, useCallback} from 'react';
+import React, {useEffect, useMemo, useState,useRef, useCallback} from 'react';
 import {
   Alert,
   FlatList,
@@ -6,6 +6,7 @@ import {
   SafeAreaView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -17,7 +18,7 @@ import {TaskFilterPopup} from '../../components/tasks/TaskFilterPopup';
 import TaskListCard, {
   TaskListCardProp,
 } from '../../components/tasks/TaskListCard';
-import {TaskSortPopup} from '../../components/tasks/TaskSortPopup';
+import {sortingOptions, TaskSortPopup} from '../../components/tasks/TaskSortPopup';
 import {TaskStackParamList} from '../../navigation/navigationPropTypes';
 import COLORS from '../../utils/colors';
 import dateUtils from '../../utils/dateUtils';
@@ -26,6 +27,8 @@ import useTaskStore, {AgendaFilterTypes} from '../../zustand/stores/tasksStore';
 import ListEmptyMessage from '../../components/ListEmptyMessage';
 import { hp, wp } from '../../utils/responsiveUtils';
 import Sign from '../../components/sign';
+import TextField from '../../components/TextField';
+import { debounce } from '../../utils/performanceUtils';
 
 const quickFilters = [
   'Today',
@@ -43,13 +46,15 @@ const Tasks = ({navigation}: TasksScreenProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [sortPopupVisible, setSortPopupVisible] = useState(false);
   const [filterPopupVisible, setFilterPopupVisible] = useState(false);
-  const [sortBy, setSortBy] = useState('Assigned (Newest first)');
+  const [sortBy, setSortBy] = useState(sortingOptions[0]);
   const {user, LogoutUser} = useAuthStore();
+  const inputRef=useRef<TextInput|null>(null);
   const {
     isLoading,
     error,
     TasksList,
     TaskFilters,
+    taskSearchResult,
     newTasks,
     inProgressTasks,
     completedTasks,
@@ -59,51 +64,45 @@ const Tasks = ({navigation}: TasksScreenProps) => {
   const [isInputFocused, setInputFocused] = useState(false);
   const [selectedTab, setSelectedTab] = useState('New');
 
-  useEffect(() => {
-    const getTasks = async () => {
-      // userId:user?.userId,
-      await TasksList(
-        {
-          userId: '4846669130204072129',
-          dueFrom:
-            quickFilter !== 'Custom'
-              ? dateUtils.getRequiredDateRange(quickFilter).dueFrom.toString()
-              : '',
-          dueTo:
-            quickFilter !== 'Custom'
-              ? dateUtils.getRequiredDateRange(quickFilter).dueTo.toString()
-              : '',
-          searchFor: '',
-          sortBy: sortBy,
-          filters: filters,
-        },
-        () => {
-          console.log('api call succeeded');
-        },
-      );
-    };
-    getTasks();
-  }, [sortBy, filters, quickFilter]);
+  const getTasks = async (search: string) => {
+    const { dueFrom, dueTo, dateRange } = dateUtils.getRequiredDateRange(quickFilter);
+    
+    console.log("🛠 Fetching tasks with Quick Filter:", quickFilter);
+    console.log("📅 Using Date Range:", dateRange);
+
+    await TasksList(
+      {
+        userId: '4846669130204072129',
+        dueFrom: quickFilter !== 'Custom' ? dueFrom.toString() : '',
+        dueTo: quickFilter !== 'Custom' ? dueTo.toString() : '',
+        searchFor: search,
+        sortBy: sortBy,
+        filters: filters,
+      },
+      () => {
+        console.log('✅ API call succeeded with correct date range');
+      },
+    );
+};
+
+  useEffect(() => {    
+      getTasks('');    
+  }, [quickFilter, sortBy, filters, user]);
 
   const sortClickHandler = () => {
     setSortPopupVisible(true);
   };
 
-  const getRequiredArray = (optionalValue?: string) => {
-    const valueToUse = optionalValue ? optionalValue : selectedTab; // Use the optional value or fallback to selectedTab
-    switch (valueToUse) {
-      case Tabs[0]:
-        return newTasks;
-      case Tabs[1]:
-        return inProgressTasks;
-      case Tabs[2]:
-        return completedTasks;
-      case Tabs[3]:
-        return cancelledTasks;
-      default:
-        return [];
+  const getRequiredArray = (optionalValue?: string) => {    
+    switch (optionalValue || selectedTab) {
+      case Tabs[0]: return newTasks;
+      case Tabs[1]: return inProgressTasks;
+      case Tabs[2]: return completedTasks;
+      case Tabs[3]: return cancelledTasks;
+      default: return [];
     }
   };
+
   const getRequiredImage = (item: string, isSelected: boolean) => {
     switch (item) {
       case Tabs[0]:
@@ -152,7 +151,7 @@ const Tasks = ({navigation}: TasksScreenProps) => {
     // navigation.navigate('TasksDetail', {taskId: 'abc'});
   };
 
-  const renderQuikcFilters = ({item, index}: {item: string; index: number}) => {
+  const renderQuickFilters = ({item, index}: {item: string; index: number}) => {
     return (
       <TouchableOpacity onPress={() => setQuickFilter(item)}>
         <Chip
@@ -249,39 +248,63 @@ const Tasks = ({navigation}: TasksScreenProps) => {
       {isLoading && <Loader loading={isLoading} />}
       <View style={{height: 20}} />
       <View style={styles.rowSpaceBetweenCenter}>
-        <Text style={styles.title}>Tasks</Text>
-
-        {/* <View style={{width: !isInputFocused?'85%':'100%'}}>
-            <TextField
-              placeholder={'Search ID, Title'}
-              value={searchTerm}
-              onChangeText={text => setSearchTerm(text)}
-              rightIcon={Images.Search}
-              rightIconPress={() => {}}
-              rowContainerStyle={{backgroundColor: 'transparent'}}
-              mainContainer={{paddingHorizontal: 10}}
-              onFocus={() => setInputFocused(true)}
-              onBlur={() => setInputFocused(false)}
-  
-            />
-          </View> */}
-        <View style={styles.rowEndCenter}>
-          <TouchableOpacity onPress={filterClickHandler}>
+      {/* {!isInputFocused &&<Text style={styles.title}>Tasks</Text>}         */}
+      <Text style={styles.title}>Tasks</Text>
+        <View style={styles.rowEndCenter}>       
+          <TouchableOpacity onPress={() =>{                        
+            // setInputFocused(!isInputFocused); 
+            navigation.navigate("SearchTask",{
+              quickFilter:quickFilter,
+selectedTab:selectedTab
+            })           
+          }}>
             <Image
               source={Images.Search}
               style={[styles.filterImage]}
               resizeMode="contain"
             />
           </TouchableOpacity>
-          <TouchableOpacity onPress={filterClickHandler}>
+         
+        {/* {isInputFocused ?(<View style={{width: !isInputFocused ? '85%' : '100%'}}>
+          <TextField
+          ref={inputRef}
+            placeholder={'Search ID, Title'}
+            value={searchTerm}
+            onChangeText={text => {    
+
+              setSearchTerm(text)
+            }}
+            rightIcon={Images.inputSearch}
+            rightIconPress={() => {}}
+            rowContainerStyle={{
+              backgroundColor: 'transparent',
+              paddingRight: 6,
+            }}
+            mainContainer={{paddingHorizontal: 10}}
+            onFocus={() => setInputFocused(true)}
+            onBlur={() => {setInputFocused(false);setSearchTerm("")}}
+          />
+        </View>):(
+          <TouchableOpacity onPress={() =>{                        
+            setInputFocused(!isInputFocused);            
+          }}>
             <Image
-              source={Images.Filter}
-              style={styles.filterImage}
+              source={Images.Search}
+              style={[styles.filterImage]}
               resizeMode="contain"
             />
           </TouchableOpacity>
+          )} */}
+          <TouchableOpacity onPress={filterClickHandler}>
+            <Image source={Images.Filter} style={styles.filterImage} />
+          </TouchableOpacity>
         </View>
       </View>
+      <Text>{searchTerm}</Text>
+      
+      {!isInputFocused && (
+        <>
+
       <View style={{marginTop: 10, marginBottom: 4}}>
         <FlatList
           data={Tabs}
@@ -301,14 +324,13 @@ const Tasks = ({navigation}: TasksScreenProps) => {
           windowSize={5}
         />
       </View>
-      {!isInputFocused && (
-        <>
+     
           <View style={styles.quickFiltersContainer}>
             <FlatList
               data={quickFilters}
               horizontal
               showsHorizontalScrollIndicator={false}
-              renderItem={renderQuikcFilters}
+              renderItem={renderQuickFilters}
               keyExtractor={item => item}
               initialNumToRender={5}
               maxToRenderPerBatch={3}

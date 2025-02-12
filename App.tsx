@@ -1,6 +1,7 @@
 import React from 'react';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import AppNavigator from './source/navigation';
+import Toast from 'react-native-toast-message';
 import { requestUserPermission,notificationListener} from './source/utils/notificationUtils'
 
 const App: React.FC = () => {
@@ -11,6 +12,7 @@ const App: React.FC = () => {
   return (
     <GestureHandlerRootView style={{flex: 1}}>
       <AppNavigator />
+      <Toast />
     </GestureHandlerRootView>
   );
 };
