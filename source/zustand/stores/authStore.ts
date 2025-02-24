@@ -28,8 +28,8 @@ interface AuthState {
   LogoutUser: (body: {}, successCallback: () => void) => Promise<void>;
   getUserDetail: () => Promise<any>;
   getNotifications: () => Promise<any>;
-  getForgotPassword: (email: string,) => Promise<void>;
-  resetPassword: (otp: string, password: string,) => Promise<void>;
+  getForgotPassword: (email: string,) => Promise<boolean>;
+  resetPassword: (otp: string, password: string,) => Promise<boolean>;
 }
 
 // API Endpoints
@@ -135,11 +135,17 @@ const useAuthStore = create<AuthState>()(
         set({ isLoading: true });
         try {
           const response = await axiosInstance.get(`${API.FORGOT_PASSWORD}?email=${email}`);
-          set({ isLoading: false });
+          if(response){
+            console.log(JSON.stringify(response, null, 2));          
+            set({ isLoading: false });
+            return true
+          }          
           //   return "response"
         } catch (error) {
+          console.log("error is ",error);
+          return false
           // set({ error: '' });
-          handleApiError(' ', set);
+          // handleApiError(' ', set);
         } finally {
           set({ isLoading: false });
         }
@@ -148,12 +154,18 @@ const useAuthStore = create<AuthState>()(
       resetPassword: async (otp: string, password: string) => {
         set({ isLoading: true });
         try {
-          const response = await axiosInstance.get(`${API.RESET_PASSWORD}?otp=${otp}&password=${password}`);
-          set({ isLoading: false });
+          const response = await axiosInstance.get(`${API.RESET_PASSWORD}?otp=${otp}&password=${password}`);          
+          if(response){
+            console.log(JSON.stringify(response, null, 2));          
+            set({ isLoading: false });
+            return true
+          } 
           //   return response
         } catch (error) {
+          console.log("error is ",error);
+          return false
           // set({ error: '' });
-          handleApiError(' ', set);
+          // handleApiError(' ', set);
         } finally {
           set({ isLoading: false });
         }
@@ -174,7 +186,7 @@ const useAuthStore = create<AuthState>()(
             //   unread: response?.data?.unread
             // }
             // set({ isLoading: false, notifications: notifications });
-            console.log(JSON.stringify(all, null, 2));
+            console.log(JSON.stringify(all, null, 2));            
             set({
               notifications: { allCount, unreadCount, all, unread },
               isLoading: false,

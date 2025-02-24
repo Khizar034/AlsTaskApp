@@ -50,21 +50,6 @@ const formatDate1 = (dateString: string): string => {
 };
 
 
-
-//  get date in required 25 March, 2023 08:30 PM
-const formatDate3 = (dateString: string): string => {
-    const options: Intl.DateTimeFormatOptions = {
-        day: '2-digit',
-        month: 'long',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true,
-    };
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-GB', options);
-};
-
 // get date in required 2023-05-22 17:00
 const formatDate4 = (dateString: string): string => {
     const date = new Date(dateString);
@@ -99,10 +84,33 @@ const getMilliSecondsFromDate = (dateString: string): number => {
     return milliseconds;
 };
 
+//  get date in required 25 March, 2023 08:30 PM
+const getRequiredDateTimeFormat = (dateString: string): string => {
+    const date = new Date(dateString);    
+    // Options for formatting the date
+    const dateOptions: Intl.DateTimeFormatOptions = {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+    };
+
+    // Options for formatting the time
+    const timeOptions: Intl.DateTimeFormatOptions = {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+    };
+
+    // Format date and time separately
+    const formattedDate = date.toLocaleDateString('en-US', dateOptions);
+    const formattedTime = date.toLocaleTimeString('en-US', timeOptions);
+
+    // Combine date and time without "at"
+    return `${formattedDate} ${formattedTime}`;
+};
 function getRequiredDateFormat(inputDateString: string): string {
     // Create a Date object from the input string
     const date = new Date(inputDateString);
-
     // Define an array of month names
     const monthNames: string[] = [
         "Jan", "Feb", "Mar", "Apr", "May", "Jun", 
@@ -112,16 +120,17 @@ function getRequiredDateFormat(inputDateString: string): string {
     const day: number = date.getUTCDate(); // Get the day
     const month: string = monthNames[date.getUTCMonth()]; // Get the month name
     const year: number = date.getUTCFullYear(); // Get the year
-
     // Return the formatted date string
     return `${day} ${month}, ${year}`;
 }
 
 // get date in required   25 March, 2023
 function formatDate(date: Date): string {
-    const day = date.getDate().toString().padStart(2, '0');
-    const month = date.toLocaleString('en-US', { month: 'short' });
-    const year = date.getFullYear();
+    console.log("date is ",date);
+    
+    const day = date?.getDate()?.toString()?.padStart(2, '0');
+    const month = date?.toLocaleString('en-US', { month: 'short' });
+    const year = date?.getFullYear();
     return `${day} ${month}, ${year}`;
 }
 
@@ -228,13 +237,13 @@ const months: string[] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"
 // Exporting all the functions and constants
 export default {
     getParsedDate,
-    // formatDate,
+    formatDate,
     formatDate1,
     formatDate2,
-    formatDate3,
     formatDate4,
     formatDate5,
     getMilliSecondsFromDate,
+    getRequiredDateTimeFormat,
     getRequiredDateFormat,
     weekDays,
     getRequiredDateRange,

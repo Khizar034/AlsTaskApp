@@ -15,6 +15,7 @@ import COLORS from '../../utils/colors';
 import useAuthStore from '../../zustand/stores/authStore';
 import ListEmptyMessage from '../../components/ListEmptyMessage';
 import Loader from '../../components/loader';
+import { useIsFocused } from '@react-navigation/native';
 
 type NotificationScreenProps = NativeStackScreenProps<
   TabParamList,
@@ -24,12 +25,15 @@ const array = ['a', 'b', 'c'];
 const Notifications = ({navigation}: NotificationScreenProps) => {
   const {isLoading, error, getNotifications,notifications} = useAuthStore();
   const [selectedTab, setSelectedTab] = useState('All');
+  const isFocused = useIsFocused();
 
 useEffect(()=>{
   const notificationCall=async()=>{
     await getNotifications()
   }
-  notificationCall();
+  if(isFocused){
+    notificationCall();
+  }
 },[])
 
 const geRequiredArray=()=>selectedTab=="Unread"?notifications?.unread:notifications?.all;

@@ -6,6 +6,7 @@ import {
   SafeAreaView,
   StatusBar,
   TouchableOpacity,
+  Alert,
 } from 'react-native';
 import {
   NativeStackNavigationProp,
@@ -25,6 +26,7 @@ import {
   LogoutPopup,
   SimpleAlertMessagePopup,
 } from '../../components/alertPopup';
+import useAuthStore from '../../zustand/stores/authStore';
 
 type ForgotPasswordScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -32,13 +34,36 @@ type ForgotPasswordScreenProps = NativeStackScreenProps<
 >;
 
 const ForgotPassword = ({navigation}: ForgotPasswordScreenProps) => {
-  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [popupVisible, setPopupVisible] = useState(false);
   const [messagePopupVisible, setMessagePopupVisible] = useState('');
+  const {getForgotPassword}=useAuthStore()
 
-  const sbmitClickHandler = () => {
-    // setPopupVisible(true)
-    navigation.navigate('ResetPassword', {someThingIfBackLink: ''});
+  function check_email(val:string){
+    if(!val.match(/\S+@\S+\.\S+/)){ // Jaymon's / Squirtle's solution
+        // Do something
+        return false;
+    }
+    if( val.indexOf(' ')!=-1 || val.indexOf('..')!=-1){
+        // Do something
+        return false;
+    }
+    return true;
+}
+
+  const sbmitClickHandler = async() => {
+    let isValidEmail=check_email(email)
+    if(isValidEmail){
+      // api call and on success show the popup
+      let result=await getForgotPassword(email);
+      if(result){
+        setPopupVisible(true)
+      }
+      else{
+        Alert.alert("LogiTask","Email Not exist in our System");
+      }
+    }
+    // navigation.navigate('ResetPassword', {someThingIfBackLink: ''});
   };
   return (
     <View style={AuthStyles.container}>
@@ -69,14 +94,15 @@ const ForgotPassword = ({navigation}: ForgotPasswordScreenProps) => {
           placeholder="Enter your email address here"
           title="Email*"
           rowContainerStyle={AuthStyles.inputStyles}
-          value={name}
-          onChangeText={setName}
+          value={email}
+          onChangeText={setEmail}
         />
       </View>
       <View style={{height: 50}} />
 
       <Button
         title="Submit"
+        disabled={!check_email(email)}
         btnStyle={{}}
         onPress={sbmitClickHandler}
         textStyle={AuthStyles.btnTxtStyle}
@@ -91,7 +117,7 @@ const ForgotPassword = ({navigation}: ForgotPasswordScreenProps) => {
             <Text
               style={[
                 AuthStyles.fpHavePassword,
-                {color: COLORS.Black, fontWeight: '600'},
+                {color: COLORS.Black, fontWeight: '600',textDecorationLine:'underline'},
               ]}>
               Login
             </Text>
@@ -104,6 +130,9 @@ const ForgotPassword = ({navigation}: ForgotPasswordScreenProps) => {
           setMessagePopupVisible('');
           setPopupVisible(false);
         }}
+        HandleCustomRout={()=>{
+          navigation.navigate('ResetPassword', {someThingIfBackLink: ''})
+        }}
         // outlinedRedButton
         AppModalTitle="Thank you!"
         AppModalDescriptionComponent={() => (
@@ -112,7 +141,7 @@ const ForgotPassword = ({navigation}: ForgotPasswordScreenProps) => {
               style={{color: COLORS.Gray2, fontSize: 14, textAlign: 'center'}}>
               Thanks! We've sent password reset instructions to your email {``}
               <Text style={{fontWeight: 'bold'}}>
-                {'abbas.ali5788@gmail.com'}
+                {email}
               </Text>
               {` `}
               Please check your inbox, and if needed, your spam folder

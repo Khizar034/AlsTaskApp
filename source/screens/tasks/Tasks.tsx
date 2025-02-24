@@ -29,6 +29,7 @@ import { hp, wp } from '../../utils/responsiveUtils';
 import Sign from '../../components/sign';
 import TextField from '../../components/TextField';
 import { debounce } from '../../utils/performanceUtils';
+import RangePicker from '../../components/RangePicker';
 
 const quickFilters = [
   'Today',
@@ -39,7 +40,7 @@ const quickFilters = [
 ];
 const Tabs: string[] = ['New', 'In Progress', 'Completed', 'Canceled'];
 
-type TasksScreenProps = NativeStackScreenProps<TaskStackParamList, 'Task'>;
+type TasksScreenProps = NativeStackScreenProps<TaskStackParamList, 'Tasks'>;
 
 const Tasks = ({navigation}: TasksScreenProps) => {
   const [quickFilter, setQuickFilter] = useState('Today');
@@ -63,31 +64,60 @@ const Tasks = ({navigation}: TasksScreenProps) => {
   const [filters, setFilters] = useState(TaskFilters);
   const [isInputFocused, setInputFocused] = useState(false);
   const [selectedTab, setSelectedTab] = useState('New');
+// range picker states
+const [isModalVisible, setModalVisible] = useState(false);
+const [selectedStartDate, setSelectedStartDate] = useState<Date | null>(null);
+const [selectedEndDate, setSelectedEndDate] = useState<Date | null>(null);
 
-  const getTasks = async (search: string) => {
-    const { dueFrom, dueTo, dateRange } = dateUtils.getRequiredDateRange(quickFilter);
-    
-    console.log("🛠 Fetching tasks with Quick Filter:", quickFilter);
-    console.log("📅 Using Date Range:", dateRange);
+const handleDateSelection = (startDate: Date | null, endDate: Date | null) => {
+  if (startDate && endDate) {
+    setSelectedStartDate(startDate);
+    setSelectedEndDate(endDate);
+    setQuickFilter('Custom'); // Set quickFilter to "Custom"
 
-    await TasksList(
-      {
-        userId: '4846669130204072129',
-        dueFrom: quickFilter !== 'Custom' ? dueFrom.toString() : '',
-        dueTo: quickFilter !== 'Custom' ? dueTo.toString() : '',
-        searchFor: search,
-        sortBy: sortBy,
-        filters: filters,
-      },
-      () => {
-        console.log('✅ API call succeeded with correct date range');
-      },
-    );
+    // Calculate dueFrom and dueTo timestamps
+    const dueFrom = startDate.getTime();
+    const dueTo = endDate.getTime();
+
+    // Trigger API call with the new date range
+    getTasks(searchTerm, dueFrom, dueTo);
+  }
+};
+const getTasks = async (search: string,dueFrom?: number, dueTo?: number) => {  
+  // const { dueFrom, dueTo, dateRange } = dateUtils.getRequiredDateRange(quickFilter);
+  
+  // console.log("🛠 Fetching tasks with Quick Filter:", quickFilter);
+  // console.log("📅 Using Date Range:", dateRange);
+
+  await TasksList(
+    {
+      userId: user?.userId,
+      dueFrom: dueFrom !== undefined
+      ? dueFrom.toString() // Use custom dueFrom if provided
+      : dateUtils?.getRequiredDateRange(quickFilter).dueFrom.toString(),
+      dueTo:dueTo !== undefined
+      ? dueTo.toString() // Use custom dueTo if provided
+      : dateUtils.getRequiredDateRange(quickFilter).dueTo.toString(),
+      searchFor: search,
+      sortBy: sortBy,
+      filters: filters,
+    },
+    () => {
+      console.log('✅ API call succeeded with correct date range');
+    },
+  );
+
 };
 
-  useEffect(() => {    
-      getTasks('');    
-  }, [quickFilter, sortBy, filters, user]);
+useEffect(() => {
+  if (quickFilter !== 'Custom') {
+    getTasks(searchTerm); 
+  }
+}, [quickFilter]);
+
+  useEffect(() => {  
+      getTasks('');          
+  }, [ sortBy, filters, user]);
 
   const sortClickHandler = () => {
     setSortPopupVisible(true);
@@ -151,13 +181,20 @@ const Tasks = ({navigation}: TasksScreenProps) => {
     // navigation.navigate('TasksDetail', {taskId: 'abc'});
   };
 
-  const renderQuickFilters = ({item, index}: {item: string; index: number}) => {
+  const renderQuickFilters = ({ item, index }: { item: string; index: number }) => {
     return (
-      <TouchableOpacity onPress={() => setQuickFilter(item)}>
+      <TouchableOpacity
+        onPress={() => {
+          if (item === 'Custom') {
+            setModalVisible(true); // Open RangePicker modal
+          } else {
+            setQuickFilter(item); // Only update quickFilter state
+          }
+        }}>
         <Chip
           text={item}
           containerStyle={{
-            backgroundColor: quickFilter == item ? COLORS.Gray5 : COLORS.Gray3,
+            backgroundColor: quickFilter === item ? COLORS.Gray5 : COLORS.Gray3,
             marginRight: 6,
             marginLeft: 0,
             paddingHorizontal: 15,
@@ -174,26 +211,14 @@ const Tasks = ({navigation}: TasksScreenProps) => {
     );
   };
 
-  const renderTasksList = ({
-    item,
-    index,
-  }: {
-    item: TaskListCardProp;
-    index: number;
-  }) => {
+  const renderTasksList = ({ item }: { item: TaskListCardProp['task'] }) => {
     return (
-      <View style={{marginBottom: 8}}>
+      <View style={{ marginBottom: 8 }}>
         <TaskListCard
-          name={item.name}
+          task={item}
           onPress={() => {
             navigation.navigate('TasksDetail', {taskId: item.taskId});
           }}
-          status={item.status}
-          priority={item.priority}
-          recordType={item.recordType}
-          recordNo={item.recordNo}
-          dueDate={item.dueDate}
-          taskId={item.taskId}
         />
       </View>
     );
@@ -265,36 +290,7 @@ selectedTab:selectedTab
             />
           </TouchableOpacity>
          
-        {/* {isInputFocused ?(<View style={{width: !isInputFocused ? '85%' : '100%'}}>
-          <TextField
-          ref={inputRef}
-            placeholder={'Search ID, Title'}
-            value={searchTerm}
-            onChangeText={text => {    
-
-              setSearchTerm(text)
-            }}
-            rightIcon={Images.inputSearch}
-            rightIconPress={() => {}}
-            rowContainerStyle={{
-              backgroundColor: 'transparent',
-              paddingRight: 6,
-            }}
-            mainContainer={{paddingHorizontal: 10}}
-            onFocus={() => setInputFocused(true)}
-            onBlur={() => {setInputFocused(false);setSearchTerm("")}}
-          />
-        </View>):(
-          <TouchableOpacity onPress={() =>{                        
-            setInputFocused(!isInputFocused);            
-          }}>
-            <Image
-              source={Images.Search}
-              style={[styles.filterImage]}
-              resizeMode="contain"
-            />
-          </TouchableOpacity>
-          )} */}
+        
           <TouchableOpacity onPress={filterClickHandler}>
             <Image source={Images.Filter} style={styles.filterImage} />
           </TouchableOpacity>
@@ -322,6 +318,7 @@ selectedTab:selectedTab
           initialNumToRender={4}
           maxToRenderPerBatch={3}
           windowSize={5}
+          removeClippedSubviews={false}
         />
       </View>
      
@@ -335,11 +332,13 @@ selectedTab:selectedTab
               initialNumToRender={5}
               maxToRenderPerBatch={3}
               windowSize={5}
+              removeClippedSubviews={false}
             />
           </View>
           <Text style={[styles.title, {fontSize: 20}]}>
-            {quickFilter !== 'Custom' &&
-              dateUtils.getRequiredDateRange(quickFilter).dateRange}
+            {quickFilter !== 'Custom'
+          ? dateUtils.getRequiredDateRange(quickFilter).dateRange
+          : `${dateUtils.formatDate(selectedStartDate!)} - ${dateUtils.formatDate(selectedEndDate!)}`}
           </Text>
           <View
             style={[
@@ -378,6 +377,7 @@ selectedTab:selectedTab
                 initialNumToRender={5}
                 maxToRenderPerBatch={3}
                 windowSize={5}
+                removeClippedSubviews={false}
               />
               <TouchableOpacity onPress={clearAllFilters}>
                 <Text style={{color: COLORS.Black3, fontWeight: 500}}>
@@ -392,12 +392,15 @@ selectedTab:selectedTab
         <FlatList
           data={getRequiredArray()}
           renderItem={renderTasksList}
-          keyExtractor={(item, index) =>
-            item.taskId ? item.taskId : index.toString()
-          }
+          keyExtractor={(item, index) => item.taskId ? item.taskId : index.toString()}
+
+          // keyExtractor={(item, index) =>
+          //   item.taskId ? item.taskId : index.toString()
+          // }
           initialNumToRender={10}
           maxToRenderPerBatch={8}
           windowSize={10}
+          removeClippedSubviews={false}
         />
       ) : (
         <ListEmptyMessage
@@ -406,6 +409,11 @@ selectedTab:selectedTab
         />
       )}
 
+<RangePicker
+        isVisible={isModalVisible}
+        onClose={() => setModalVisible(false)}
+        onDateSelection={handleDateSelection}
+      />
       <TaskSortPopup
         modalVisible={sortPopupVisible}
         handleClose={() => {
@@ -425,6 +433,9 @@ selectedTab:selectedTab
         // selectedSorting={sortBy}
         selectedFilters={filters}
         onApplyFilter={setFilters}
+        modalStyle={{height:"55%"}}
+        onClearFilter={clearAllFilters}
+
       />      
     </View>
   );

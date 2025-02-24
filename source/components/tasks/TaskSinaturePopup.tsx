@@ -33,7 +33,7 @@ export const TaskSignaturePopup: React.FC<TaskSignaturePopupProps> = ({
   onOK,
 }) => {
   const [openDropdown, setOpenDropdown] = useState<number | null>(null);
-  const [signature,setSignature]=useState('');
+  const [signature,setSignature]=useState(text);
 
 const saveSignatureClickHandler=()=>{
 console.log("save clicked ",signature);
@@ -43,10 +43,12 @@ console.log("save clicked ",signature);
 }
 
 const signatureHandler=(sign:string)=>{
-  console.log("sign is ",sign);
-setSignature(sign)
-
+  // console.log("sign is ",sign);
+// setSignature(sign)
 setSignature(sign);
+}
+const handleClearClick=()=>{
+  setSignature('');
 }
   return (
     <Modal
@@ -73,13 +75,15 @@ setSignature(sign);
                 />
               </TouchableOpacity>
             </View>
-            {signature ? (
+            {/* {signature ? (
           <Image
             resizeMode={"contain"}
             style={{ width: 35, height: 34 }}
             source={{ uri: signature }}
           />
-        ) : <Divider color={COLORS.Gray3} />}
+        ) : */}
+         <Divider color={COLORS.Gray3} />
+         {/* } */}
             {/* <Divider color={COLORS.Gray3} /> */}
             <View
               style={{
@@ -89,7 +93,7 @@ setSignature(sign);
                 alignItems: 'center',
                 marginTop: 20,
               }}>
-              <Sign text={text} onOK={signatureHandler} />
+              <Sign text={signature} onOK={signatureHandler} onClear={handleClearClick}/>
             </View>
             <View
               style={[
@@ -101,7 +105,7 @@ setSignature(sign);
                 },
               ]}>
               <View style={styles.rowSpaceBetweenCenter}>
-                <TouchableOpacity onPress={handleClose}>
+                <TouchableOpacity onPress={handleClearClick}>
                   <Text style={[styles.title, {color: COLORS.Gray2}]}>
                     Clear
                   </Text>

@@ -30,7 +30,7 @@ const Login: React.FC<LoginScreenProps> = ({navigation}) => {
   const [errorShown, setErrorShown] = useState(false);
 
   const checkValidity = () => {
-    if (!name || !password) {
+    if (!name || !password || password.length<6) {
       // setError('Invalid user name or password')
       return false;
     } else return true;
@@ -71,7 +71,7 @@ const Login: React.FC<LoginScreenProps> = ({navigation}) => {
             AuthStyles.subTtile,
             {color: COLORS.Red, marginBottom: error ? 30 : 0},
           ]}>
-          Invalid user name or password
+          Invalid username or password
         </Text>
       )}
       <TextField
@@ -96,7 +96,7 @@ const Login: React.FC<LoginScreenProps> = ({navigation}) => {
       />
       <View style={{alignSelf: 'flex-end', marginTop: 20, marginBottom: 50}}>
         <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')}>
-          <Text style={AuthStyles.forgotTxt}>Forget password</Text>
+          <Text style={AuthStyles.forgotTxt}>Forget password?</Text>
         </TouchableOpacity>
       </View>
 

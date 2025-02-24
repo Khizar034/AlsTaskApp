@@ -21,8 +21,9 @@ import Divider from '../divider';
 import Button from '../Button';
 import ALSDropdown from '../dropdown';
 import { capitalizeWords } from '../../utils/stringUtils';
+
 const filtersArray = ['status', 'priority', 'recordType'];
-const tasksFilterArray = ['priority','recordType',''];
+const tasksFilterArray = ['priority', 'recordType', ''];
 
 interface TaskFilterPopupProps {
   modalType?: string;
@@ -30,19 +31,13 @@ interface TaskFilterPopupProps {
   handleClose: () => void;
   selectedFilters: {status: string; priority: string; recordType: string};
   modalStyle?: StyleProp<ViewStyle>;
-  cameFrom?:string, // i changed this
+  cameFrom?: string; // i changed this
   onApplyFilter: (option: {
     status: string;
     priority: string;
     recordType: string;
   }) => void;
-
-  // AppModalTitle?: string;
-  // AppModalDescription?: string;
-  // outlinedRedButton?: boolean;
-  // btnText?: string;
-  // outlined?: boolean;
-  // AppModalDescriptionComponent?: React.ComponentType;
+  onClearFilter:()=>void
 }
 
 export const TaskFilterPopup: React.FC<TaskFilterPopupProps> = ({
@@ -53,27 +48,29 @@ export const TaskFilterPopup: React.FC<TaskFilterPopupProps> = ({
   modalStyle,
   cameFrom,
   onApplyFilter,
+  onClearFilter
 }) => {
   const [filtersValue, setFiltersValue] = useState(selectedFilters);
-  //    const [filtersValue,setFiltersValue]=useState({status:'',priority:'',recordType:''});
   const [openDropdown, setOpenDropdown] = useState<number | null>(null);
 
-  // useEffect(()=>{
-  //     setFiltersValue(selectedFilters)
-  // },[modalVisible])
-
+  const closeClickHandler=()=>{
+    setOpenDropdown(null); // Close any open dropdowns
+handleClose()
+  }
   const applyFilterClickHandler = () => {
     console.log('filter value is ', filtersValue);
     onApplyFilter(filtersValue);
     handleClose();
   };
-  const clearAllClickHanlder=()=>{
-// Alert.alert("LogiTasks","Clear the Filters")
-onApplyFilter({  
-    status: '',
-    priority:'',
-    recordType:'',
-})
+
+  const clearAllClickHanlder = () => {
+    onClearFilter()
+    setFiltersValue({
+      status: '',
+      priority: '',
+      recordType: '',
+    });
+    setOpenDropdown(null); // Close any open dropdowns
   };
 
   const handleDropdownChange = (item: {
@@ -81,7 +78,7 @@ onApplyFilter({
     label: string | undefined;
     value: string;
   }) => {
-    if (item?.type == 'status' ) {
+    if (item?.type == 'status') {
       setFiltersValue(prevState => ({
         ...prevState,
         status: item.value,
@@ -102,25 +99,24 @@ onApplyFilter({
     console.log('Selected item:', item);
     // Handle the selection as needed
   };
+
   const getDropdownItems = (type: string) => {
-    // console.log("type is ",type);
-    
     switch (type) {
-      case 'status':      
+      case 'status':
         return [
           {label: 'New', value: 'New'},
           {label: 'In Progress', value: 'InProgress'},
           {label: 'Completed', value: 'Completed'},
           {label: 'Canceled', value: 'Canceled'},
         ];
-      case 'priority':      
+      case 'priority':
         return [
           {label: 'Low', value: 'Low'},
           {label: 'Medium', value: 'Medium'},
           {label: 'High', value: 'High'},
           {label: 'Critical', value: 'Critical'},
         ];
-      case 'recordType':      
+      case 'recordType':
         return [
           {label: 'Quotations', value: 'quotations'},
           {label: 'Freight Shipments', value: 'freight_shipments'},
@@ -144,51 +140,54 @@ onApplyFilter({
           {label: ' 3', value: 'option3'},
         ];
       default:
-        // break;
-          
-          return [{label: ' 1', value: 'option1'},];
+        return [{label: ' 1', value: 'option1'}];
     }
   };
-    const getDefaultValue=(item:string)=>{
-      switch (item) {
-        case 'status':        
-          return filtersValue.status;
-        case 'priority':        
-          return filtersValue.priority;
-        case 'recordType':        
-          return filtersValue.recordType;       
-        default:
-          return ''
-      }
-      // return filtersValue[item];
+
+  const getDefaultValue = (item: string) => {
+    switch (item) {
+      case 'status':
+        return filtersValue.status;
+      case 'priority':
+        return filtersValue.priority;
+      case 'recordType':
+        return filtersValue.recordType;
+      default:
+        return '';
     }
-    const renderFilterItem=({ item, index }:{item:string,index:number})=>{
-      return (
-        <View style={{marginTop: 15}}>
-        <Text style={styles.dropdownTitle}>{item=="recordType"?"Record Type":capitalizeWords(item)}</Text>
-        <ALSDropdown
-          key={item}
-          items={getDropdownItems(item)}
-          placeholder={`Select ${item}`}
-          onChangeItem={handleDropdownChange}
-          open={openDropdown === index}
-          defaultValue={getDefaultValue(item)}  
-          // dropDownContainerStyle={{}}        
-          type={item}
-          //   setOpen={(open) => setOpenDropdown(open ? index : null)} // Set the open state
-          setOpen={open => {
-            if (open) {
-              setOpenDropdown(index); // Open this dropdown and close others
-            } else {
-              setOpenDropdown(null); // Close dropdown
-            }
-          }}
-          isLastIndex={index == filtersArray.length - 1}          
-          zIndex={openDropdown === index ? 1000 - index : 1} // Assign higher zIndex to the active dropdown
-        />
+  };
+
+  const renderFilterItem = ({item, index}: {item: string; index: number}) => {
+    return (
+      <View style={{marginTop: 15}}>
+        {cameFrom == 'Tasks' && index == filtersArray.length - 1 ? null : (
+          <>
+            <Text style={styles.dropdownTitle}>
+              {item == 'recordType' ? 'Record Type' : capitalizeWords(item)}
+            </Text>
+            <ALSDropdown
+              key={item}
+              items={getDropdownItems(item)}
+              placeholder={`Select ${item == 'recordType' ? 'Record Type' : capitalizeWords(item)}`}
+              onChangeItem={handleDropdownChange}
+              open={openDropdown === index}
+              defaultValue={getDefaultValue(item)}
+              type={item}
+              setOpen={open => {
+                if (open) {
+                  setOpenDropdown(index); // Open this dropdown and close others
+                } else {
+                  setOpenDropdown(null); // Close dropdown
+                }
+              }}
+              isLastIndex={index == filtersArray.length - 1}
+              zIndex={openDropdown === index ? 1000 - index : 0} // Assign higher zIndex to the active dropdown
+            />
+          </>
+        )}
       </View>
-      )
-    }
+    );
+  };
 
   return (
     <Modal
@@ -208,47 +207,48 @@ onApplyFilter({
                 {paddingHorizontal: 10, marginBottom: 10},
               ]}>
               <Text style={styles.title}>Filters</Text>
-              <TouchableOpacity onPress={handleClose}>
+              <TouchableOpacity onPress={closeClickHandler}>
                 <Image
                   source={Images.CrossOutlined}
                   style={styles.filterImage}
                 />
               </TouchableOpacity>
             </View>
-            <Divider color={COLORS.Gray3} />            
-            <FlatList 
-            data={cameFrom=="Tasks"?tasksFilterArray:filtersArray}
-            keyExtractor={(item,index)=>item}
-            renderItem={renderFilterItem}
-            nestedScrollEnabled={true}
+            <Divider color={COLORS.Gray3} />
+            <FlatList
+              data={cameFrom == 'Tasks' ? tasksFilterArray : filtersArray}
+              keyExtractor={(item, index) => item}
+              renderItem={renderFilterItem}
+              nestedScrollEnabled={true}
             />
             {/* buttons side by side */}
-            <View
-              style={[
-                {
-                  width: '100%',
-                  paddingHorizontal: 10,
-                  position: 'absolute',
-                  bottom: 20,
-                },
-              ]}>
-              <View style={styles.rowSpaceBetweenCenter}>
-                <TouchableOpacity onPress={clearAllClickHanlder}>
+            <View style={{marginTop: 10}} />
+          </View>
+          <View
+            style={[
+              {
+                width: '100%',
+                paddingHorizontal: 10,
+                position: 'absolute',
+                bottom: 20,
+              },
+            ]}>
+            <View style={styles.rowSpaceBetweenCenter}>
+              <TouchableOpacity onPress={clearAllClickHanlder}>
+              {/* <TouchableOpacity onPress={onClearFilter}> */}
                 <Text style={[styles.title, {color: COLORS.Gray2}]}>
                   Clear All
                 </Text>
-                </TouchableOpacity>
-                <Button
-                  title="Apply Filter"
-                  onPress={applyFilterClickHandler}
-                  textStyle={{fontWeight: '500'}}
-                  btnStyle={{
-                    paddingHorizontal: modalType == 'bottomSheet' ? 50 : 20,
-                  }}
-                />
-              </View>
+              </TouchableOpacity>
+              <Button
+                title="Apply Filter"
+                onPress={applyFilterClickHandler}
+                textStyle={{fontWeight: '500'}}
+                btnStyle={{
+                  paddingHorizontal: modalType == 'bottomSheet' ? 50 : 20,
+                }}
+              />
             </View>
-            {/* <Sign /> */}
           </View>
         </View>
       </View>
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 5,
     width: '100%',
-    height: '62%',
+    height: '65%',
     paddingVertical: 15,
     // alignItems: 'fl',
   },

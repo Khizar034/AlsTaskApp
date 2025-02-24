@@ -6,6 +6,10 @@ import {
   SafeAreaView,
   StatusBar,
   TouchableOpacity,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Alert,
 } from 'react-native';
 import {
   NativeStackNavigationProp,
@@ -22,6 +26,8 @@ import TextField from '../../components/TextField';
 import Button from '../../components/Button';
 import AuthStyles from './authStyles';
 import {SimpleAlertMessagePopup} from '../../components/alertPopup';
+import {useHeaderHeight} from '@react-navigation/elements';
+import useAuthStore from '../../zustand/stores/authStore';
 
 type ResetPasswordScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -29,15 +35,55 @@ type ResetPasswordScreenProps = NativeStackScreenProps<
 >;
 
 const ResetPassword = ({navigation}: ResetPasswordScreenProps) => {
-  const [name, setName] = useState('');
+  const [otp, setOtp] = useState('');
   const [password, setPassword] = useState('');
+  const [newpassword, setNewPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorShown, setErrorShown] = useState(false);
+  const {resetPassword}=useAuthStore();
 
   const [popupVisible, setPopupVisible] = useState(false);
-
-  const saveNewClickHandler = () => {
-    setPopupVisible(true);
+  const headerHight = useHeaderHeight();
+  const saveNewClickHandler =async () => {        
+    // Validation logic
+    if (!otp) {      
+      Alert.alert('Error', 'Please enter the OTP.')
+      return;
+    }
+    if (isNaN(Number(otp))) {
+      // setErrorShown(true);      
+      Alert.alert('Error', 'OTP must be a valid number.')
+      return;
+    }
+    if (!password) {
+      // setErrorShown(true);      
+      Alert.alert('Error', 'Please enter a new password.')
+      return;
+    }
+    if (password.length < 8) {
+      // setErrorShown(true);      
+      Alert.alert('Error', 'Password must be at least 8 characters long.')
+      return;
+    }
+    if (!newpassword) {
+      // setErrorShown(true);      
+      Alert.alert('Error', 'Please re-enter the new password.')
+      return;
+    }
+    if (password !== newpassword) {
+      // setErrorShown(true);
+      Alert.alert('Error', 'Passwords do not match.')
+      return
+    }
+    // If all validations pass, proceed with saving the new password
+    let result=await resetPassword(otp,newpassword);
+    if(result){
+      setPopupVisible(true)
+    }
+    else{
+      Alert.alert("LogiTask","Email Not exist in our System");
+    }
+    // setErrorShown(false);
   };
   return (
     <View style={AuthStyles.container}>
@@ -59,42 +105,41 @@ const ResetPassword = ({navigation}: ResetPasswordScreenProps) => {
       <Text style={[AuthStyles.subTtile, {marginBottom: errorShown ? 30 : 60}]}>
         Reset your password here
       </Text>
-
-      <TextField
-        placeholder="Enter OTP sent to your email"
-        title="OTP"
-        rowContainerStyle={AuthStyles.inputStyles}
-        value={name}
-        onChangeText={setName}
-      />
-
-      <View style={{height: 40}} />
-      <TextField
-        placeholder="Enter your password"
-        title="New Password*"
-        rowContainerStyle={AuthStyles.inputStyles}
-        rightIcon={showPassword ? Images.EyeSlash : Images.EyeSlash}
-        rightIconPress={() => setShowPassword(!showPassword)}
-        secureTextEntry={showPassword ? false : true}
-        value={password}
-        onChangeText={setPassword}
-        onSubmitEditing={saveNewClickHandler}
-      />
-      <View style={{height: 40}} />
-      <TextField
-        placeholder="Enter your password"
-        title="Re-enter new password*"
-        rowContainerStyle={AuthStyles.inputStyles}
-        rightIcon={showPassword ? Images.EyeSlash : Images.EyeSlash}
-        rightIconPress={() => setShowPassword(!showPassword)}
-        secureTextEntry={showPassword ? false : true}
-        value={password}
-        onChangeText={setPassword}
-        onSubmitEditing={saveNewClickHandler}
-      />
-
+      <KeyboardAvoidingView behavior="position" keyboardVerticalOffset={50}>
+        <TextField
+          placeholder="Enter OTP sent to your email"
+          title="OTP"
+          rowContainerStyle={AuthStyles.inputStyles}
+          value={otp}
+          keyboardType='number-pad'
+          onChangeText={setOtp}
+        />
+        <View style={{height: 40}} />
+        <TextField
+          placeholder="Enter your password"
+          title="New Password*"
+          rowContainerStyle={AuthStyles.inputStyles}
+          rightIcon={showPassword ? Images.EyeSlash : Images.EyeSlash}
+          rightIconPress={() => setShowPassword(!showPassword)}
+          secureTextEntry={showPassword ? false : true}
+          value={password}
+          onChangeText={setPassword}
+          
+        />
+        <View style={{height: 40}} />
+        <TextField
+          placeholder="Enter your password"
+          title="Re-enter new password*"
+          rowContainerStyle={AuthStyles.inputStyles}
+          rightIcon={showPassword ? Images.EyeSlash : Images.EyeSlash}
+          rightIconPress={() => setShowPassword(!showPassword)}
+          secureTextEntry={showPassword ? false : true}
+          value={newpassword}
+          onChangeText={setNewPassword}
+          
+        />
+      </KeyboardAvoidingView>
       <View style={{height: 50}} />
-
       <Button
         title="Save new password"
         btnStyle={{}}

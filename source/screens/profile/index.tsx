@@ -1,6 +1,7 @@
 import {
   NativeStackScreenProps,
   NativeStackNavigationProp,
+  
 } from '@react-navigation/native-stack';
 import {useEffect, useState} from 'react';
 import {View} from 'react-native';
@@ -13,10 +14,12 @@ import {
 } from '../../navigation/navigationPropTypes';
 import storageService from '../../utils/storageUtils';
 import useAuthStore from '../../zustand/stores/authStore';
+import { useNavigation,StackActions, CommonActions } from '@react-navigation/native';
 
 type ProfileScreenProps = NativeStackScreenProps<TabParamList, 'Profile'>;
 
-const Profile = ({navigation}: ProfileScreenProps) => {
+const Profile = () => {
+  const navigation=useNavigation()
   const [isModalVisible, setModalVisible] = useState(true);
   const [isConfirm, setIsConfirm] = useState(false);
   const {isLoading, user, LogoutUser} = useAuthStore();
@@ -31,13 +34,43 @@ const Profile = ({navigation}: ProfileScreenProps) => {
 
   const confirmationHandler = () => setIsConfirm(!isConfirm);
   const hideMainModal = () => setModalVisible(false);
+  const resetStack = () => {
+    navigation.dispatch(
+      StackActions.replace('Splash',)
+  )      
+  }
   const logout = async () => {
     setIsConfirm(false);
     await LogoutUser({}, () => {
+      console.log("here it is");
+      
       const mainNavigator =
         navigation.getParent() as NativeStackNavigationProp<RootStackParamList>;
-      mainNavigator?.replace('Splash');
-      storageService.clearAll();
+        // const grandParent=navigation.getParent() 
+
+        try {
+          console.log("here above reset");
+          // resetStack()
+          navigation.dispatch(
+            CommonActions.reset({
+              routes: [
+                {
+                  name: 'Main',                  
+                },
+                { name: 'Splash' },
+              ]
+            })                          
+          );
+          console.log("here  reset");
+          
+          // mainNavigator.reset({ index: 0,routes: [{ name: 'Splash' }]});
+          // grandParent?.replace('Splash');
+          storageService?.clearAll();          
+        } catch (error) {
+          console.log("error in profile for moving to splash screen.");
+          
+        }
+      console.log("here it is after clearing everything..");
     });
   };
   return (

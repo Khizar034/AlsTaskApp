@@ -1,0 +1,5 @@
+export enum TASK_TYPE{
+    BASIC="BASIC",
+    APPOINTMENT="APPOINTMENT",
+    MOVE="MOVE"
+}

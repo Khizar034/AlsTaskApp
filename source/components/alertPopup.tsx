@@ -14,10 +14,14 @@ import {
 import React from 'react';
 import Images from '../assets/images';
 import COLORS from '../utils/colors';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigation/navigationPropTypes';
 
 interface SimpleAlertMessagePopupProps {
   modalVisible: boolean;
   handleClose: () => void;
+  HandleCustomRout?:()=>void;
   AppModalTitle?: string;
   modalStyle?: StyleProp<ViewStyle>;
   AppModalDescription?: string;
@@ -37,13 +41,15 @@ export const SimpleAlertMessagePopup: React.FC<
   AppModalDescription,
   outlinedRedButton,
   btnText,
+  HandleCustomRout,
   outlined,
   AppModalDescriptionComponent,
 }) => {
+  const navigation=useNavigation() as NativeStackNavigationProp<RootStackParamList>
   const getButton = () => {
     if (outlinedRedButton) {
       return (
-        <TouchableOpacity style={[styles.btnLogin]} onPress={handleClose}>
+        <TouchableOpacity style={[styles.btnLogin]} onPress={()=>{navigation.popToTop()}}>
           <Text style={[styles.btnClose, {color: COLORS.Red}]}>
             {btnText ?? 'Login account'}
           </Text>
@@ -57,7 +63,7 @@ export const SimpleAlertMessagePopup: React.FC<
       );
     } else {
       return (
-        <TouchableOpacity onPress={handleClose}>
+        <TouchableOpacity onPress={HandleCustomRout?HandleCustomRout:handleClose}>
           <Text style={styles.btnClose}> x Close</Text>
         </TouchableOpacity>
       );
@@ -123,6 +129,7 @@ export const StartTaskPopup: React.FC<LogoutPopupProps> = ({
   modalVisible,
   handleClose,
   AppModalTitle,
+  handleLogout,
   btnText,
 }) => {
   return (
@@ -150,9 +157,9 @@ export const StartTaskPopup: React.FC<LogoutPopupProps> = ({
             <View style={{height: 20}} />
             <TouchableOpacity
               style={
-                [
-                  // styles.btnLogout,
-                ]
+                {
+                  padding:20
+                }
               }
               onPress={handleClose}>
               <Text
@@ -166,7 +173,7 @@ export const StartTaskPopup: React.FC<LogoutPopupProps> = ({
             <View style={{height: 20}} />
             <TouchableOpacity
               style={[styles.btnLogout]}
-              // onPress={handleLogout}
+              onPress={handleLogout}
             >
               <Text
                 style={[styles.btnClose, {fontSize: 14, color: COLORS.White}]}>

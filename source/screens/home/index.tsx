@@ -1,3 +1,4 @@
+
 import {
   View,
   Text,
@@ -18,7 +19,7 @@ import {
   TabParamList,
 } from '../../navigation/navigationPropTypes';
 import Images from '../../assets/images';
-import TaskListCard, {
+import TaskListCard, {  
   TaskListCardProp,
 } from '../../components/tasks/TaskListCard';
 import COLORS from '../../utils/colors';
@@ -33,8 +34,9 @@ import useTaskStore, {AgendaFilterTypes} from '../../zustand/stores/tasksStore';
 import Loader from '../../components/loader';
 import {debounce} from '../../utils/performanceUtils';
 import storageService from '../../utils/storageUtils';
-import {RouteProp} from '@react-navigation/native';
+import {RouteProp, useIsFocused} from '@react-navigation/native';
 import ListEmptyMessage from '../../components/ListEmptyMessage';
+import RangePicker from '../../components/RangePicker';
 
 // type HomeScreenProps = NativeStackScreenProps<TabParamList, 'Home'>;
 
@@ -55,7 +57,27 @@ const Home = ({navigation}: HomeScreenProps) => {
   const [sortPopupVisible, setSortPopupVisible] = useState(false);
   const [filterPopupVisible, setFilterPopupVisible] = useState(false);
   const [sortBy, setSortBy] = useState('Assigned (Newest first)');
-  
+  // range picker states
+  const [isModalVisible, setModalVisible] = useState(false);
+  const [selectedStartDate, setSelectedStartDate] = useState<Date | null>(null);
+  const [selectedEndDate, setSelectedEndDate] = useState<Date | null>(null);
+
+  const handleDateSelection = (startDate: Date | null, endDate: Date | null) => {
+    if (startDate && endDate) {
+      setSelectedStartDate(startDate);
+      setSelectedEndDate(endDate);
+      setQuickFilter('Custom'); // Set quickFilter to "Custom"
+
+      // Calculate dueFrom and dueTo timestamps
+      const dueFrom = startDate.getTime();
+      const dueTo = endDate.getTime();
+
+      // Trigger API call with the new date range
+      getTasks(searchTerm, dueFrom, dueTo);
+    }
+  };
+
+  const isFocused = useIsFocused();
   const {
     isLoading: userLoading,
     error: userDetailError,
@@ -70,43 +92,63 @@ const Home = ({navigation}: HomeScreenProps) => {
   // show hide tab
   const [isVisible, setIsVisible] = useState(true);
 
-  const getTasks = async (search: string) => {
+  const getTasks = async (search: string, dueFrom?: number, dueTo?: number) => {
     await logiTasks(
       {
-        userId: '4846669130204072129',
+        userId: user?.userId,
         dueFrom:
-          quickFilter !== 'Custom'
-            ? dateUtils.getRequiredDateRange(quickFilter).dueFrom.toString()
-            : '',
+          dueFrom !== undefined
+            ? dueFrom.toString() // Use custom dueFrom if provided
+            : dateUtils.getRequiredDateRange(quickFilter).dueFrom.toString(),
         dueTo:
-          quickFilter !== 'Custom'
-            ? dateUtils.getRequiredDateRange(quickFilter).dueTo.toString()
-            : '',
+          dueTo !== undefined
+            ? dueTo.toString() // Use custom dueTo if provided
+            : dateUtils.getRequiredDateRange(quickFilter).dueTo.toString(),
         searchFor: search,
         sortBy: sortBy,
         filters: filters,
       },
       () => {
         // console.log('API call succeeded');
-        // navigation.navigate("")
       },
     );
   };
 
+
   const debouncedGetTasks = useCallback(
     debounce((search: string) => {
       getTasks(search);
-    }, 300),
+    }, 1000),
     [],
   );
 
+  // useEffect(() => {
+  //   if(isFocused){
+  //     if (searchTerm) {
+  //       debouncedGetTasks(searchTerm);
+  //     } else {
+  //       getTasks('');
+  //     }
+  //   }
+  // }, [searchTerm, debouncedGetTasks, quickFilter && quickFilter!="Custom", sortBy, filters, user,isFocused]);
+
   useEffect(() => {
-    if (searchTerm) {
-      debouncedGetTasks(searchTerm);
-    } else {
-      getTasks('');
+    if (quickFilter !== 'Custom') {
+      getTasks(searchTerm); 
     }
-  }, [searchTerm, debouncedGetTasks, quickFilter, sortBy, filters, user]);
+  }, [quickFilter]);
+
+  useEffect(() => {
+    if (isFocused) {
+      if (searchTerm) {
+        debouncedGetTasks(searchTerm);
+      } else {
+        getTasks(searchTerm);
+      }
+    }
+  }, [searchTerm, debouncedGetTasks, sortBy, filters, user, isFocused]); // Remove quickFilter from dependencies
+
+  
 
   const sortClickHandler = () => {
     setSortPopupVisible(true);
@@ -119,13 +161,20 @@ const Home = ({navigation}: HomeScreenProps) => {
     setFilterPopupVisible(true);
   };
 
-  const renderQuikcFilters = ({item, index}: {item: string; index: number}) => {
+  const renderQuikcFilters = ({ item, index }: { item: string; index: number }) => {
     return (
-      <TouchableOpacity onPress={() => setQuickFilter(item)}>
+      <TouchableOpacity
+        onPress={() => {
+          if (item === 'Custom') {
+            setModalVisible(true); // Open RangePicker modal
+          } else {
+            setQuickFilter(item); // Only update quickFilter state
+          }
+        }}>
         <Chip
           text={item}
           containerStyle={{
-            backgroundColor: quickFilter == item ? COLORS.Gray5 : COLORS.Gray3,
+            backgroundColor: quickFilter === item ? COLORS.Gray5 : COLORS.Gray3,
             marginRight: 6,
             marginLeft: 0,
             paddingHorizontal: 15,
@@ -155,34 +204,16 @@ const Home = ({navigation}: HomeScreenProps) => {
 })
 }
 
-  const renderAgendaList = ({
-    item,
-    index,
-  }: {
-    item: TaskListCardProp;
-    index: number;
-  }) => {
-    return (
-      <View style={{marginBottom: 6}}>
-        {/* <Text style={{color:'#000'}}></Text> */}
-        <TaskListCard 
-          name={item.name} 
-          onPress={()=>navigationHandler(item?.taskId)}
-        //   onPress={() => {navigation.navigate('Tasks', {
-        //     screen: 'TasksDetail', params: {
-        //       taskId:'abc'
-        //     }
-        // })}}
-          status={item.status}
-          priority={item.priority}
-          recordType={item.recordType}
-          recordNo={item.recordNo}
-          dueDate={item.dueDate}
-          taskId={item.taskId}
-        />
-      </View>
-    );
-  };
+const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
+  return (
+    <View style={{ marginBottom: 6 }}>
+      <TaskListCard
+        task={item}
+        onPress={() => navigationHandler(item.taskId)}
+      />
+    </View>
+  );
+};
   // checking for Object is empty (mean it's all keys have no value)
   const areFiltersEmpty = (filters: AgendaFilterTypes) => {
     return Object.values(filters).every(value => value === '');
@@ -232,7 +263,8 @@ const Home = ({navigation}: HomeScreenProps) => {
 
   return (
     <View style={styles.container}>
-      <SafeAreaView />
+      {/* <SafeAreaView /> */}
+
       <StatusBar backgroundColor={COLORS.Gray4} />
       {isLoading && <Loader loading={isLoading} />}
       <View style={{height: 20}} />
@@ -249,7 +281,10 @@ const Home = ({navigation}: HomeScreenProps) => {
               paddingRight: 6,
             }}
             mainContainer={{paddingHorizontal: 10}}
-            onFocus={() => setInputFocused(true)}
+            onFocus={() => {
+              setInputFocused(false)                         
+          }        
+          }
             onBlur={() => setInputFocused(false)}
           />
         </View>
@@ -272,12 +307,14 @@ const Home = ({navigation}: HomeScreenProps) => {
               initialNumToRender={3}
               maxToRenderPerBatch={3}
               windowSize={5}
+              removeClippedSubviews={false}
             />
-          </View>
-          <Text style={[styles.title, {fontSize: 20}]}>
-            {quickFilter !== 'Custom' &&
-              dateUtils.getRequiredDateRange(quickFilter).dateRange}
-          </Text>
+          </View>          
+      <Text style={[styles.title, { fontSize: 20 }]}>
+        {quickFilter !== 'Custom'
+          ? dateUtils.getRequiredDateRange(quickFilter).dateRange
+          : `${dateUtils.formatDate(selectedStartDate!)} - ${dateUtils.formatDate(selectedEndDate!)}`}
+      </Text>          
           <View
             style={[
               styles.rowSpaceBetweenCenter,
@@ -331,9 +368,9 @@ const Home = ({navigation}: HomeScreenProps) => {
         initialNumToRender={10}
         maxToRenderPerBatch={5}
         windowSize={5}
-        showsVerticalScrollIndicator={false}
-        removeClippedSubviews={true}
+        showsVerticalScrollIndicator={false}        
         extraData={sortBy}
+        removeClippedSubviews={false}
       />
   ):(
     <ListEmptyMessage
@@ -341,6 +378,11 @@ const Home = ({navigation}: HomeScreenProps) => {
           message="No record found!"
         />
   )}
+  <RangePicker
+        isVisible={isModalVisible}
+        onClose={() => setModalVisible(false)}
+        onDateSelection={handleDateSelection}
+      />
       <TaskSortPopup
         modalVisible={sortPopupVisible}
         handleClose={() => {
@@ -355,6 +397,7 @@ const Home = ({navigation}: HomeScreenProps) => {
         handleClose={() => {
           setFilterPopupVisible(false);
         }}
+        onClearFilter={clearAllFilters}
         modalType="bottomSheet"
         // selectedSorting={sortBy}
         selectedFilters={filters}
@@ -370,6 +413,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 5,
+    paddingVertical:'5%'
   },
   title: {
     fontSize: 24,

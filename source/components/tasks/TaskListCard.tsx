@@ -8,6 +8,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  ViewStyle,
 } from 'react-native';
 import React, {
   useContext,
@@ -21,11 +22,13 @@ import COLORS from '../../utils/colors';
 import Chip from '../chip';
 import dateUtils from '../../utils/dateUtils';
 import {CapitalizeFirstLetter} from '../../utils/stringUtils';
+import { TASK_TYPE } from '../../assets/data/taskData';
 interface KeyValuesRowProps {
   keyLeft?: string;
   valueLeft?: string;
   keyRight?: string;
   valueRight?: string;
+  rightStyle?:ViewStyle;
 }
 
 const KeyValuesRow = ({
@@ -33,42 +36,71 @@ const KeyValuesRow = ({
   valueLeft,
   keyRight,
   valueRight,
+  rightStyle
 }: KeyValuesRowProps) => {
   return (
-    <View style={[styles.rowSpaceBetweenCenter, {marginTop: 10}]}>
+    <View style={[styles.rowSpaceBetweenCenter, {marginTop: 10},valueLeft&&valueLeft?.length>=8&&{flexDirection:'column',alignItems:'flex-start'}]}>
       <View style={[styles.rowStartCenter, {flex: 1}]}>
         <Text style={[styles.value, {color: COLORS.Gray2}]}>{keyLeft} </Text>
-        <Text style={styles.value}>{valueLeft} </Text>
+        <Text style={[styles.value]}>{valueLeft} </Text>
       </View>
-      <View style={[styles.rowEndCenter, {flex: 1}]}>
+      <View style={[styles.rowEndCenter, {flex: 1},]}>
         <Text style={[styles.value, {color: COLORS.Gray2}]}>{keyRight} </Text>
-        <Text style={styles.value}>{valueRight}</Text>
+        <Text style={[styles.value,]}>{valueRight}</Text>
       </View>
     </View>
   );
 };
 
-export interface TaskListCardProp {
+export type BaseTask = {
   taskId: string;
+  taskType:"BASIC"|"APPOINTMENT"|"MOVE";
   name: string;
   status: string;
   priority: string;
   recordType: string;
   recordNo: string;
   dueDate: string;
+  chasisNo: string|null;
+  location?: string|null;
+  tripType?:string|null;
+  appointmentId?: string|null;
+  appointmentStatus?: string;
+  appointmentDate?:string;
+  moveId?:string|null;
+};
+// type AppointmentTask = BaseTask & {  
+//   appointmentId?: string;
+//   appointmentStatus?: string;
+//   appointmentDate?:string;
+// };
 
+// type VehicleTask = BaseTask & {  
+//   chassisNo: string;
+//   location: string;
+//   tripType:string
+// };
+
+export type Task = BaseTask  ;
+
+export interface TaskListCardProp {
+  task: Task;
   onPress: () => void;
 }
-const TaskListCard = ({
-  taskId,
-  name,
-  onPress,
-  status,
-  priority,
-  recordType,
-  recordNo,
-  dueDate,
-}: TaskListCardProp) => {
+
+const TaskListCard = ({task,onPress}: TaskListCardProp) => {
+  const {taskId,taskType,name,status,priority,recordType,recordNo,dueDate,appointmentId,appointmentDate,appointmentStatus,chasisNo,tripType,location,moveId}=task;
+
+  const getRequiredData=(t_type:string)=>{
+    switch(t_type){
+      case TASK_TYPE.MOVE:
+      return chasisNo||"---";
+      case TASK_TYPE.APPOINTMENT:
+        return appointmentDate?dateUtils.getRequiredDateFormat(appointmentDate):'---'
+      default:
+        return dateUtils.getRequiredDateFormat(dueDate)
+    }   
+  }
   return (
     <TouchableOpacity style={styles.container} onPress={onPress}>
       <View style={[styles.rowSpaceBetweenCenter, {width: '100%'}]}>
@@ -87,21 +119,23 @@ const TaskListCard = ({
       <KeyValuesRow
         keyLeft={'Task ID:'}
         valueLeft={taskId}
-        keyRight="Due Date:"
-        valueRight={dateUtils.getRequiredDateFormat(dueDate)}
+        keyRight={taskType==TASK_TYPE.APPOINTMENT?"Appt. Date":taskType==TASK_TYPE.MOVE?'Chasis#':"Due Date:"}
+        valueRight={getRequiredData(taskType)}
       />
       <KeyValuesRow
         keyLeft="Record No:"
         valueLeft={recordNo}
         keyRight="Record Type:"
         valueRight={recordType}
+        // rightStyle={{width:'50%'}}
       />
-      {/* <KeyValuesRow keyLeft='APPt Date:' valueLeft='12 Apr, 2024' keyRight='Appt Status:' valueRight='New'/> */}
-      {/* <KeyValuesRow keyLeft='Chasis #:' valueLeft='685476' keyRight='Location:' valueRight='Lahore PAK'/> */}
+            {/* {taskType === TASK_TYPE.APPOINTMENT && (
+              <KeyValuesRow keyLeft='APPt Date:' valueLeft={dateUtils.getRequiredDateFormat(appointmentDate)} keyRight='Appt Status:' valueRight={appointmentStatus}/>)} */}
+      {taskType==TASK_TYPE.MOVE&&(<KeyValuesRow keyLeft='Location:' valueLeft={location||'---'} keyRight='Trip Type:' valueRight={tripType||'---'}/>)}
       <View style={[styles.rowSpaceBetweenCenter, {marginTop: 10}]}>
-        {!dueDate ? (
+        {taskType!==TASK_TYPE.BASIC  ? (
           <Chip
-            text="Appt.ID: 54217"
+            text={taskType==TASK_TYPE.APPOINTMENT?`Appt.ID: ${appointmentId||'--'}`:`Move ID: ${moveId||'---'}`}
             containerStyle={{
               backgroundColor: COLORS.Gray3,
               marginLeft: 0,
@@ -162,5 +196,12 @@ const styles = StyleSheet.create({
     textDecorationLine: 'underline',
     textDecorationStyle: 'double',
   },
+  chipContainerStyle:{
+    backgroundColor: COLORS.Gray3,
+    marginLeft: 0,
+  },
+  chipTextStyle:{
+    color: COLORS.Black, fontWeight: '500'
+  }
 });
 export default TaskListCard;

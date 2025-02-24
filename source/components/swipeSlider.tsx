@@ -15,14 +15,16 @@ interface SwipeToStartTaskProps {
   onComplete: () => void;
   onCancel: () => void;
   onStart: () => void;
+  currentStatus:string;
 }
 
 const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
   onComplete,
   onCancel,
-  onStart
+  onStart,
+  currentStatus
 }) => {
-  const [taskStarted, setTaskStarted] = useState(false);
+  const [taskStarted, setTaskStarted] = useState(currentStatus=="In Progress");
   const translateX = useRef(new Animated.Value(0)).current;
 
   const onGestureEvent = Animated.event(
@@ -35,7 +37,7 @@ const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
 
     if (state === State.END) {
       if (translationX > 250) {
-        setTaskStarted(true);
+        // setTaskStarted(true);
         onStart();
         Animated.timing(translateX, {
           toValue: 250,
@@ -83,9 +85,9 @@ const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
             color={COLORS.White}
             width={'42%'}
             onPress={() => {
-              setTaskStarted(false);
-              resetSwipe();
+              // setTaskStarted(false);
               onCancel();
+              resetSwipe();
             }}
           />
           <ActionButton
@@ -115,12 +117,12 @@ const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
 };
 
 const styles = StyleSheet.create({
-  container: {
+  container: {    
     flex: 1,
     width: '100%',
     justifyContent: 'center',
     alignItems: 'center',
-    marginVertical: 25,
+    marginVertical: 25,    
   },
   successContainer: {
     flexDirection: 'row',

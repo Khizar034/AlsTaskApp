@@ -6,7 +6,7 @@ import {
   Image,
   Modal,
 } from 'react-native';
-import React from 'react';
+import React, { useEffect } from 'react';
 import Images from '../../assets/images';
 import COLORS from '../../utils/colors';
 import Divider from '../divider';
@@ -39,6 +39,10 @@ export const ProfilePopup: React.FC<ProfilePopupProps> = ({
     const mainNavigator = navigation.getParent();
     mainNavigator?.navigate(screenName);
   };
+//   useEffect(()=>{
+// console.log("user ",user);
+
+//   },[user])
   return (
     <Modal
       visible={modalVisible}
@@ -53,7 +57,14 @@ export const ProfilePopup: React.FC<ProfilePopupProps> = ({
           </TouchableOpacity>
           <View style={styles.contentContainer}>
             {/* profile photo */}
-            <View style={styles.circle}>{/* <Image /> */}</View>
+            {
+              user?.profileImageUrl?(
+                <Image source={{uri:user?.profileImageUrl}} style={styles.circle} resizeMode='cover'/>
+              ):(
+
+                <View style={styles.circle}></View>
+              )
+            }
             {/* USER NAME */}
             <Text style={styles.title}>{user?.name}</Text>
             <Text style={styles.userRole}>{user?.type}</Text>

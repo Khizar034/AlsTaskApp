@@ -13,9 +13,10 @@ const style = `.m-signature-pad {box-shadow: none; border: none; }
 interface Props {
   text: string;
   onOK: (signature: string) => void;
+  onClear:()=>void;
 }
 
-const Sign: React.FC<Props> = ({text, onOK}) => {
+const Sign: React.FC<Props> = ({text, onOK,onClear}) => {
   const ref = useRef<SignatureViewRef>(null);
 
   const handleSignature = (signature: string) => {
@@ -31,6 +32,7 @@ const Sign: React.FC<Props> = ({text, onOK}) => {
 
   const handleClear = () => {
     console.log('clear success!');
+    onClear()
   };
 
   const handleEnd = () => {
@@ -57,11 +59,11 @@ const Sign: React.FC<Props> = ({text, onOK}) => {
       bgWidth={imgWidth}
       bgHeight={imgHeight}
 
-        bgSrc="https://via.placeholder.com/300x200/ff726b"
+        bgSrc={text}
       onOK={handleSignature}
       // onEmpty={handleEmpty}
       onClear={handleClear}
-      autoClear={true}
+      // autoClear={true}
       descriptionText={text}
     />
     </View>

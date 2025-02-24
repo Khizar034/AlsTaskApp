@@ -1,4 +1,4 @@
-import React,{useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -8,27 +8,29 @@ import {
   Image,
   TouchableOpacity,
   SafeAreaView,
+  Alert,
 } from 'react-native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {TaskStackParamList} from '../../navigation/navigationPropTypes';
-import Header from '../../components/Header';
 import COLORS from '../../utils/colors';
+import Header from '../../components/Header';
 import Chip from '../../components/chip';
 import Images from '../../assets/images';
 import SwipeToStartTask from '../../components/swipeSlider';
-import { useFocusEffect } from '@react-navigation/native';
+import {useFocusEffect} from '@react-navigation/native';
 import useTaskStore from '../../zustand/stores/tasksStore';
 import dateUtils from '../../utils/dateUtils';
 import Loader from '../../components/loader';
-import { TaskSignaturePopup } from '../../components/tasks/TaskSinaturePopup';
+import {TaskSignaturePopup} from '../../components/tasks/TaskSinaturePopup';
 import Toast from 'react-native-toast-message';
-import { TaskRemarksPopup } from '../../components/tasks/TaskRmarksPopup';
-import { convertToLowerCase } from '../../utils/stringUtils';
+import {TaskRemarksPopup} from '../../components/tasks/TaskRmarksPopup';
+import {convertToLowerCase} from '../../utils/stringUtils';
+import {TASK_TYPE} from '../../assets/data/taskData';
+import { StartTaskPopup } from '../../components/alertPopup';
+import Geolocation from '@react-native-community/geolocation';
 
-type TaskDetailsProps = NativeStackScreenProps<
-  TaskStackParamList,
-  'TasksDetail'
->;
+
+type TaskDetailsProps = NativeStackScreenProps<TaskStackParamList, 'TasksDetail'>;
 
 interface LabelValueRowProps {
   label: string;
@@ -36,230 +38,508 @@ interface LabelValueRowProps {
   underlineValue?: boolean;
 }
 
-const LabelValueRow: React.FC<LabelValueRowProps> = ({
-  label,
-  value,
-  underlineValue,
-}) => {
+const LabelValueRow: React.FC<LabelValueRowProps> = ({ label, value, underlineValue }) => {
   return (
     <View style={styles.row}>
       <Text style={styles.label}>{label}</Text>
-      <Text
-        style={[
-          styles.value,
-          {
-            textDecorationLine: underlineValue ? 'underline' : 'none',
-          },
-        ]}>
+      <Text style={[styles.value, { textDecorationLine: underlineValue ? 'underline' : 'none' }]}>
         {value}
       </Text>
     </View>
   );
 };
 
+const TaskDetail: React.FC<TaskDetailsProps> = ({navigation, route}) => {
+  const {taskId, cameFrom} = route.params;
+  const [modalVisible, setModalVisible] = useState(false);
+  const [remarksModalVisible, setRemarksModalVisible] = useState(false);
+  const {isLoading, task, getTaskDetail, performOperation} = useTaskStore();
+  const [Remarks, setRemarks] = useState(task?.remarks ?? '');
+  const [signature, setSignature] = useState(task?.signatureUrl??'');
+  const [operationType,setOperationType]=useState('start');
+  const [confirmationVisible,setConfirmationVisible]=useState(false)
+
+  // let mytaskStatus = 'inProgress';
 
 
-const TaskDetails: React.FC<TaskDetailsProps> = ({navigation, route}) => {
-  const {taskId,cameFrom} = route.params;
-  const [modalVisible,setModalVisible]=useState(false)
-  const [remarksModalVisible,setRemarksModalVisible]=useState(false)
-  const {isLoading,task,getTaskDetail,performOperation}=useTaskStore();
-  const [Remarks,setRemarks]=useState(task?.remarks??'');
-  const [signature,setSignature]=useState('');
-  
-  let mytaskStatus="inProgress"
-  useEffect(()=>{ 
-    const getDetail=()=>{
-       getTaskDetail(taskId,()=>{
-       console.log("task detail fetched.");       
-     })     
-   }   
-  if(taskId){
-    getDetail();
-  }
-  },[taskId])
-  
-let Signature=""
-  const status = 'In Progress';
-  const isCritical = true;
+  useEffect(() => {
+    setSignature('');
+    setRemarks('');
+    setOperationType('start');
+    setConfirmationVisible(false)
+    if (taskId) {
+      getTaskDetail(taskId, () => console.log('Task detail fetched.'));
+    }
+  }, [taskId]);
 
-  const signatureHandler=(sign:string)=>{
-setSignature(sign)
-  }
-  const getRequiredText=(status:string)=>{    
-    return status=="New"?"Started":"Completed"
-  }
-  // const getRequiredStatus=(status:string)=>{    
-  //   return status=="New"?"start":"Completed"
-  // }
-  const onStart=async()=>{
-    console.log("task is ",task);
+  const signatureHandler = (sign: string) => {
+    setSignature(sign);
+    setModalVisible(false);
+  };  
+
+  const handleOperation = useCallback(async (operation: string) => {
+    try {
+      const position = await new Promise<any>((resolve, reject) => {
+        Geolocation.getCurrentPosition(resolve, reject);
+      });
+
+      const body = {
+        taskId,
+        operation,
+        signatureUrl: signature||"ab",
+        lat: position.coords.latitude,
+        lng: position.coords.longitude,
+        remarks:Remarks,
+      };
+
+      await performOperation(body, () => {
+        Toast.show({
+          type: 'success',
+          text1: 'Task Status Changed!',
+          text2: `Task No. ${taskId} ${operation === 'checkin' ? 'Checked-In' : 'Checked-Out'} Successfully! 👋`,
+        });
+      },
+      ()=>{
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Failed to perform operation. Please try again.',
+        });
+      }
     
-    const body={
-    taskId:taskId,
-    operation:convertToLowerCase(task.status)=="New"?"start":"", //start/complete/cancel/checkin/checkout.
-    remarks:"Dummy remarks"
+    );
+    } catch (error) {
+      console.error('Error performing operation:', error);    
     }
+  }, [taskId, signature, Remarks, performOperation]);
 
-   await performOperation(body,()=>{
-      console.log("operation succeeded!");      
-      Toast.show({
-        type: 'success',
-        text1: `Task Status Changed!`,
-        text2: `Task No. ${taskId} ${getRequiredText(task.status)} Successfully! 👋`
-      });
-    })
+  const onStartConfirm = useCallback(() => handleOperation('start'), [handleOperation]);
+  const handleComplete = useCallback(() => handleOperation('complete'), [handleOperation]);
+  const handleCancel = useCallback(() => handleOperation('cancel'), [handleOperation]);
+  const checkInCheckoutHandler = useCallback(() => handleOperation(task?.checkIn ? 'checkout' : 'checkin'), [handleOperation, task?.checkIn]);
+
+  const handleConfirmation=()=>{
+    switch(operationType){
+      case "complete":
+        handleComplete()
+        break;
+      case "cancel":
+        handleCancel();
+        break;
+      case "checkin":        
+      case "checkout":
+        checkInCheckoutHandler();
+        break;
+        default:
+          break;
+    }
+    setConfirmationVisible(false)
+    
   }
-
-  const handleComplete = async() => {
-    // Handle the "Complete" action here
-  };
-
-  const handleCancel = () => {
-    // Handle the "Cancel" action here
-  };
-
   const backPressHandler = () => {
-    const parentNavigation = navigation.getParent(); // Get the parent navigator
-
-    if (parentNavigation && cameFrom == 'agenda') {
-      parentNavigation.navigate('Home'); // Navigate to 'a'
-      navigation.reset({
-        index: 0,
-        routes: [{name: 'Task'}], // Reset to the TaskList screen
-      });
-    } else {
-      navigation.reset({
-        index: 0,
-        routes: [{name: 'Task'}], // Reset to the TaskList screen
-      });
-    }
+    // navigation.goBack();
+    try {
+      const parentNavigation = navigation.getParent(); // Get the parent navigator
+    
+      if (parentNavigation && cameFrom === 'agenda') {
+        // Use a timeout to ensure the navigation actions don't conflict
+        // setTimeout(() => {          
+          parentNavigation.navigate('Home');
+        // }, 0);    
+        // Reset the current navigation stack to 'Task'
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'Tasks' }],
+        });
+      } else {
+        // Reset the current navigation stack to the default route
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'Tasks' }], // Replace 'DefaultRoute' with your desired default route
+        });
+      }
+    } catch (error) {
+      console.error('Navigation error:', error);
+    }   
   };
 
+  
   return (
     <View style={styles.container}>
       <SafeAreaView />
       {isLoading && <Loader loading={isLoading} />}
-      <Header title="Details" backButton backPress={backPressHandler} />
+      <Header title="Details" backButton backPress={backPressHandler}
+      
+      RightComponent={()=>{
+        return task?.taskType===TASK_TYPE.APPOINTMENT?(
+          <TouchableOpacity style={{alignSelf: 'center',
+            paddingVertical: 10,
+            // width: '50%',
+            paddingHorizontal: 25,
+            backgroundColor: COLORS.Red1,
+            alignItems: 'center',
+            borderRadius: 10}} onPress={()=>{
+              setOperationType(task?.checkIn ? 'checkout' : 'checkin')
+              setConfirmationVisible(true)
+              }}>
+                <Text
+                  style={[{ fontSize: 16, color: COLORS.White}]}>
+                  {task?.checkIn?'Check-Out':'Check-In'}
+                </Text>
+              </TouchableOpacity>
+        ):<></>
+      }}
+      />
       <StatusBar backgroundColor={COLORS.Gray4} />
-      <ScrollView style={styles.screenBg}>
+      <ScrollView style={styles.screenBg} 
+      removeClippedSubviews={false}
+      >
         <View style={[styles.row, {marginVertical: 16}]}>
           <Text style={styles.mainLabel}>Task No. {taskId}</Text>
           <View style={styles.statusContainer}>
-            {isCritical && (
+           
               <Chip
-                text={task?.priority}
+                text={task?.priority?task?.priority:''}
                 dot
                 containerStyle={{backgroundColor: COLORS.Pink}}
-                txtStyles={{color: COLORS.Red1}}
-                dotStyles={{backgroundColor: COLORS.Red1}}
+                // txtStyles={{color: COLORS.Red1}}
+                // dotStyles={{backgroundColor: COLORS.Red1}}
               />
-            )}
-            <Chip text={task?.status}  />
+           
+            <Chip text={task?.status} />
           </View>
         </View>
         <View style={[styles.row, {width: '100%'}]}>
           <View style={[styles.column, {width: '52%'}]}>
-            <LabelValueRow label="Record No:" value={task?.recordNo} underlineValue />
-            <LabelValueRow label="Squad:" value={task?.squad ||"--"} />
-            <LabelValueRow label="Appt. ID:" value={task?.appointmentId ||"--"} />
-            <LabelValueRow label="Party Type:" value={task?.partyType ||"--"} />
+            <LabelValueRow
+              label="Record No:"
+              value={task?.recordNo}
+              underlineValue
+            />
+            {task?.taskType == TASK_TYPE.MOVE &&(
+              <>
+              <LabelValueRow label="Trip Type:" value={task?.tripType || '--'} />
+              <LabelValueRow label="Tookan Point:" value={task?.tookanPoint || '--'} />
+              <LabelValueRow label="Trailer:" value={task?.trailer || '--'} />
+              </>
+            )}
+            {task?.taskType !== TASK_TYPE.MOVE &&<LabelValueRow label="Squad:" value={task?.squad || '--'} />}
+            {task?.taskType == TASK_TYPE.APPOINTMENT && (
+              <LabelValueRow
+                label="Appt. Ref. No:"
+                value={task?.appointmentId || '--'}
+              />
+            )}
+            <LabelValueRow
+              label="Party Type:"
+              value={task?.partyType || '--'}
+            />
           </View>
           <View style={[styles.column, {width: '48%'}]}>
-            <LabelValueRow label="Record Type:" value={task?.recordType ||"--"} />
-            <LabelValueRow label="Assignee:" value={task?.assignee ||"--"} />
-            <LabelValueRow label="Appt Status:" value={task?.appointmentStatus ||"--"} />
-            <LabelValueRow label="Client Ref No:" value={task?.clientRefNo ||"--"} />
+            <LabelValueRow
+              label="Record Type:"
+              value={task?.recordType || '--'}
+            />
+            {task?.taskType == TASK_TYPE.MOVE && (
+              <>              
+              <LabelValueRow label="Driver:" value={task?.driver || '--'} />
+              <LabelValueRow label="Truck:" value={task?.truck || '--'} />
+              <LabelValueRow label="Move Id:" value={task?.moveId || '--'} />
+              </>
+            )}
+            {task?.taskType !== TASK_TYPE.MOVE &&<LabelValueRow label="Assignee:" value={task?.assignee || '--'} />}
+            {task?.taskType == TASK_TYPE.APPOINTMENT && (
+              <LabelValueRow
+              label="Client Ref No:"
+              value={task?.clientRefNo || '--'}
+            />
+            )}
+            {task?.taskType == TASK_TYPE.APPOINTMENT && (<LabelValueRow label="Dock:" value={task?.dock || '---'} />)}            
           </View>
         </View>
         <Text style={styles.sectionTitle}>Date & Time</Text>
+        {/* For Basic Task */}
+        {task?.taskType==TASK_TYPE.BASIC &&(
         <View style={[styles.row, {width: '100%'}]}>
           <View style={[styles.column, {width: '52%'}]}>
-            <LabelValueRow label="Due Date:" value={task?.dueDate&&dateUtils.getRequiredDateFormat(task?.dueDate)||"--"} />
-            <LabelValueRow label="Appt Date:" value={task?.appointmentDate&&dateUtils.getRequiredDateFormat(task?.appointmentDate)||"--"} />
-            <LabelValueRow label="Check in:" value={task?.checkIn&&dateUtils.getRequiredDateFormat(task?.checkIn)||"--"} />
-            <LabelValueRow label="Started Date:" value={task?.startedAt&&dateUtils.getRequiredDateFormat(task?.startedAt)||"--"} />
-            <LabelValueRow label="Canceled Date:" value={task?.canceledAt&&dateUtils.getRequiredDateFormat(task?.canceledAt)||"--"} />
-            <LabelValueRow label="Duration:" value={task?.taskDuration||"--"} />
+            <LabelValueRow
+              label="Due Date:"
+              value={
+                (task?.dueDate &&
+                  dateUtils.getRequiredDateFormat(task?.dueDate)) ||
+                '--'
+              }
+            />           
+            <LabelValueRow
+              label="Started At:"
+              value={
+                (task?.startedAt &&
+                  dateUtils.getRequiredDateFormat(task?.startedAt)) ||
+                '--'
+              }
+            />
+            <LabelValueRow
+              label="Completed At:"
+              value={
+                (task?.completedAt &&
+                  dateUtils.getRequiredDateFormat(task?.completedAt)) ||
+                '--'
+              }
+            />            
           </View>
           <View style={[styles.column, {width: '48%'}]}>
-            <LabelValueRow label="Estimated Duration:" value={task?.estimatedDuration||"--"} />
-            <LabelValueRow label="Dock:" value={task?.dock || "---"} />
-            <LabelValueRow label="Check out:" value={task?.checkOut || "--"} />
-            <LabelValueRow label="Started Time:" value={task?.startedAt || "--"} />
-            <LabelValueRow label="Canceled Time:" value={task?.canceledAt || "--"} />
+            <LabelValueRow
+              label="Estimated Duration:"
+              value={task?.estimatedDuration || '--'}
+            />                        
+              <LabelValueRow
+                label=""
+                value=''
+              />            
+            <LabelValueRow
+              label="Task Duration:"
+              value={task?.taskDuration || '--'}
+            />           
           </View>
-        </View>
-        <Text style={styles.sectionTitle}>Location</Text>
-        <Text
-          style={[
-            styles.value,
-            {textDecorationLine: 'underline', letterSpacing: 0.2},
-          ]}>
-          {task?.location || "---"}
-        </Text>
+        </View>)}
+        {/* For Appointment Task */}
+         {task?.taskType == TASK_TYPE.APPOINTMENT && (
+              <View style={[styles.column,]}>
+                <LabelValueRow
+                  label="Appt. Started:"
+                  value={
+                    (task?.starttedAt &&
+                      dateUtils.getRequiredDateTimeFormat(task?.starttedAt)) ||
+                    '--'
+                  }
+                />
+                <LabelValueRow
+                  label="Appt. Completed:"
+                  value={
+                    (task?.completedAt &&
+                      dateUtils.getRequiredDateTimeFormat(task?.completedAt)) ||
+                    '--'
+                  }
+                />
+                <LabelValueRow
+                  label="Appt. Duration:"
+                  value={task?.taskDuration ||'--'}
+                />
+                <LabelValueRow
+                  label="Check-in:"
+                  value={
+                    (task?.checkIn &&
+                      dateUtils.getRequiredDateFormat(task?.checkIn)) ||
+                    '--'
+                  }
+                />                        
+              <LabelValueRow
+                label="Check-out:"                
+                value={
+                  (task?.checkOut &&
+                    dateUtils.getRequiredDateFormat(task?.checkOut)) ||
+                  '--'
+                }
+              />
+              <LabelValueRow
+                label="Visited Duration:"
+                value={task?.appointmentDuration||'--'}
+              />
+              <LabelValueRow
+                label="Task Started:"
+                value={
+                  (task?.startedAt &&
+                    dateUtils.getRequiredDateFormat(task?.startedAt)) ||
+                  '--'
+                }
+              />
+              <LabelValueRow
+                label="Task Completed:"
+                value={
+                  (task?.completedAt &&
+                    dateUtils.getRequiredDateFormat(task?.completedAt)) ||
+                  '--'
+                }
+              />
+              <LabelValueRow
+                label="Task Duration:"
+                value={task?.taskDuration || '--'}
+              />
+            
+            {/* <LabelValueRow
+              label="Canceled Date:"
+              value={
+                (task?.canceledAt &&
+                  dateUtils.getRequiredDateFormat(task?.canceledAt)) ||
+                '--'
+              }
+            /> */}
+              </View>
+            )}
+        {/* For Move Task */}
+        {task?.taskType == TASK_TYPE.MOVE && (
+              <View style={[styles.column,]}>
+                <LabelValueRow
+                  label="Planned Started:"
+                  value={
+                    (task?.plannedStart &&
+                      dateUtils.getRequiredDateTimeFormat(task?.plannedStart)) ||
+                    '--'
+                  }
+                />
+                <LabelValueRow
+                  label="Planned Completed:"
+                  value={
+                    (task?.plannedEnd &&
+                      dateUtils.getRequiredDateTimeFormat(task?.plannedEnd)) ||
+                    '--'
+                  }
+                />
+                <LabelValueRow
+                  label="Planned Duration :"
+                  value={task?.estimatedDuration ||'--'}
+                />
+                <LabelValueRow
+                  label="Actual Started:"
+                  value={
+                    (task?.startedAt &&
+                      dateUtils.getRequiredDateTimeFormat(task?.startedAt)) ||
+                    '--'
+                  }
+                />
+                <LabelValueRow
+                  label="Actual Completed:"
+                  value={
+                    (task?.completedAt &&
+                      dateUtils.getRequiredDateTimeFormat(task?.completedAt)) ||
+                    '--'
+                  }
+                />
+                <LabelValueRow
+                  label="Actual Duration :"
+                  value={task?.taskDuration ||'--'}
+                />
+                        
+              </View>
+            )}
+            <Text style={styles.sectionTitle}>Location</Text>
+            <View style={[styles.column,]}>
+            {task?.taskType==TASK_TYPE.APPOINTMENT && <LabelValueRow label="Entity" value={task?.entity || '---'} />}
+            <LabelValueRow label="Location: " value={task?.location || 'No Location Yet'} underlineValue />
+            </View>
+            <View style={{flexDirection:'row',alignItems:'center'}}>                      
+            </View>
         <Text style={styles.sectionTitle}>Notes</Text>
         <Text style={styles.value}>
-          {task?.notes ?? `Lorem Ipsum has been the industry's standard dummy text ever since the
-          1500s, when an unknown printer.`}
+          {task?.notes ??''}
         </Text>
-        <View style={styles.divider} />
-        <Text style={styles.sectionTitle}>
-          {signature ? 'Signature' : 'Add Signature'}
-        </Text>        
-        {signature ? (
-          <TouchableOpacity onPress={()=>{setModalVisible(true)}}>
-          <Image
-            resizeMode={"contain"}
-            style={{ width: "100%",paddingTop:50,marginTop:5, height: 100 }}
-            source={{ uri: signature }}
-          />
-          </TouchableOpacity>
-        ) : (
-          <>
-            <Text style={styles.value}>
-              Your signatures are important to us. So take a moment to add them
-              <TouchableOpacity style={styles.addButton} onPress={()=>{setModalVisible(true)}}>
-                <Image source={Images.AddFilled} style={styles.addIcon} />
-              </TouchableOpacity>
+        {
+          task?.signature &&(
+            <>
+            <View style={styles.divider} />
+            <Text style={styles.sectionTitle}>
+              {signature|| task?.signatureUrl  ? 'Signature' : 'Add Signature'}
             </Text>
-          </>
-        )}
-        <View style={styles.divider} />
-        <Text style={styles.sectionTitle}>
-          {Remarks ? 'Remarks' : 'Add Remarks'}
-        </Text>
-        {Remarks ? (
-          <Text style={styles.value}>
-           {Remarks}
-          </Text>
-        ) : (
-          <>
-            <Text style={styles.value}>
-            Your Remarks are important to us. So take a moment to add them
-              <TouchableOpacity style={styles.addButton} onPress={()=>{setRemarksModalVisible(true)}}>
-                <Image source={Images.AddFilled} style={styles.addIcon} />
+            {signature ||task?.signatureUrl ? (
+              <TouchableOpacity
+                onPress={() => {
+                  setModalVisible(true);
+                }}>
+                <Image
+                  resizeMode={'contain'}
+                  style={{width: '100%', paddingTop: 50, marginTop: 5, height: 100}}
+                  source={{uri: task?.signatureUrl?task?.signatureUrl:signature}}
+                />
               </TouchableOpacity>
+            ) : (
+              <>
+                <Text style={styles.value}>
+                  Your signatures are important to us. So take a moment to add them
+                  <TouchableOpacity
+                    style={styles.addButton}
+                    onPress={() => {
+                      setModalVisible(true);
+                    }}>
+                    <Image source={Images.AddFilled} style={styles.addIcon} />
+                  </TouchableOpacity>
+                </Text>
+              </>
+            )}            
+            </>
+          )
+        }
+        {
+          task?.remarks &&(
+            <>
+            <View style={styles.divider} />
+            <Text style={styles.sectionTitle}>
+              {Remarks||task?.remarks ? 'Remarks' : 'Add Remarks'}
             </Text>
-          </>
-        )}
-        <View style={styles.divider} />
-        <SwipeToStartTask onComplete={handleComplete} onCancel={handleCancel} onStart={onStart} />
-        <TaskSignaturePopup 
-        modalType='bottomSheet'
-        modalVisible={modalVisible}
-        text='Signature here'
-        handleClose={()=>{setModalVisible(false)}}
-        onOK={signatureHandler}
+            {Remarks|| task?.remarksData ? (
+              <Text style={styles.value}>{task?.remarksData||Remarks}</Text>
+            ) : (
+              <>
+                <Text style={styles.value}>
+                  Your Remarks are important to us. So take a moment to add them
+                  <TouchableOpacity
+                    style={styles.addButton}
+                    onPress={() => {
+                      setRemarksModalVisible(true);
+                    }}>
+                    <Image source={Images.AddFilled} style={styles.addIcon} />
+                  </TouchableOpacity>
+                </Text>
+              </>
+            )}
+            <View style={styles.divider} />
+            
+            </>
+          )
+        }
+        
+        <TaskSignaturePopup
+          modalType="bottomSheet"
+          key={taskId}
+          modalVisible={modalVisible}
+          text={signature}
+          handleClose={() => {
+            setModalVisible(false);
+          }}
+          onOK={signatureHandler}
         />
-        <TaskRemarksPopup 
-        modalType='bottomSheet'
-        modalVisible={remarksModalVisible}
-        text='Add Remarks..'
-        handleClose={()=>{setRemarksModalVisible(false)}}
-        onSave={setRemarks}
+        <TaskRemarksPopup
+          modalType="bottomSheet"
+          modalVisible={remarksModalVisible}
+          text="Add Remarks.."
+          handleClose={() => {
+            setRemarksModalVisible(false);
+          }}
+          onSave={setRemarks}
         />
+        <StartTaskPopup
+          modalVisible={confirmationVisible}
+          handleClose={() => setConfirmationVisible(false)}
+          AppModalTitle={`Are you sure you want to ${operationType} this task?`} 
+          // handleLogout={checkInCheckoutHandler}
+          handleLogout={handleConfirmation}
+                 />
+        {/* <View style={{position:'absolute',bottom:0,width:'100%',paddingHorizontal:15,alignSelf:'center'}}> */}
+        {
+          (task?.status =="New" || task?.status=="In Progress") &&(
+            <SwipeToStartTask
+              onComplete={()=>{setOperationType("complete")}}
+              // onComplete={handleComplete}
+              // onCancel={handleCancel}
+              onCancel={()=>{setOperationType("cancel")}}
+              // onStart={onStartConfirm}
+              onStart={()=>{setOperationType("start")}}
+              currentStatus={task?.status}
+            />
+          )
+        }
+        {/* </View> */}
       </ScrollView>
+      
     </View>
   );
 };
@@ -268,15 +548,17 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.Gray4,
+    position:'relative'
   },
   screenBg: {
     paddingHorizontal: 17,
+    position:'relative',    
   },
   sectionTitle: {
     fontSize: 16,
     fontWeight: '600',
-    marginTop: 14,
-    marginBottom: 7,
+    marginTop: 15,
+    marginBottom: 10,
     textAlignVertical: 'center',
   },
   row: {
@@ -285,7 +567,7 @@ const styles = StyleSheet.create({
   },
   column: {
     flexDirection: 'column',
-    gap: 5,
+    gap: 15,
   },
   mainLabel: {
     fontSize: 20,
@@ -343,4 +625,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default TaskDetails;
+export default TaskDetail;
