@@ -1,0 +1,22 @@
+import Toast from "react-native-toast-message";
+import { TASK_TYPE } from "../assets/data/taskData"
+
+// only task start/complete/cancel operations can be performed when task Status is New/In Progress
+export const isTaskDoAble=(status:string)=>{
+    return status =="New" || status=="In Progress"
+  }
+
+// for show/hide of button in taskDetail screen (that is only visible for APPOINTMENT tasks)
+  export const shouldShowCheckInOutButton = (taskType:string, taskStatus:string,haveCheckOut:boolean) => {
+    console.log("haveCheckOut ",haveCheckOut);
+    
+    return taskType===TASK_TYPE.APPOINTMENT && taskStatus!=="Cancelled" && haveCheckOut==false;
+  }
+// for showing operation specific custom messages
+  export const operationAlertMessage=(message:string)=>{
+    Toast.show({
+      type: 'error',
+      text1: 'Note',
+      text2: `${message}`,
+    });
+  }

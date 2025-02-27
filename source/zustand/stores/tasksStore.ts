@@ -154,7 +154,7 @@ const useTaskStore = create<TasksState>()(
                 }
             },
             TasksList: async (body: TasksBodyType, onSuccess: () => void) => {
-                console.log("🔍 Request Body for Tasks List:", body);            
+                         
                 set({ isLoading: true });        
                 try {
                     const { data, status } = await axiosInstance.post(API.TASKS_LIST, body);
@@ -188,7 +188,7 @@ const useTaskStore = create<TasksState>()(
                     }
                 } catch (error) {
                     console.error("❌ Task API call failed:", (error as Error)?.message);
-                    set({ error: "Error fetching tasks. Please try again." });
+                    // set({ error: "Error fetching tasks. Please try again." });
                 } finally {
                     set({ isLoading: false });
                 }

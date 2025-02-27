@@ -5,6 +5,7 @@ import {
   StyleSheet,
   Image,
   Modal,
+  Platform,
 } from 'react-native';
 import React, { useEffect } from 'react';
 import Images from '../../assets/images';
@@ -18,8 +19,8 @@ interface ProfilePopupProps {
   modalVisible: boolean;
   backPress: () => void;
   confirmationHandler: () => void;
-  navigationHandler: () => void;
 }
+
 enum NavigationOption {
   PrivacyPolicy = 'PrivacyPolicy',
   TermsAndCondition = 'TermsAndCondition',
@@ -29,42 +30,46 @@ export const ProfilePopup: React.FC<ProfilePopupProps> = ({
   modalVisible,
   backPress,
   confirmationHandler,
-  navigationHandler,
 }) => {
   const { error, user, LogoutUser } = useAuthStore();
   const navigation = useNavigation();
 
   const handleNavigatorMove = (screenName: NavigationOption) => {
-    navigationHandler();
+    backPress();
     const mainNavigator = navigation.getParent();
     mainNavigator?.navigate(screenName);
   };
-//   useEffect(()=>{
-// console.log("user ",user);
 
-//   },[user])
   return (
     <Modal
       visible={modalVisible}
       transparent={true}
       statusBarTranslucent={false}
       animationType="fade">
-      <View style={styles.centeredView}>
+      <View style={[styles.centeredView, {zIndex:-238}]}>
         <View style={[styles.modalView]}>
-          <TouchableOpacity style={styles.rowStartCenter} onPress={backPress}>
+          <TouchableOpacity
+            style={styles.rowStartCenter}
+            onPress={() => {
+              backPress();
+              setTimeout(() => {
+                navigation.goBack();
+              }, 300);
+            }}>
             <Image source={Images.BackButton} style={styles.backImg} />
             <Text style={styles.title}>Profile</Text>
           </TouchableOpacity>
           <View style={styles.contentContainer}>
             {/* profile photo */}
-            {
-              user?.profileImageUrl?(
-                <Image source={{uri:user?.profileImageUrl}} style={styles.circle} resizeMode='cover'/>
-              ):(
-
-                <View style={styles.circle}></View>
-              )
-            }
+            {user?.profileImageUrl ? (
+              <Image
+                source={{ uri: user?.profileImageUrl }}
+                style={styles.circle}
+                resizeMode="cover"
+              />
+            ) : (
+              <View style={styles.circle}></View>
+            )}
             {/* USER NAME */}
             <Text style={styles.title}>{user?.name}</Text>
             <Text style={styles.userRole}>{user?.type}</Text>
@@ -154,7 +159,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 20,
     borderBottomRightRadius: 20,
     padding: 5,
-    paddingTop: 16,
+    paddingTop: 40,
   },
   backImg: { width: 21, height: 20, marginHorizontal: 14 },
   userRole: { fontSize: 14, color: COLORS.Gray0 },

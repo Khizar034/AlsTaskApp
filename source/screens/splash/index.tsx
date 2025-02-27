@@ -28,13 +28,12 @@ const Splash: React.FC<SplashScreenProps> = ({navigation}) => {
         } else {
           navigation.replace('Login');
         }
-      } catch (error) {
-        navigation.replace('Login');        
-
+      } catch (error) { 
+        // navigation.replace('Login'); 
       }
     }, 2000);
     return () => clearTimeout(timeout);
-  }, [navigation, user]);
+  }, [ user]);
 
   return (
     <>

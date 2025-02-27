@@ -125,9 +125,7 @@ function getRequiredDateFormat(inputDateString: string): string {
 }
 
 // get date in required   25 March, 2023
-function formatDate(date: Date): string {
-    console.log("date is ",date);
-    
+function formatDate(date: Date): string {        
     const day = date?.getDate()?.toString()?.padStart(2, '0');
     const month = date?.toLocaleString('en-US', { month: 'short' });
     const year = date?.getFullYear();

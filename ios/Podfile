@@ -21,6 +21,7 @@ target 'logitask' do
 
   use_react_native!(
     :path => '../node_modules/react-native',
+    :hermes_enabled => true
     # :path => config[:reactNativePath],
     # An absolute path to your application root.
     # :app_path => "#{Pod::Config.instance.installation_root}/.."

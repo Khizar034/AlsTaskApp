@@ -1,4 +1,4 @@
-import React, {useState, useRef} from 'react';
+import React, {useState, useRef, useEffect} from 'react';
 import {
   View,
   Text,
@@ -6,25 +6,30 @@ import {
   Animated,
   Image,
   TouchableOpacity,
+  Alert,
 } from 'react-native';
 import {PanGestureHandler, State} from 'react-native-gesture-handler';
 import Images from '../assets/images';
 import COLORS from '../utils/colors';
+import Toast from 'react-native-toast-message';
+import { operationAlertMessage } from '../utils/taskUtils';
 
 interface SwipeToStartTaskProps {
   onComplete: () => void;
   onCancel: () => void;
   onStart: () => void;
   currentStatus:string;
+  isCheckedIn:boolean
 }
 
 const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
   onComplete,
   onCancel,
   onStart,
-  currentStatus
+  currentStatus,
+  isCheckedIn
 }) => {
-  const [taskStarted, setTaskStarted] = useState(currentStatus=="In Progress");
+  console.log("currentStatus",currentStatus);
   const translateX = useRef(new Animated.Value(0)).current;
 
   const onGestureEvent = Animated.event(
@@ -78,15 +83,14 @@ const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
 
   return (
     <View style={styles.container}>
-      {taskStarted ? (
+      {currentStatus=="In Progress" ? (
         <View style={styles.successContainer}>
           <ActionButton
             label="Cancel"
             color={COLORS.White}
             width={'42%'}
-            onPress={() => {
-              // setTaskStarted(false);
-              onCancel();
+            onPress={() => {              
+              !isCheckedIn?operationAlertMessage("Please Check-In to Cancel the Task."):onCancel();              
               resetSwipe();
             }}
           />
@@ -94,8 +98,8 @@ const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
             label="Complete"
             width={'54%'}
             color={COLORS.Red}
-            onPress={() => {
-              onComplete();
+            onPress={() => {              
+              !isCheckedIn?operationAlertMessage("Please Check-In to Complete the Task."):onComplete();              
             }}
           />
         </View>

@@ -28,6 +28,7 @@ import {convertToLowerCase} from '../../utils/stringUtils';
 import {TASK_TYPE} from '../../assets/data/taskData';
 import { StartTaskPopup } from '../../components/alertPopup';
 import Geolocation from '@react-native-community/geolocation';
+import { isTaskDoAble, operationAlertMessage, shouldShowCheckInOutButton } from '../../utils/taskUtils';
 
 
 type TaskDetailsProps = NativeStackScreenProps<TaskStackParamList, 'TasksDetail'>;
@@ -56,16 +57,50 @@ const TaskDetail: React.FC<TaskDetailsProps> = ({navigation, route}) => {
   const {isLoading, task, getTaskDetail, performOperation} = useTaskStore();
   const [Remarks, setRemarks] = useState(task?.remarks ?? '');
   const [signature, setSignature] = useState(task?.signatureUrl??'');
-  const [operationType,setOperationType]=useState('start');
+  const [operationType,setOperationType]=useState('');
   const [confirmationVisible,setConfirmationVisible]=useState(false)
+  const [time, setTime] = useState("[00:00:00 Hrs]");
+  const [targetDate, setTargetDate] = useState<Date | null>(null)
 
   // let mytaskStatus = 'inProgress';
+  const dateString = task.checkIn;
+
+  useEffect(() => {
+    if (task?.checkIn) {
+      setTargetDate(new Date(task.checkIn));
+    }
+  }, [task?.checkIn]);
+
+
+useFocusEffect(
+    useCallback(() => {
+      let interval: NodeJS.Timeout;
+
+      if (targetDate) {
+        interval = setInterval(() => {
+          const now = new Date();
+          const difference = now.getTime() - targetDate.getTime();
+          const hours = Math.floor(difference / (1000 * 60 * 60));
+          const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+          const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+          const formattedTime = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')} Hrs`;
+          setTime(formattedTime);
+        }, 1000);
+      }
+
+      return () => {
+        if (interval) {
+          clearInterval(interval);
+        }
+      };
+    }, [targetDate])
+  );
 
 
   useEffect(() => {
     setSignature('');
     setRemarks('');
-    setOperationType('start');
+    setOperationType('');
     setConfirmationVisible(false)
     if (taskId) {
       getTaskDetail(taskId, () => console.log('Task detail fetched.'));
@@ -120,17 +155,22 @@ const TaskDetail: React.FC<TaskDetailsProps> = ({navigation, route}) => {
 
   const handleConfirmation=()=>{
     switch(operationType){
+      case "start":
+        onStartConfirm()
+        break;
       case "complete":
         handleComplete()
         break;
       case "cancel":
         handleCancel();
         break;
-      case "checkin":        
+      case "checkin":   
+      checkInCheckoutHandler();
+        break;
       case "checkout":
         checkInCheckoutHandler();
         break;
-        default:
+        default:          
           break;
     }
     setConfirmationVisible(false)
@@ -163,49 +203,51 @@ const TaskDetail: React.FC<TaskDetailsProps> = ({navigation, route}) => {
     }   
   };
 
-  
+  const checkInCheckoutClickHandler=useCallback(()=>{
+    if(task?.checkIn && task.status=="In Progress")
+    {
+      operationAlertMessage("Please Complete the Task before Check-Out");
+    }
+    else{
+      setOperationType(task?.checkIn ? 'checkout' : 'checkin')
+      setTimeout(() => {
+        setConfirmationVisible(true)
+        
+      }, 300);
+    }
+    },[])
+
   return (
     <View style={styles.container}>
       <SafeAreaView />
       {isLoading && <Loader loading={isLoading} />}
       <Header title="Details" backButton backPress={backPressHandler}
-      
       RightComponent={()=>{
-        return task?.taskType===TASK_TYPE.APPOINTMENT?(
-          <TouchableOpacity style={{alignSelf: 'center',
-            paddingVertical: 10,
-            // width: '50%',
-            paddingHorizontal: 25,
-            backgroundColor: COLORS.Red1,
-            alignItems: 'center',
-            borderRadius: 10}} onPress={()=>{
-              setOperationType(task?.checkIn ? 'checkout' : 'checkin')
-              setConfirmationVisible(true)
-              }}>
+        console.log("task check-in ",task?.checkIn);
+        
+        return shouldShowCheckInOutButton(task?.taskType,task?.status,task?.checkOut?true:false)?(
+          <TouchableOpacity style={[styles.checkInBtnStyle,task.checkIn&&styles.checkOutBtnStyle]} 
+          onPress={checkInCheckoutClickHandler}>
                 <Text
-                  style={[{ fontSize: 16, color: COLORS.White}]}>
+                  style={[styles.checkInBtnTxtStyle,task.checkIn&&styles.checkOutBtnTxtStyle,]}>
                   {task?.checkIn?'Check-Out':'Check-In'}
                 </Text>
+                {task?.checkIn &&<Text style={styles.checkOutBtnTxtStyle}>{time}</Text>}
               </TouchableOpacity>
         ):<></>
       }}
       />
       <StatusBar backgroundColor={COLORS.Gray4} />
       <ScrollView style={styles.screenBg} 
-      removeClippedSubviews={false}
-      >
+      removeClippedSubviews={false}>
         <View style={[styles.row, {marginVertical: 16}]}>
           <Text style={styles.mainLabel}>Task No. {taskId}</Text>
           <View style={styles.statusContainer}>
-           
               <Chip
                 text={task?.priority?task?.priority:''}
                 dot
-                containerStyle={{backgroundColor: COLORS.Pink}}
-                // txtStyles={{color: COLORS.Red1}}
-                // dotStyles={{backgroundColor: COLORS.Red1}}
+                containerStyle={{backgroundColor: COLORS.Pink}}                
               />
-           
             <Chip text={task?.status} />
           </View>
         </View>
@@ -329,7 +371,7 @@ const TaskDetail: React.FC<TaskDetailsProps> = ({navigation, route}) => {
                   label="Check-in:"
                   value={
                     (task?.checkIn &&
-                      dateUtils.getRequiredDateFormat(task?.checkIn)) ||
+                      dateUtils.getRequiredDateTimeFormat(task?.checkIn)) ||
                     '--'
                   }
                 />                        
@@ -419,7 +461,6 @@ const TaskDetail: React.FC<TaskDetailsProps> = ({navigation, route}) => {
                   label="Actual Duration :"
                   value={task?.taskDuration ||'--'}
                 />
-                        
               </View>
             )}
             <Text style={styles.sectionTitle}>Location</Text>
@@ -491,12 +532,10 @@ const TaskDetail: React.FC<TaskDetailsProps> = ({navigation, route}) => {
                 </Text>
               </>
             )}
-            <View style={styles.divider} />
-            
+            <View style={styles.divider} />   
             </>
           )
         }
-        
         <TaskSignaturePopup
           modalType="bottomSheet"
           key={taskId}
@@ -525,14 +564,21 @@ const TaskDetail: React.FC<TaskDetailsProps> = ({navigation, route}) => {
                  />
         {/* <View style={{position:'absolute',bottom:0,width:'100%',paddingHorizontal:15,alignSelf:'center'}}> */}
         {
-          (task?.status =="New" || task?.status=="In Progress") &&(
+          isTaskDoAble(task?.status) &&(
             <SwipeToStartTask
-              onComplete={()=>{setOperationType("complete")}}
+              onComplete={()=>{setOperationType("complete")
+                setConfirmationVisible(true)
+              }}
               // onComplete={handleComplete}
               // onCancel={handleCancel}
-              onCancel={()=>{setOperationType("cancel")}}
+              onCancel={()=>{setOperationType("cancel")
+                setConfirmationVisible(true)
+              }}
               // onStart={onStartConfirm}
-              onStart={()=>{setOperationType("start")}}
+              isCheckedIn={task?.checkIn?true:false}
+              onStart={()=>{setOperationType("start")
+                setConfirmationVisible(true)
+              }}
               currentStatus={task?.status}
             />
           )
@@ -623,6 +669,25 @@ const styles = StyleSheet.create({
     borderBottomColor: COLORS.Gray3,
     borderBottomWidth: 1.3,
   },
+  checkInBtnStyle:{alignSelf: 'center',
+    paddingVertical: 10,
+    // width: '50%',
+    paddingHorizontal: 25,
+    backgroundColor: COLORS.Red1,
+    alignItems: 'center',
+    borderRadius: 10},
+    checkOutBtnStyle:{
+      paddingVertical: 5,
+      // width: '50%',
+      paddingHorizontal: 25,
+      backgroundColor: COLORS.White,
+      borderColor:COLORS.Red1,
+      borderWidth:2,
+      alignItems: 'center',
+      borderRadius: 10
+    },
+    checkInBtnTxtStyle:{ fontSize: 16, color: COLORS.White},
+    checkOutBtnTxtStyle:{ fontSize: 12, color: COLORS.Red1,fontWeight:'600'},
 });
 
 export default TaskDetail;
