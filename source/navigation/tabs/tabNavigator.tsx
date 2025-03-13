@@ -51,7 +51,7 @@ const getTabIcon = (routeName: keyof TabParamList) => {
 };
 
 export default function TabNavigator() {
-  // const { notifications } = useAuthStore();
+  const { notifications } = useAuthStore();
 
   const navigateToRoute = (navigation: any, routeName: keyof TabParamList) => {
     navigation.navigate(routeName);
@@ -91,16 +91,16 @@ export default function TabNavigator() {
       <Tab.Screen
         name="Notifications"
         component={Notifications}
-        // options={
-        //   notifications
-        //     ? {
-        //       tabBarBadge: notifications?.unreadCount,
-        //       tabBarIconStyle: {
-        //         width: notifications?.unreadCount >= 10 ? '52%' : '38%',
-        //       },
-        //     }
-        //     : {}
-        // }
+        options={
+          notifications
+            ? {
+              tabBarBadge: notifications?.unreadCount||0,
+              tabBarIconStyle: {
+                width: notifications?.unreadCount >= 10 ? '52%' : '38%',
+              },
+            }
+            : {}
+        }
       />
       <Tab.Screen name="Profile" component={Profile} />
     </Tab.Navigator>

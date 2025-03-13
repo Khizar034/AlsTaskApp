@@ -77,6 +77,8 @@ const ResetPassword = ({navigation}: ResetPasswordScreenProps) => {
     }
     // If all validations pass, proceed with saving the new password
     let result=await resetPassword(otp,newpassword);
+    console.log("result is ",result);
+    
     if(result){
       setPopupVisible(true)
     }
@@ -119,19 +121,18 @@ const ResetPassword = ({navigation}: ResetPasswordScreenProps) => {
           placeholder="Enter your password"
           title="New Password*"
           rowContainerStyle={AuthStyles.inputStyles}
-          rightIcon={showPassword ? Images.EyeSlash : Images.EyeSlash}
+          rightIcon={showPassword ?  Images.Eye:Images.EyeSlash}
           rightIconPress={() => setShowPassword(!showPassword)}
           secureTextEntry={showPassword ? false : true}
           value={password}
           onChangeText={setPassword}
-          
         />
         <View style={{height: 40}} />
         <TextField
           placeholder="Enter your password"
           title="Re-enter new password*"
           rowContainerStyle={AuthStyles.inputStyles}
-          rightIcon={showPassword ? Images.EyeSlash : Images.EyeSlash}
+          rightIcon={showPassword ?  Images.Eye:Images.EyeSlash}
           rightIconPress={() => setShowPassword(!showPassword)}
           secureTextEntry={showPassword ? false : true}
           value={newpassword}

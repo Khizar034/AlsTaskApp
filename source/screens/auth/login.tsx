@@ -75,8 +75,8 @@ const Login: React.FC<LoginScreenProps> = ({navigation}) => {
         </Text>
       )}
       <TextField
-        placeholder="Enter user name"
-        title="User name*"
+        placeholder="Enter your username"
+        title="Username*"
         rowContainerStyle={AuthStyles.inputStyles}
         value={name}
         onChangeText={setName}
@@ -84,10 +84,10 @@ const Login: React.FC<LoginScreenProps> = ({navigation}) => {
 
       <View style={{height: 40}} />
       <TextField
-        placeholder="Enter your password min 6 characters"
+        placeholder="Enter your password"
         title="Password*"
         rowContainerStyle={AuthStyles.inputStyles}
-        rightIcon={showPassword ? Images.EyeSlash : Images.EyeSlash}
+        rightIcon={showPassword ?  Images.Eye:Images.EyeSlash}
         rightIconPress={() => setShowPassword(!showPassword)}
         secureTextEntry={showPassword ? false : true}
         value={password}
@@ -96,7 +96,7 @@ const Login: React.FC<LoginScreenProps> = ({navigation}) => {
       />
       <View style={{alignSelf: 'flex-end', marginTop: 20, marginBottom: 50}}>
         <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')}>
-          <Text style={AuthStyles.forgotTxt}>Forget password?</Text>
+          <Text style={AuthStyles.forgotTxt}>Forgot password?</Text>
         </TouchableOpacity>
       </View>
 

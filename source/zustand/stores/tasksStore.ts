@@ -138,7 +138,7 @@ const useTaskStore = create<TasksState>()(
                 try {
                     const response = await axiosInstance.post('/tmsm/1.0/logi-tasks', body);
                     if (response.status == 200) {
-                        console.log("✅ API Response:", JSON.stringify(response,null,2));
+                        console.log("✅ API Response:", JSON.stringify(response?.data?.tasks,null,2));
                         set({
                             agendaTasks: response.data.tasks,
                             AgendaFilters: response.data.appliedFilters,

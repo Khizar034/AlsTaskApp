@@ -14,6 +14,7 @@ import Divider from '../divider';
 import useAuthStore from '../../zustand/stores/authStore';
 import { useNavigation } from '@react-navigation/native';
 import { hp, wp } from '../../utils/responsiveUtils';
+import { getInitials } from '../../utils/stringUtils';
 
 interface ProfilePopupProps {
   modalVisible: boolean;
@@ -61,14 +62,16 @@ export const ProfilePopup: React.FC<ProfilePopupProps> = ({
           </TouchableOpacity>
           <View style={styles.contentContainer}>
             {/* profile photo */}
-            {user?.profileImageUrl ? (
+            {!user?.profileImageUrl ? (
               <Image
                 source={{ uri: user?.profileImageUrl }}
                 style={styles.circle}
                 resizeMode="cover"
               />
             ) : (
-              <View style={styles.circle}></View>
+              <View style={styles.circle}>
+                <Text style={styles.initials}>{getInitials(user?.name || 'AB')}</Text>
+              </View>
             )}
             {/* USER NAME */}
             <Text style={styles.title}>{user?.name}</Text>
@@ -171,7 +174,14 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 60,
-    backgroundColor: COLORS.Gray,
+    backgroundColor: COLORS.Red4,
+    justifyContent: 'center',
+    alignItems: 'center', 
+  },
+  initials:{
+fontSize:26,
+color:'#ff0000',
+fontWeight:'600'
   },
   rowSpaceBetweenCenter: {
     flexDirection: 'row',

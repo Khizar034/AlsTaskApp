@@ -10,7 +10,7 @@ export const isTaskDoAble=(status:string)=>{
   export const shouldShowCheckInOutButton = (taskType:string, taskStatus:string,haveCheckOut:boolean) => {
     console.log("haveCheckOut ",haveCheckOut);
     
-    return taskType===TASK_TYPE.APPOINTMENT && taskStatus!=="Cancelled" && haveCheckOut==false;
+    return taskType===TASK_TYPE.APPOINTMENT && (taskStatus==="New"||taskStatus==="In Progress") && haveCheckOut==false;
   }
 // for showing operation specific custom messages
   export const operationAlertMessage=(message:string)=>{

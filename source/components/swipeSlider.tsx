@@ -45,7 +45,7 @@ const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
         // setTaskStarted(true);
         onStart();
         Animated.timing(translateX, {
-          toValue: 250,
+          toValue: 290,
           duration: 300,
           useNativeDriver: true,
         }).start();
@@ -74,7 +74,7 @@ const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
       <Text
         style={[
           styles.actionButtonText,
-          {color: color === COLORS.Red ? COLORS.White : COLORS.Gray},
+          {color: color === COLORS.Red1 ? COLORS.White : COLORS.Gray},
         ]}>
         {label}
       </Text>
@@ -87,7 +87,7 @@ const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
         <View style={styles.successContainer}>
           <ActionButton
             label="Cancel"
-            color={COLORS.White}
+            color={'transparent'}
             width={'42%'}
             onPress={() => {              
               !isCheckedIn?operationAlertMessage("Please Check-In to Cancel the Task."):onCancel();              
@@ -97,7 +97,7 @@ const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
           <ActionButton
             label="Complete"
             width={'54%'}
-            color={COLORS.Red}
+            color={COLORS.Red1}
             onPress={() => {              
               !isCheckedIn?operationAlertMessage("Please Check-In to Complete the Task."):onComplete();              
             }}
@@ -144,10 +144,11 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     padding: 5,
+    paddingHorizontal:0
   },
   swipeButton: {
     width: 45,
-    height: 45,
+    height: 55,
     backgroundColor: 'red',
     borderRadius: 8,
     justifyContent: 'center',

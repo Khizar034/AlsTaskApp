@@ -13,7 +13,7 @@ import {
   FlatList,
   Alert,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import Images from '../../assets/images';
 import COLORS from '../../utils/colors';
 import Sign from '../sign';
@@ -52,6 +52,7 @@ export const TaskFilterPopup: React.FC<TaskFilterPopupProps> = ({
 }) => {
   const [filtersValue, setFiltersValue] = useState(selectedFilters);
   const [openDropdown, setOpenDropdown] = useState<number | null>(null);
+  const [clearAll, setClearAll] = useState(false);
 
   const closeClickHandler=()=>{
     setOpenDropdown(null); // Close any open dropdowns
@@ -64,13 +65,16 @@ handleClose()
   };
 
   const clearAllClickHanlder = () => {
+
     onClearFilter()
     setFiltersValue({
       status: '',
       priority: '',
       recordType: '',
     });
+    setClearAll(true);
     setOpenDropdown(null); // Close any open dropdowns
+    handleClose()
   };
 
   const handleDropdownChange = (item: {
@@ -144,7 +148,10 @@ handleClose()
     }
   };
 
-  const getDefaultValue = (item: string) => {
+  const getDefaultValue = useCallback((item: string) => {
+    // if (clearAll) {
+    //   return '';
+    // }
     switch (item) {
       case 'status':
         return filtersValue.status;
@@ -155,7 +162,7 @@ handleClose()
       default:
         return '';
     }
-  };
+  },[filtersValue]);
 
   const renderFilterItem = ({item, index}: {item: string; index: number}) => {
     return (
@@ -171,7 +178,7 @@ handleClose()
               placeholder={`Select ${item == 'recordType' ? 'Record Type' : capitalizeWords(item)}`}
               onChangeItem={handleDropdownChange}
               open={openDropdown === index}
-              defaultValue={getDefaultValue(item)}
+              defaultValue={getDefaultValue(item)===''?undefined:getDefaultValue(item)}
               type={item}
               setOpen={open => {
                 if (open) {
@@ -181,7 +188,7 @@ handleClose()
                 }
               }}
               isLastIndex={index == filtersArray.length - 1}
-              zIndex={openDropdown === index ? 1000 - index : 0} // Assign higher zIndex to the active dropdown
+              zIndex={openDropdown === index ? 1000 + index : -1} // Assign higher zIndex to the active dropdown
             />
           </>
         )}
@@ -220,6 +227,14 @@ handleClose()
               keyExtractor={(item, index) => item}
               renderItem={renderFilterItem}
               nestedScrollEnabled={true}
+              showsVerticalScrollIndicator={false}
+              removeClippedSubviews={false}
+
+              // CellRendererComponent={({ children, index,...props }) => (
+              //   <View {...props} style={{ zIndex: 1000-(index+1) }}>
+              //     {children}
+              //   </View>
+              // )}
             />
             {/* buttons side by side */}
             <View style={{marginTop: 10}} />

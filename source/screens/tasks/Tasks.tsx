@@ -1,6 +1,7 @@
 import React, {useEffect, useMemo, useState,useRef, useCallback} from 'react';
 import {
   Alert,
+  Dimensions,
   FlatList,
   Image,
   SafeAreaView,
@@ -30,6 +31,7 @@ import Sign from '../../components/sign';
 import TextField from '../../components/TextField';
 import { debounce } from '../../utils/performanceUtils';
 import RangePicker from '../../components/RangePicker';
+const { width, height } = Dimensions.get('window');
 
 const quickFilters = [
   'Today',
@@ -157,12 +159,12 @@ useEffect(() => {
         />
         <Text
           style={{
-            fontSize: 11,
+            fontSize: width>600?20:11,
             color: selectedTab == item ? COLORS.Red : COLORS.Black,
             fontWeight: selectedTab == item ? '500' : '400',
           }}>
           {item}
-          <Text style={{fontSize: 8}}>
+          <Text style={{fontSize: width>600?16:8}}>
             {` `}({getRequiredArray(item)?.length})
           </Text>
         </Text>
@@ -195,14 +197,14 @@ useEffect(() => {
           text={item}
           containerStyle={{
             backgroundColor: quickFilter === item ? COLORS.Gray5 : COLORS.Gray3,
-            marginRight: 6,
+            marginRight: width>600?10:6,
             marginLeft: 0,
-            paddingHorizontal: 15,
+            paddingHorizontal: width>600?25:15,
             borderRadius: 10,
           }}
           txtStyles={{
             color: COLORS.Black,
-            fontSize: 14,
+            fontSize: width>600?24:14,
             fontWeight: '500',
             marginVertical: 4,
           }}
@@ -392,11 +394,7 @@ selectedTab:selectedTab
         <FlatList
           data={getRequiredArray()}
           renderItem={renderTasksList}
-          keyExtractor={(item, index) => item.taskId ? item.taskId : index.toString()}
-
-          // keyExtractor={(item, index) =>
-          //   item.taskId ? item.taskId : index.toString()
-          // }
+          keyExtractor={(item, index) => item?.taskId ? item?.taskId : index.toString()}          
           initialNumToRender={10}
           maxToRenderPerBatch={8}
           windowSize={10}
@@ -458,7 +456,7 @@ const styles = StyleSheet.create({
     // height: 75,
     height: hp('9.3%'),
     // width: 90,
-    width: wp('22.8%'),
+    width: wp(width>600?'24%':'22.8%'),
     backgroundColor: COLORS.White,
     borderRadius: 10,
     justifyContent: 'center',

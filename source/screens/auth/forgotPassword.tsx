@@ -81,7 +81,7 @@ const ForgotPassword = ({navigation}: ForgotPasswordScreenProps) => {
         }}
         resizeMode="contain"
       />
-      <Text style={AuthStyles.title}>Forget password</Text>
+      <Text style={AuthStyles.title}>Forgot password</Text>
       <Text
         style={[
           AuthStyles.subTtile,

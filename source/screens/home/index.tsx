@@ -9,6 +9,7 @@ import {
   Modal,
   SafeAreaView,
   StatusBar,
+  Dimensions,
 } from 'react-native';
 import {
   NativeStackNavigationProp,
@@ -38,6 +39,7 @@ import {RouteProp, useIsFocused} from '@react-navigation/native';
 import ListEmptyMessage from '../../components/ListEmptyMessage';
 import RangePicker from '../../components/RangePicker';
 
+const { width, height } = Dimensions.get('window');
 // type HomeScreenProps = NativeStackScreenProps<TabParamList, 'Home'>;
 
 type HomeScreenProps = NativeStackScreenProps<TabParamList, 'Home'>;
@@ -93,6 +95,8 @@ const Home = ({navigation}: HomeScreenProps) => {
   const [isVisible, setIsVisible] = useState(true);
 
   const getTasks = async (search: string, dueFrom?: number, dueTo?: number) => {
+    console.log("filters from getTask method are ",filters);
+    
     await logiTasks(
       {
         userId: user?.userId,
@@ -139,6 +143,7 @@ const Home = ({navigation}: HomeScreenProps) => {
   }, [quickFilter]);
 
   useEffect(() => {
+    console.log("from useEffect of home ",filters);
     if (isFocused) {
       if (searchTerm) {
         debouncedGetTasks(searchTerm);
@@ -175,14 +180,14 @@ const Home = ({navigation}: HomeScreenProps) => {
           text={item}
           containerStyle={{
             backgroundColor: quickFilter === item ? COLORS.Gray5 : COLORS.Gray3,
-            marginRight: 6,
+            marginRight: width>600?10:6,
             marginLeft: 0,
-            paddingHorizontal: 15,
+            paddingHorizontal: width>600?25:15,
             borderRadius: 10,
           }}
           txtStyles={{
             color: COLORS.Black,
-            fontSize: 14,
+            fontSize: width>600?24:14,
             fontWeight: '500',
             marginVertical: 4,
           }}
@@ -261,15 +266,19 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
     }
 }, [sortBy]);
 
+if(error){
+  return(
+    <Text>{error}</Text>
+  )
+}
   return (
     <View style={styles.container}>
       {/* <SafeAreaView /> */}
-
       <StatusBar backgroundColor={COLORS.Gray4} />
       {isLoading && <Loader loading={isLoading} />}
       <View style={{height: 20}} />
       <View style={styles.rowStart}>
-        <View style={{width: !isInputFocused ? '85%' : '100%'}}>
+        <View style={{width: !isInputFocused ? width<600?'85%':'92%' : '100%'}}>
           <TextField
             placeholder={'Search ID, Title'}
             value={searchTerm}

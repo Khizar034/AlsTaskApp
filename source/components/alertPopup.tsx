@@ -133,8 +133,8 @@ export const StartTaskPopup: React.FC<LogoutPopupProps> = ({
   return (
     <Modal visible={modalVisible} transparent={true} animationType="fade">
       <View style={styles.centeredView}>
-        <View style={[styles.modalView]}>
-          <TouchableOpacity style={{ alignItems: 'flex-end',width:'100%', }} onPress={handleClose}>
+        <View style={[styles.modalView,{ padding: 15,paddingVertical:10,}]}>
+          <TouchableOpacity style={{ alignItems: 'flex-end',width:'100%',marginBottom:10 }} onPress={handleClose}>
             <Image
               source={Images.CrossOutlined}
               style={{ width: 30, height: 30 }}
@@ -145,7 +145,7 @@ export const StartTaskPopup: React.FC<LogoutPopupProps> = ({
             <Text
               style={[
                 styles.modalTitle,
-                { textAlign: 'center', color: COLORS.Black, fontSize: 16, },
+                { textAlign: 'center', color: COLORS.Black, fontSize: 16,fontWeight:'400' },
               ]}>
               {AppModalTitle}
             </Text>
@@ -161,7 +161,7 @@ export const StartTaskPopup: React.FC<LogoutPopupProps> = ({
               <Text
                 style={[
                   styles.btnClose,
-                  { fontSize: 14, color: COLORS.Gray1, fontWeight: '600' },
+                  { fontSize: 14, color: COLORS.Black, fontWeight: '600' },
                 ]}>
                 No
               </Text>
@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   modalView: {
-    width: '90%',
+    width: '80%',
     backgroundColor: COLORS.White,
     borderRadius: 20,
     padding: 20,

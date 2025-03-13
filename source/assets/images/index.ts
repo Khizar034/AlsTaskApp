@@ -16,6 +16,7 @@ const Images = {
   Edit: require('./edit.png'),
   Empty: require('./empty.png'),
   EyeSlash: require('./eyeSlash.png'),
+  Eye: require('./eye.png'),
   Filter: require('./filter.png'),
   Home: require('./home.png'),
   InfoCircle: require('./infoCircle.png'),

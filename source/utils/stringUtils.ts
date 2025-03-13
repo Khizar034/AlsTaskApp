@@ -42,11 +42,25 @@ const convertToLowerCase = (text: string): string => {
   return text.toLowerCase();
 };
 
+function getInitials(username: string): string {
+  const trimmed = username.trim();
+  const words = trimmed.split(/\s+/);
+  
+  if (words.length >= 2) {
+      // Get first character from first two words
+      return (words[0][0] + words[1][0]).toUpperCase();
+  } else {
+      // Get first two characters from single word
+      return trimmed.slice(0, 2).toUpperCase().padEnd(2, trimmed[0] || '').toUpperCase();
+  }
+}
+
 export {
   CapitalizeFirstLetter,
   capitalizeWords,
   containsSubstring,
   getTwoLetters,
   convertToUpperCase,
-  convertToLowerCase
+  convertToLowerCase,
+  getInitials
 };

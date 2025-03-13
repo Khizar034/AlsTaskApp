@@ -8,6 +8,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Dimensions
 } from 'react-native';
 import Images from '../../assets/images';
 import {TabParamList} from '../../navigation/navigationPropTypes';
@@ -16,7 +17,7 @@ import useAuthStore from '../../zustand/stores/authStore';
 import ListEmptyMessage from '../../components/ListEmptyMessage';
 import Loader from '../../components/loader';
 import { useIsFocused } from '@react-navigation/native';
-
+const {width,height}=Dimensions.get('window');
 type NotificationScreenProps = NativeStackScreenProps<
   TabParamList,
   'Notifications'
@@ -77,17 +78,15 @@ const geRequiredArray=()=>selectedTab=="Unread"?notifications?.unread:notificati
           return (
             <>
               {/* second card */}
-              <View style={styles.notificationContainer}>
-                <View>
+              <View style={styles.notificationContainer}>                
                   <Image
                     source={
                       index == 1 ? Images.ProfileImage1 : Images.ProfileImage2
                     }
                     style={styles.img}
                     resizeMode="cover"
-                  />
-                </View>
-                <View style={{flex: 4}}>
+                  />                
+                <View style={{flex:4}}>
                   {/* text with black5, bold with black 2 */}
                   <Text style={styles.txt}>
                     Jay Hunt assigned you a task of{' '}
@@ -149,14 +148,14 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   title: {
-    fontSize: 18,
+    fontSize: width>600?24:18,
     lineHeight: 28,
     fontWeight: '400',
     color: COLORS.Black,
     marginTop: 10,
   },
   tab: {
-    fontSize: 14,
+    fontSize: width>600?18:14,
     lineHeight: 20,
     fontWeight: '400',
     marginRight: 15,
@@ -167,7 +166,7 @@ const styles = StyleSheet.create({
   notificationContainer: {
     // marginTop:50,
     // height:150,
-    paddingVertical: 15,
+    paddingVertical: width>600?20:15,
     width: '100%',
     paddingHorizontal: 15,
     backgroundColor: COLORS.White,
@@ -179,6 +178,7 @@ const styles = StyleSheet.create({
   },
   item: {
     flex: 1,
+    // alignSelf:'flex-end'
     // width:54
   },
   img: {
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 18,
     color: COLORS.Gray2,
-    alignSelf: 'flex-start',
+    alignSelf: 'flex-end',
     marginTop: -7,
   },
   icon: {

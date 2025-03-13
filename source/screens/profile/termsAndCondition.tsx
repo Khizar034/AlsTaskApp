@@ -24,7 +24,6 @@ const TermsAndCondition = ({navigation}: TermsAndConditionScreenProps) => {
   return (
     <View style={{paddingHorizontal: 10}}>
       <SafeAreaView />
-      <ScrollView showsVerticalScrollIndicator={false}>
         <View style={{height: 15}} />
         <Header
           backButton        
@@ -32,6 +31,7 @@ const TermsAndCondition = ({navigation}: TermsAndConditionScreenProps) => {
           title="Terms & Conditions"
           headerStyle={{borderBottomWidth: 0,paddingHorizontal:0}}
         />
+      <ScrollView showsVerticalScrollIndicator={false}>
         <View style={{height: 15}} />
         {/* heading */}
         <Text style={styles.contentHeading}>AGREEMENT TO OUR LEGAL TERMS</Text>

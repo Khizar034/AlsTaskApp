@@ -63,7 +63,6 @@ const TaskDetail: React.FC<TaskDetailsProps> = ({navigation, route}) => {
   const [targetDate, setTargetDate] = useState<Date | null>(null)
 
   // let mytaskStatus = 'inProgress';
-  const dateString = task.checkIn;
 
   useEffect(() => {
     if (task?.checkIn) {
@@ -193,10 +192,11 @@ useFocusEffect(
         });
       } else {
         // Reset the current navigation stack to the default route
-        navigation.reset({
-          index: 0,
-          routes: [{ name: 'Tasks' }], // Replace 'DefaultRoute' with your desired default route
-        });
+        navigation.goBack()
+        // navigation.reset({
+        //   index: 0,
+        //   routes: [{ name: 'Tasks' }], // Replace 'DefaultRoute' with your desired default route
+        // });
       }
     } catch (error) {
       console.error('Navigation error:', error);
@@ -221,7 +221,7 @@ useFocusEffect(
     <View style={styles.container}>
       <SafeAreaView />
       {isLoading && <Loader loading={isLoading} />}
-      <Header title="Details" backButton backPress={backPressHandler}
+      <Header title={"Details"} backButton backPress={backPressHandler}
       RightComponent={()=>{
         console.log("task check-in ",task?.checkIn);
         
@@ -237,9 +237,11 @@ useFocusEffect(
         ):<></>
       }}
       />
-      <StatusBar backgroundColor={COLORS.Gray4} />
-      <ScrollView style={styles.screenBg} 
-      removeClippedSubviews={false}>
+      <StatusBar backgroundColor={COLORS.Gray4} />      
+      <ScrollView style={[styles.screenBg,{paddingBottom:80}]} 
+      removeClippedSubviews={false}
+      showsVerticalScrollIndicator={false}
+      >
         <View style={[styles.row, {marginVertical: 16}]}>
           <Text style={styles.mainLabel}>Task No. {taskId}</Text>
           <View style={styles.statusContainer}>
@@ -466,7 +468,7 @@ useFocusEffect(
             <Text style={styles.sectionTitle}>Location</Text>
             <View style={[styles.column,]}>
             {task?.taskType==TASK_TYPE.APPOINTMENT && <LabelValueRow label="Entity" value={task?.entity || '---'} />}
-            <LabelValueRow label="Location: " value={task?.location || 'No Location Yet'} underlineValue />
+            <LabelValueRow label="Location: " value={task?.location || '---'} underlineValue />
             </View>
             <View style={{flexDirection:'row',alignItems:'center'}}>                      
             </View>
@@ -536,6 +538,7 @@ useFocusEffect(
             </>
           )
         }
+        <View style={{height:100}}/>
         <TaskSignaturePopup
           modalType="bottomSheet"
           key={taskId}
@@ -562,9 +565,13 @@ useFocusEffect(
           // handleLogout={checkInCheckoutHandler}
           handleLogout={handleConfirmation}
                  />
-        {/* <View style={{position:'absolute',bottom:0,width:'100%',paddingHorizontal:15,alignSelf:'center'}}> */}
+        
+      </ScrollView>      
+      {/* <View style={{height:100,backgroundColor:'transparent'}}/> */}
+      <View style={{position:'absolute',bottom:-10,width:'100%',paddingHorizontal:15,alignSelf:'center'}}>
         {
           isTaskDoAble(task?.status) &&(
+            // <View style={{flex:1,height:'100%',flexGrow:1,justifyContent:'flex-end'}}>
             <SwipeToStartTask
               onComplete={()=>{setOperationType("complete")
                 setConfirmationVisible(true)
@@ -576,16 +583,16 @@ useFocusEffect(
               }}
               // onStart={onStartConfirm}
               isCheckedIn={task?.checkIn?true:false}
-              onStart={()=>{setOperationType("start")
+              onStart={()=>{
+                setOperationType("start")
                 setConfirmationVisible(true)
               }}
               currentStatus={task?.status}
             />
+            // </View>
           )
         }
-        {/* </View> */}
-      </ScrollView>
-      
+        </View>
     </View>
   );
 };

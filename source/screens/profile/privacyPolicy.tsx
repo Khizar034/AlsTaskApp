@@ -47,15 +47,14 @@ const PrivacyPolicy = ({navigation}: PrivacyPolicyScreenProps) => {
             /> */}
       <View style={{paddingHorizontal: 10}}>
         <SafeAreaView />
-        <ScrollView showsVerticalScrollIndicator={false}>
           <View style={{height: 15}} />
-
           <Header
             backButton
             backPress={handleBack}
             title="Privacy Policy"
             headerStyle={{borderBottomWidth: 0,paddingHorizontal:0}}
           />
+        <ScrollView showsVerticalScrollIndicator={false}>
           <View style={{height: 15}} />
 
           <Text style={styles.content}>Last updated: July 03, 2024</Text>
