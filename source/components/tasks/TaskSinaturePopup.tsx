@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
 import {
+  Alert,
   Image,
   Modal,
   StyleProp,
@@ -14,6 +15,8 @@ import COLORS from '../../utils/colors';
 import Button from '../Button';
 import Divider from '../divider';
 import Sign from '../sign';
+import uploadImageToS3 from '../../utils/awsUtils';
+import useAuthStore from '../../zustand/stores/authStore';
 
 interface TaskSignaturePopupProps {
   modalType?: string;
@@ -34,11 +37,18 @@ export const TaskSignaturePopup: React.FC<TaskSignaturePopupProps> = ({
 }) => {
   const [openDropdown, setOpenDropdown] = useState<number | null>(null);
   const [signature,setSignature]=useState(text);
+  const {  user, } = useAuthStore();
 
-const saveSignatureClickHandler=()=>{
+const saveSignatureClickHandler=async ()=>{
 console.log("save clicked ",signature);
-
-  onOK(signature);
+const response=await uploadImageToS3(signature,user.email);
+if(response.success){
+  if(response.url){
+    onOK(response.url);      
+  }
+  Alert.alert("LogiTask","Unable to get url from aws");
+}
+  // onOK(signature);
   // handleClose()
 }
 

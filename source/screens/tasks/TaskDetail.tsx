@@ -24,7 +24,6 @@ import Loader from '../../components/loader';
 import {TaskSignaturePopup} from '../../components/tasks/TaskSinaturePopup';
 import Toast from 'react-native-toast-message';
 import {TaskRemarksPopup} from '../../components/tasks/TaskRmarksPopup';
-import {convertToLowerCase} from '../../utils/stringUtils';
 import {TASK_TYPE} from '../../assets/data/taskData';
 import { StartTaskPopup } from '../../components/alertPopup';
 import Geolocation from '@react-native-community/geolocation';
@@ -130,14 +129,14 @@ useFocusEffect(
         Toast.show({
           type: 'success',
           text1: 'Task Status Changed!',
-          text2: `Task No. ${taskId} ${operation === 'checkin' ? 'Checked-In' : 'Checked-Out'} Successfully! 👋`,
+          text2: `Task No. ${taskId} ${operation === 'checkin' ? 'Checked-In' : operation==='checkout' ? 'Checked-Out' : operation} Successfully! 👋`,
         });
       },
       ()=>{
         Toast.show({
           type: 'error',
           text1: 'Error',
-          text2: 'Failed to perform operation. Please try again.',
+          text2: `Unable to ${operation === 'checkin' ? 'Checked-In' : operation==='checkout' ? 'Checked-Out' : operation}. Please try again.`,
         });
       }
     
@@ -221,7 +220,7 @@ useFocusEffect(
     <View style={styles.container}>
       <SafeAreaView />
       {isLoading && <Loader loading={isLoading} />}
-      <Header title={"Details"} backButton backPress={backPressHandler}
+      <Header title={task?.name||''} backButton backPress={backPressHandler}
       RightComponent={()=>{
         console.log("task check-in ",task?.checkIn);
         
@@ -519,7 +518,11 @@ useFocusEffect(
               {Remarks||task?.remarks ? 'Remarks' : 'Add Remarks'}
             </Text>
             {Remarks|| task?.remarksData ? (
+              <TouchableOpacity onPress={() => {
+                setRemarksModalVisible(true);
+              }}>
               <Text style={styles.value}>{task?.remarksData||Remarks}</Text>
+              </TouchableOpacity>
             ) : (
               <>
                 <Text style={styles.value}>
@@ -566,30 +569,26 @@ useFocusEffect(
           handleLogout={handleConfirmation}
                  />
         
-      </ScrollView>      
-      {/* <View style={{height:100,backgroundColor:'transparent'}}/> */}
+      </ScrollView>            
       <View style={{position:'absolute',bottom:-10,width:'100%',paddingHorizontal:15,alignSelf:'center'}}>
         {
-          isTaskDoAble(task?.status) &&(
-            // <View style={{flex:1,height:'100%',flexGrow:1,justifyContent:'flex-end'}}>
+          isTaskDoAble(task?.status) &&(            
             <SwipeToStartTask
+            taskType={task?.taskType}
               onComplete={()=>{setOperationType("complete")
                 setConfirmationVisible(true)
-              }}
-              // onComplete={handleComplete}
-              // onCancel={handleCancel}
+              }}             
               onCancel={()=>{setOperationType("cancel")
                 setConfirmationVisible(true)
-              }}
-              // onStart={onStartConfirm}
+              }}              
               isCheckedIn={task?.checkIn?true:false}
               onStart={()=>{
                 setOperationType("start")
+
                 setConfirmationVisible(true)
               }}
               currentStatus={task?.status}
-            />
-            // </View>
+            />            
           )
         }
         </View>
@@ -676,13 +675,15 @@ const styles = StyleSheet.create({
     borderBottomColor: COLORS.Gray3,
     borderBottomWidth: 1.3,
   },
-  checkInBtnStyle:{alignSelf: 'center',
+  checkInBtnStyle:{
+    alignSelf: 'center',
     paddingVertical: 10,
     // width: '50%',
     paddingHorizontal: 25,
     backgroundColor: COLORS.Red1,
     alignItems: 'center',
-    borderRadius: 10},
+    borderRadius: 10
+  },
     checkOutBtnStyle:{
       paddingVertical: 5,
       // width: '50%',

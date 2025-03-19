@@ -8,6 +8,9 @@ const COLORS = {
   Red5: '#ffadad',
   Red6: '#E51421',
   Red7: '#fec0c0',
+  RedChipBg:'#FFADAD',
+  RedChipLightBg:'#F5000026',
+  
 
   Pink: '#f6d1d1',
 
@@ -21,6 +24,9 @@ const COLORS = {
   Orange2: '#FB923C',
   Orange3: '#FEE9D8',
   Orange4: '#db672a',
+  orangeChipBg:'#EA580C26',
+  lightOrangeChipBg:'#FB923C26',
+
 
   Golden: '#FEE7CC',
   Golden2: '#FFF3CD', //yellowish
@@ -28,7 +34,9 @@ const COLORS = {
   Yellow: '#fff2c9',
   Yellow1: '#fba300',
   Yellow2: '#fbdfd1',
+  
   Yellow3: '#f9a100',
+  yellowChipBg:'#FFC40326',
 
   Green: '#BFF3A5',
 
@@ -40,8 +48,11 @@ const COLORS = {
   Gray4: '#F6F6F6',
   NotificationBorder:'#E5E7EB',
   Gray5: '#979797',
-
+  GrayChipBg:'#EBEBEB',
+  GrayChipSelectedBg:'#ADADAD',
+  DarkGray: '#525252',
   White: '#FFFFFF',
 };
+
 
 export default COLORS;

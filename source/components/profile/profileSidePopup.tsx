@@ -62,7 +62,7 @@ export const ProfilePopup: React.FC<ProfilePopupProps> = ({
           </TouchableOpacity>
           <View style={styles.contentContainer}>
             {/* profile photo */}
-            {!user?.profileImageUrl ? (
+            {user?.profileImageUrl ? (
               <Image
                 source={{ uri: user?.profileImageUrl }}
                 style={styles.circle}
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
   initials:{
 fontSize:26,
 color:'#ff0000',
-fontWeight:'600'
+fontWeight:'700'
   },
   rowSpaceBetweenCenter: {
     flexDirection: 'row',

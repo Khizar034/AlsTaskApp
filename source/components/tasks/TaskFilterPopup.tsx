@@ -10,10 +10,12 @@ import {
   DimensionValue,
   Image,
   Modal,
-  FlatList,
   Alert,
+  SafeAreaView,
+  FlatList
 } from 'react-native';
 import React, {useCallback, useEffect, useState} from 'react';
+
 import Images from '../../assets/images';
 import COLORS from '../../utils/colors';
 import Sign from '../sign';
@@ -54,6 +56,11 @@ export const TaskFilterPopup: React.FC<TaskFilterPopupProps> = ({
   const [openDropdown, setOpenDropdown] = useState<number | null>(null);
   const [clearAll, setClearAll] = useState(false);
 
+useEffect(() => {
+  setFiltersValue(selectedFilters);
+}, [selectedFilters]);
+
+
   const closeClickHandler=()=>{
     setOpenDropdown(null); // Close any open dropdowns
 handleClose()
@@ -61,7 +68,9 @@ handleClose()
   const applyFilterClickHandler = () => {
     console.log('filter value is ', filtersValue);
     onApplyFilter(filtersValue);
-    handleClose();
+    setTimeout(() => {
+      handleClose();      
+    },150)
   };
 
   const clearAllClickHanlder = () => {
@@ -74,7 +83,10 @@ handleClose()
     });
     setClearAll(true);
     setOpenDropdown(null); // Close any open dropdowns
-    handleClose()
+    setTimeout(() => {
+      handleClose();      
+    },150)
+    
   };
 
   const handleDropdownChange = (item: {
@@ -163,21 +175,49 @@ handleClose()
         return '';
     }
   },[filtersValue]);
+  const getToRequiredMargin=(index:number)=>{
+    if(Platform.OS==='ios'){
+      return cameFrom=='Tasks' && openDropdown==index && index!=0?62:0
+    }
+    return 10;
+  }
 
+  const getRequiredMargin=(index:number)=>{
+    if(Platform.OS==='ios'){
+      return cameFrom!=='Tasks' && openDropdown==index?62:32
+    }
+    return 15;
+  }
   const renderFilterItem = ({item, index}: {item: string; index: number}) => {
     return (
-      <View style={{marginTop: 15}}>
+      <>
         {cameFrom == 'Tasks' && index == filtersArray.length - 1 ? null : (
-          <>
+          <View style={{marginBottom:getRequiredMargin(index),marginTop:getToRequiredMargin(index)}}>
             <Text style={styles.dropdownTitle}>
               {item == 'recordType' ? 'Record Type' : capitalizeWords(item)}
             </Text>
             <ALSDropdown
+            dropDownContainerStyle={{
+              borderColor: 'transparent',
+              marginTop: 2,                            
+              shadowColor: COLORS.GrayChipBg,
+              shadowOffset: {
+                  width: 0,
+                  height: 1,
+              },
+              shadowOpacity: 0.54,
+              shadowRadius: 10,
+              elevation: 2,
+              
+          }}          
               key={item}
               items={getDropdownItems(item)}
               placeholder={`Select ${item == 'recordType' ? 'Record Type' : capitalizeWords(item)}`}
               onChangeItem={handleDropdownChange}
               open={openDropdown === index}
+            //   style={{
+            //     borderColor: COLORS.GrayChipBg,
+            // }}            
               defaultValue={getDefaultValue(item)===''?undefined:getDefaultValue(item)}
               type={item}
               setOpen={open => {
@@ -190,13 +230,14 @@ handleClose()
               isLastIndex={index == filtersArray.length - 1}
               zIndex={openDropdown === index ? 1000 + index : -1} // Assign higher zIndex to the active dropdown
             />
-          </>
+          </View>
         )}
-      </View>
+      </>
     );
   };
 
   return (
+    <SafeAreaView>
     <Modal
       visible={modalVisible}
       transparent={true}
@@ -205,9 +246,8 @@ handleClose()
         <View
           style={[
             modalType == 'bottomSheet' ? styles.sheetView : styles.sidePopup,
-            modalStyle,
-          ]}>
-          <View style={{position: 'relative', flex: 1}}>
+            modalStyle, cameFrom == 'Tasks'&& modalType == 'bottomSheet'&& Platform.OS === 'ios' && {height: '45%'}
+          ]}>          
             <View
               style={[
                 styles.rowSpaceBetweenCenter,
@@ -220,54 +260,38 @@ handleClose()
                   style={styles.filterImage}
                 />
               </TouchableOpacity>
-            </View>
-            <Divider color={COLORS.Gray3} />
+            </View>            
+            <Divider color={COLORS.Gray3} />            
+            {/* {cameFrom == 'Tasks'&& modalType == 'bottomSheet'&& <View style={{height: 20}} />} */}
+            
+
             <FlatList
               data={cameFrom == 'Tasks' ? tasksFilterArray : filtersArray}
               keyExtractor={(item, index) => item}
               renderItem={renderFilterItem}
               nestedScrollEnabled={true}
               showsVerticalScrollIndicator={false}
-              removeClippedSubviews={false}
-
-              // CellRendererComponent={({ children, index,...props }) => (
-              //   <View {...props} style={{ zIndex: 1000-(index+1) }}>
-              //     {children}
-              //   </View>
-              // )}
-            />
-            {/* buttons side by side */}
-            <View style={{marginTop: 10}} />
-          </View>
-          <View
-            style={[
-              {
-                width: '100%',
-                paddingHorizontal: 10,
-                position: 'absolute',
-                bottom: 20,
-              },
-            ]}>
-            <View style={styles.rowSpaceBetweenCenter}>
-              <TouchableOpacity onPress={clearAllClickHanlder}>
-              {/* <TouchableOpacity onPress={onClearFilter}> */}
+              removeClippedSubviews={false}             
+              />                                  
+            <View style={[styles.rowSpaceBetweenCenter,{paddingHorizontal:10}]}>
+              <TouchableOpacity onPress={clearAllClickHanlder}>              
                 <Text style={[styles.title, {color: COLORS.Gray2}]}>
-                  Clear All
+                  Clear all
                 </Text>
               </TouchableOpacity>
               <Button
-                title="Apply Filter"
+                title="Apply filter"
                 onPress={applyFilterClickHandler}
                 textStyle={{fontWeight: '500'}}
                 btnStyle={{
                   paddingHorizontal: modalType == 'bottomSheet' ? 50 : 20,
                 }}
-              />
-            </View>
+              />                      
           </View>
         </View>
       </View>
     </Modal>
+    </SafeAreaView>
   );
 };
 
@@ -283,7 +307,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 5,
     width: '100%',
-    height: '65%',
+    height: Platform.OS === 'ios' ? '58%' : '65%',
     paddingVertical: 15,
     // alignItems: 'fl',
   },
@@ -316,7 +340,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: COLORS.Black,
     marginLeft: 11,
-    marginBottom: 3,
+    marginBottom: 7,
     marginTop: 15,
   },
 });

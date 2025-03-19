@@ -179,7 +179,7 @@ const Home = ({navigation}: HomeScreenProps) => {
         <Chip
           text={item}
           containerStyle={{
-            backgroundColor: quickFilter === item ? COLORS.Gray5 : COLORS.Gray3,
+            backgroundColor: quickFilter === item ? COLORS.GrayChipSelectedBg : COLORS.GrayChipBg,
             marginRight: width>600?10:6,
             marginLeft: 0,
             paddingHorizontal: width>600?25:15,
@@ -233,8 +233,8 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
   }) => {
     return (
       <View style={[styles.rowSpaceBetweenCenter, styles.filterChip]}>
-        <Text style={{color: '#000'}}>{item}:</Text>
-        <Text style={{color: '#000'}}>{filters[item]}</Text>
+        <Text style={{color: COLORS.Black2,fontWeight:'bold'}}>{item}:</Text>
+        <Text style={{color: COLORS.Black2,fontWeight:'600'}}>{filters[item]}</Text>
         <TouchableOpacity
           onPress={() => {
             resetFilter(item);
@@ -266,11 +266,7 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
     }
 }, [sortBy]);
 
-if(error){
-  return(
-    <Text>{error}</Text>
-  )
-}
+
   return (
     <View style={styles.container}>
       {/* <SafeAreaView /> */}
@@ -337,7 +333,7 @@ if(error){
               style={styles.rowEndCenter}
               onPress={sortClickHandler}>
               <Text style={styles.taskCountLabel}>
-                Sort By:<Text style={{color: COLORS.Black2}}>{sortBy} </Text>
+              Sort By:<Text style={{color: COLORS.Black2,fontWeight:'600'}}>{sortBy} </Text>
               </Text>
               <Image
                 source={Images.ChevronDown}
@@ -360,8 +356,8 @@ if(error){
                 showsHorizontalScrollIndicator={false}
               />
               <TouchableOpacity onPress={clearAllFilters}>
-                <Text style={{color: COLORS.Black3, fontWeight: 500}}>
-                  Clear All
+                <Text style={{color: COLORS.DarkGray, fontWeight: 500}}>
+                  Clear all
                 </Text>
               </TouchableOpacity>
             </View>
@@ -407,8 +403,7 @@ if(error){
           setFilterPopupVisible(false);
         }}
         onClearFilter={clearAllFilters}
-        modalType="bottomSheet"
-        // selectedSorting={sortBy}
+        modalType="bottomSheet"        
         selectedFilters={filters}
         onApplyFilter={setFilters}
       />
@@ -422,7 +417,8 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 5,
-    paddingVertical:'5%'
+    paddingVertical:'5%',
+    backgroundColor: COLORS.Gray4,
   },
   title: {
     fontSize: 24,

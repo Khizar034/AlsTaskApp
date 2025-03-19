@@ -30,7 +30,7 @@ const Chip: React.FC<ChipProps> = ({
       case 'New':
         return {
           containerStyle: {
-            backgroundColor: COLORS.Gray3,
+            backgroundColor: COLORS.GrayChipBg,
             paddingHorizontal: 15,
           },
           dotStyles: {backgroundColor: COLORS.Black},
@@ -48,42 +48,51 @@ const Chip: React.FC<ChipProps> = ({
           dotStyles: {backgroundColor: COLORS.Black},
           txtStyles: {color: COLORS.Black},
         };
-      case 'Canceled':
+      case 'Cancelled':
         return {
-          containerStyle: {backgroundColor: COLORS.Red5},
+          containerStyle: {backgroundColor: COLORS.RedChipBg},
           dotStyles: {backgroundColor: COLORS.Black4},
           txtStyles: {color: COLORS.Black4},
         };
       case 'Critical':
         return {
-          containerStyle: {backgroundColor: COLORS.Red7},
+          containerStyle: {backgroundColor: COLORS.RedChipLightBg},
           dotStyles: {backgroundColor: COLORS.Red},
           txtStyles: {color: COLORS.Red},
         };
       case 'High':
         return {
           containerStyle: {
-            backgroundColor: COLORS.Yellow2,
+            backgroundColor: COLORS.orangeChipBg,
             paddingHorizontal: 10,
           },
-          dotStyles: {backgroundColor: COLORS.Orange4},
-          txtStyles: {color: COLORS.Orange4},
+          dotStyles: {backgroundColor: COLORS.Orange},
+          txtStyles: {color: COLORS.Orange},
         };
       case 'Medium':
         return {
-          containerStyle: {backgroundColor: COLORS.Yellow2},
-          dotStyles: {backgroundColor: COLORS.Orange},
-          txtStyles: {color: COLORS.Orange},
+          containerStyle: {backgroundColor: COLORS.lightOrangeChipBg},
+          dotStyles: {backgroundColor: COLORS.Orange2},
+          txtStyles: {color: COLORS.Orange2},
         };
       case 'Low':
         return {
           containerStyle: {
-            backgroundColor: COLORS.Yellow,
+            backgroundColor: COLORS.yellowChipBg,
             paddingHorizontal: 10,
           },
           dotStyles: {backgroundColor: COLORS.Yellow3},
           txtStyles: {color: COLORS.Yellow3},
         };
+      // case 'Low':
+      //   return {
+      //     containerStyle: {
+      //       backgroundColor: COLORS.Yellow,
+      //       paddingHorizontal: 10,
+      //     },
+      //     dotStyles: {backgroundColor: COLORS.Yellow3},
+      //     txtStyles: {color: COLORS.Yellow3},
+      //   };
       default:
         return {
           containerStyle: {},

@@ -91,6 +91,7 @@ const Login: React.FC<LoginScreenProps> = ({navigation}) => {
         rightIconPress={() => setShowPassword(!showPassword)}
         secureTextEntry={showPassword ? false : true}
         value={password}
+        autoCapitalize='none'
         onChangeText={setPassword}
         onSubmitEditing={signInClickHandler}
       />

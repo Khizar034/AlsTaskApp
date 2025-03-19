@@ -13,13 +13,15 @@ import Images from '../assets/images';
 import COLORS from '../utils/colors';
 import Toast from 'react-native-toast-message';
 import { operationAlertMessage } from '../utils/taskUtils';
+import { TASK_TYPE } from '../assets/data/taskData';
 
 interface SwipeToStartTaskProps {
   onComplete: () => void;
   onCancel: () => void;
   onStart: () => void;
   currentStatus:string;
-  isCheckedIn:boolean
+  isCheckedIn:boolean,
+  taskType:TASK_TYPE,
 }
 
 const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
@@ -27,7 +29,8 @@ const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
   onCancel,
   onStart,
   currentStatus,
-  isCheckedIn
+  isCheckedIn,
+  taskType
 }) => {
   console.log("currentStatus",currentStatus);
   const translateX = useRef(new Animated.Value(0)).current;
@@ -89,8 +92,12 @@ const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
             label="Cancel"
             color={'transparent'}
             width={'42%'}
-            onPress={() => {              
-              !isCheckedIn?operationAlertMessage("Please Check-In to Cancel the Task."):onCancel();              
+            onPress={() => {
+              if (taskType === TASK_TYPE.APPOINTMENT && !isCheckedIn) {
+                operationAlertMessage("Please Check-In to Cancel the Task.");
+              } else {
+                onCancel();
+              }
               resetSwipe();
             }}
           />
@@ -98,8 +105,13 @@ const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
             label="Complete"
             width={'54%'}
             color={COLORS.Red1}
-            onPress={() => {              
-              !isCheckedIn?operationAlertMessage("Please Check-In to Complete the Task."):onComplete();              
+            onPress={() => {   
+              if (taskType === TASK_TYPE.APPOINTMENT && !isCheckedIn) {
+                operationAlertMessage("Please Check-In to Complete the Task.");
+              } else {
+                onComplete();
+              }
+              resetSwipe();              
             }}
           />
         </View>

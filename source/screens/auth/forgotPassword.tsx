@@ -60,7 +60,9 @@ const ForgotPassword = ({navigation}: ForgotPasswordScreenProps) => {
         setPopupVisible(true)
       }
       else{
-        Alert.alert("LogiTask","Email Not exist in our System");
+        setPopupVisible(true)
+
+        // Alert.alert("LogiTask","Email Not exist in our System");
       }
     }
     // navigation.navigate('ResetPassword', {someThingIfBackLink: ''});

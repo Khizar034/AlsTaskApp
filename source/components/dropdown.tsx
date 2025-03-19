@@ -1,5 +1,5 @@
 import React from 'react';
-import {Image, StyleSheet} from 'react-native';
+import {Image, Platform, StyleSheet, ViewStyle} from 'react-native';
 import DropDownPicker, {ItemType} from 'react-native-dropdown-picker';
 import Images from '../assets/images';
 
@@ -19,6 +19,8 @@ type ALSDropdownProps = {
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
   zIndex: number;
   isLastIndex?: boolean;
+  style?:ViewStyle;
+  dropDownContainerStyle?:ViewStyle;
 };
 
 const ALSDropdown: React.FC<ALSDropdownProps> = ({
@@ -31,10 +33,13 @@ const ALSDropdown: React.FC<ALSDropdownProps> = ({
   setOpen,
   zIndex,
   isLastIndex,
+  style,
+  dropDownContainerStyle
 }) => {
   // const [open, setOpen] = React.useState(false);
   const [value, setValue] = React.useState<string | null>(defaultValue || null);
-
+  
+  
   const onChangeHandler = (item: any) => {
     if (typeof item == 'object') {
       let newItem = item;
@@ -54,17 +59,20 @@ const ALSDropdown: React.FC<ALSDropdownProps> = ({
       setOpen={setOpen}
       setValue={setValue}
       placeholder={placeholder}
-      style={[styles.style, {zIndex: zIndex}]}
+      style={[styles.style,style, {zIndex: zIndex}]}
       onSelectItem={onChangeHandler}
-      containerStyle={styles.container}
-      // autoScroll={true}
-      listMode='SCROLLVIEW'
-      scrollViewProps={{nestedScrollEnabled:true}}
-      // mode='MODAL'
-      dropDownContainerStyle={[
-        // {marginBottom: isLastIndex ? -15 : -15},
-        {marginBottom:-15},
+      containerStyle={[styles.container,dropDownContainerStyle,{zIndex: zIndex}]}
+      autoScroll={true}      
+      listMode= 'SCROLLVIEW' 
+      scrollViewProps={{
+        decelerationRate: 'fast',
+        nestedScrollEnabled: true,
+        scrollEnabled: true,
+        showsVerticalScrollIndicator: true,
+      }}      
+      dropDownContainerStyle={[        
         styles.dropDownContainerStyle,
+        {marginBottom:-15},
       ]}
       TickIconComponent={({style}) => (
         <Image
@@ -72,7 +80,7 @@ const ALSDropdown: React.FC<ALSDropdownProps> = ({
           style={styles.tickIconStyle}
           resizeMode="contain"
         />
-      )}
+      )}    
     />
   );
 };

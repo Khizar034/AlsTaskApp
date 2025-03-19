@@ -192,14 +192,16 @@ import React, { useState,useRef } from 'react';
 import { View, Text, Modal, TouchableOpacity, StyleSheet } from 'react-native';
 import CalendarPicker from 'react-native-calendar-picker';
 import COLORS from '../utils/colors';
+import { tr } from 'date-fns/locale';
 
 type RangePickerType = {
   isVisible: boolean;
   onClose: () => void;
   onDateSelection: (startDate: Date | null, endDate: Date | null) => void;
+  disableFutureDates?:boolean;
 };
 
-const RangePicker: React.FC<RangePickerType> = ({ isVisible, onClose, onDateSelection }) => {
+const RangePicker: React.FC<RangePickerType> = ({ isVisible, onClose, onDateSelection,disableFutureDates }) => {
   const [selectedStartDate, setSelectedStartDate] = useState<Date | null>(null);
   const [selectedEndDate, setSelectedEndDate] = useState<Date | null>(null);
   const ref=useRef<CalendarPicker|null>(null);
@@ -214,7 +216,9 @@ const RangePicker: React.FC<RangePickerType> = ({ isVisible, onClose, onDateSele
 
   const handleApply = () => {
     onDateSelection(selectedStartDate, selectedEndDate);
-    onClose(); // Close the modal
+    setTimeout(() => {
+      onClose(); // Close the modal      
+    }, 150);
   };
 
   return (
@@ -230,8 +234,9 @@ const RangePicker: React.FC<RangePickerType> = ({ isVisible, onClose, onDateSele
           <CalendarPicker
             startFromMonday={true}
             allowRangeSelection={true}
-            minDate={new Date(2025, 0, 1)}
-            maxDate={new Date(2025, 11, 31)}
+            // allowBackwardRangeSelection={disableFutureDates?true:false}
+            // minDate={new Date(2025, 0, 1)}
+            maxDate={disableFutureDates ? new Date() : new Date(2025, 11, 31)}
             todayBackgroundColor="#f2e6ff"
             selectedDayColor="#7300e6"
             selectedRangeStartStyle={{backgroundColor:COLORS.Red1}}

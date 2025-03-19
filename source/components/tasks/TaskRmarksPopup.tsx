@@ -37,7 +37,10 @@ export const TaskRemarksPopup: React.FC<TaskRemarksPopupProps> = ({
   const [value, setValue] = useState('');
 
   // Function to handle Save button click
-  const saveClickHandler = () => onSave(value);
+  const saveClickHandler = () => {
+    onSave(value);
+    handleClose()
+  }
 
   // Function to handle Clear button click
   const clearClickHandler = () => setValue('');

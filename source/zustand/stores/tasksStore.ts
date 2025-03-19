@@ -117,8 +117,7 @@ interface TasksState {
     agendaTasks: [];
 }
 
-const useTaskStore = create<TasksState>()(
-    persist(
+const useTaskStore = create<TasksState>()(    
         devtools((set) => ({
             isLoading: false,
             error: null,
@@ -307,10 +306,6 @@ const useTaskStore = create<TasksState>()(
             //     }
             // },
         })),
-        {
-            name: "task-storage",
-            storage: storageService, // You can use AsyncStorage for React Native
-        }
-    )
+        
 );
 export default useTaskStore

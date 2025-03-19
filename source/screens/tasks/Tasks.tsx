@@ -184,6 +184,7 @@ useEffect(() => {
   };
 
   const renderQuickFilters = ({ item, index }: { item: string; index: number }) => {
+    if(selectedTab === 'Completed' && item === 'Next Week') return null
     return (
       <TouchableOpacity
         onPress={() => {
@@ -196,7 +197,7 @@ useEffect(() => {
         <Chip
           text={item}
           containerStyle={{
-            backgroundColor: quickFilter === item ? COLORS.Gray5 : COLORS.Gray3,
+            backgroundColor: quickFilter === item ? COLORS.GrayChipSelectedBg : COLORS.GrayChipBg,
             marginRight: width>600?10:6,
             marginLeft: 0,
             paddingHorizontal: width>600?25:15,
@@ -241,8 +242,8 @@ useEffect(() => {
   }) => {
     return (
       <View style={[styles.rowSpaceBetweenCenter, styles.filterChip]}>
-        <Text style={{color: '#000'}}>{item}:</Text>
-        <Text style={{color: '#000'}}>{filters[item]}</Text>
+        <Text style={{color: COLORS.Black2,fontWeight:'bold'}}>{item}:</Text>
+        <Text style={{color: COLORS.Black2,fontWeight:'600'}}>{filters[item]}</Text>
         <TouchableOpacity
           onPress={() => {
             resetFilter(item);
@@ -267,6 +268,7 @@ useEffect(() => {
 
   const clearAllFilters = () => {
     setFilters({status: '', priority: '', recordType: ''}); // Reset all filters to empty strings
+    setFilterPopupVisible(false);
   };
 
   return (
@@ -355,7 +357,7 @@ selectedTab:selectedTab
               style={styles.rowEndCenter}
               onPress={sortClickHandler}>
               <Text style={styles.taskCountLabel}>
-                Sort By:<Text style={{color: COLORS.Black2}}>{sortBy} </Text>
+                Sort By:<Text style={{color: COLORS.Black2,fontWeight:'600'}}>{sortBy} </Text>
               </Text>
               <Image
                 source={Images.ChevronDown}
@@ -382,8 +384,8 @@ selectedTab:selectedTab
                 removeClippedSubviews={false}
               />
               <TouchableOpacity onPress={clearAllFilters}>
-                <Text style={{color: COLORS.Black3, fontWeight: 500}}>
-                  Clear All
+                <Text style={{color: COLORS.DarkGray, fontWeight: 500}}>
+                  Clear all
                 </Text>
               </TouchableOpacity>
             </View>
@@ -411,6 +413,7 @@ selectedTab:selectedTab
         isVisible={isModalVisible}
         onClose={() => setModalVisible(false)}
         onDateSelection={handleDateSelection}
+        disableFutureDates={selectedTab === 'Completed'?true:false}
       />
       <TaskSortPopup
         modalVisible={sortPopupVisible}
@@ -445,6 +448,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 5,
+  backgroundColor: COLORS.Gray4,
   },
   title: {
     fontSize: 24,
