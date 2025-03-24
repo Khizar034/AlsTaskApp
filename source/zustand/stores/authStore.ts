@@ -11,23 +11,16 @@ type LoginApiBodyType = {
   username: string
 }
 
-type NotificationType = {
-  allCount: number,
-  unreadCount: number,
-  all: [],
-  unread: []
-}
+
 
 interface AuthState {
   user: any;
   isLoading: boolean;
   error: string | null;
-  isLoggedIn: boolean,
-  notifications: NotificationType,
+  isLoggedIn: boolean,  
   LoginUser: (username: string, password: string, onSuccess: () => void) => Promise<void>;
   LogoutUser: (body: {}, successCallback: () => void) => Promise<void>;
-  getUserDetail: () => Promise<any>;
-  getNotifications: () => Promise<any>;
+  getUserDetail: () => Promise<any>;  
   getForgotPassword: (email: string,) => Promise<boolean>;
   resetPassword: (otp: string, password: string,) => Promise<boolean>;
 }
@@ -55,12 +48,7 @@ const handleApiError = (error: any, set: (state: Partial<AuthState>) => void) =>
   console.error(error);
 };
 
-const initialNotifications: NotificationType = {
-  allCount: 0,
-  unreadCount: 0,
-  all: [],
-  unread: [],
-};
+
 
 const useAuthStore = create<AuthState>()(
   persist(
@@ -69,7 +57,7 @@ const useAuthStore = create<AuthState>()(
       isLoading: false,
       error: null,
       isLoggedIn: false,
-      notifications: initialNotifications,
+      // notifications: initialNotifications,
 
       LoginUser: async (username: string, password: string, onSuccess: () => void) => {
         set({ isLoading: true, error: null })
@@ -169,36 +157,7 @@ const useAuthStore = create<AuthState>()(
         } finally {
           set({ isLoading: false });
         }
-      },
-
-      getNotifications: async () => {
-        set({ isLoading: true })
-        try {
-          const response = await axiosInstance.get(API.NOTIFICATIONS);
-
-          if (response?.status == 200) {
-            const { allCount, unreadCount, all, unread } = response?.data;
-            // console.log("response data is ",response.data);              
-            // const notifications = {
-            //   allCount: response?.data?.allCount,
-            //   unreadCount: response?.data?.unreadCount,
-            //   all: response?.data?.all,
-            //   unread: response?.data?.unread
-            // }
-            // set({ isLoading: false, notifications: notifications });
-            console.log(JSON.stringify(all, null, 2));            
-            set({
-              notifications: { allCount, unreadCount, all, unread },
-              isLoading: false,
-            });
-          }
-        } catch (error) {
-          handleApiError(' ', set);
-        }
-        finally {
-          set({ isLoading: false })
-        }
-      }
+      },      
     })),
     {
       name: "auth-storage", // Unique name for the storage 

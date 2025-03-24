@@ -61,7 +61,7 @@ const ALSDropdown: React.FC<ALSDropdownProps> = ({
       placeholder={placeholder}
       style={[styles.style,style, {zIndex: zIndex}]}
       onSelectItem={onChangeHandler}
-      containerStyle={[styles.container,dropDownContainerStyle,{zIndex: zIndex}]}
+      containerStyle={[styles.container,,Platform.OS == 'ios' ?  {...dropDownContainerStyle,zIndex: zIndex}:{}]}
       autoScroll={true}      
       listMode= 'SCROLLVIEW' 
       scrollViewProps={{

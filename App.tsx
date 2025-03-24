@@ -3,7 +3,7 @@ import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import AppNavigator from './source/navigation';
 import Toast from 'react-native-toast-message';
 import { requestUserPermission,notificationListener} from './source/utils/notificationUtils'
-
+import OfflinePopup from './source/components/offlinePopup';
 const App: React.FC = () => {
   React.useEffect(() => {
     requestUserPermission();
@@ -13,6 +13,7 @@ const App: React.FC = () => {
     <GestureHandlerRootView style={{flex: 1}}>
       <AppNavigator />
       <Toast />
+      <OfflinePopup />
     </GestureHandlerRootView>
   );
 };

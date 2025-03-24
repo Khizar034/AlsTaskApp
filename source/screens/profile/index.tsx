@@ -47,7 +47,8 @@ const Profile = () => {
   };
   const logout = async () => {
     setIsConfirm(false);
-    await LogoutUser({}, () => {      
+    await LogoutUser({}, () => {  
+      storageService?.clearAll();    
       const mainNavigator =
         navigation.getParent() as NativeStackNavigationProp<RootStackParamList>;
 mainNavigator.push("Splash")

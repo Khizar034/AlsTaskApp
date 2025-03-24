@@ -41,6 +41,11 @@ export const ProfilePopup: React.FC<ProfilePopupProps> = ({
     mainNavigator?.navigate(screenName);
   };
 
+  useEffect(() => {
+    console.log("user ",user);
+    
+      
+  }, [user]);
   return (
     <Modal
       visible={modalVisible}

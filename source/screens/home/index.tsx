@@ -63,6 +63,16 @@ const Home = ({navigation}: HomeScreenProps) => {
   const [isModalVisible, setModalVisible] = useState(false);
   const [selectedStartDate, setSelectedStartDate] = useState<Date | null>(null);
   const [selectedEndDate, setSelectedEndDate] = useState<Date | null>(null);
+  const {getNotifications} = useTaskStore();
+
+  useEffect(()=>{
+    const notificationCall=async()=>{
+      await getNotifications()
+    }
+    if(isFocused){
+      notificationCall();
+    }
+  },[])
 
   const handleDateSelection = (startDate: Date | null, endDate: Date | null) => {
     if (startDate && endDate) {

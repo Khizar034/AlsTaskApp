@@ -3504,6 +3504,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@react-native-community/netinfo@npm:^11.4.1":
+  version: 11.4.1
+  resolution: "@react-native-community/netinfo@npm:11.4.1"
+  peerDependencies:
+    react-native: ">=0.59"
+  checksum: 10c0/118ba6d495bd14c2dab3d228a0c1857620a293ae8592d170d70eaf88a6ac6a4e35c7f84527975a9054e36891a9694aacc8ec053326b5f05961459ed08a70dd35
+  languageName: node
+  linkType: hard
+
 "@react-native-firebase/app@npm:^21.7.0":
   version: 21.12.0
   resolution: "@react-native-firebase/app@npm:21.12.0"
@@ -9149,6 +9158,7 @@ __metadata:
     "@react-native-community/cli-platform-android": "npm:15.0.1"
     "@react-native-community/cli-platform-ios": "npm:15.0.1"
     "@react-native-community/geolocation": "npm:^3.4.0"
+    "@react-native-community/netinfo": "npm:^11.4.1"
     "@react-native-firebase/app": "npm:^21.7.0"
     "@react-native-firebase/messaging": "npm:^21.7.0"
     "@react-native/babel-preset": "npm:0.76.6"

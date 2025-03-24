@@ -94,6 +94,14 @@ lng:string,
 remarks:string,
 }
 
+
+type notificationType = {
+    allCount: number,
+    unreadCount: number,
+    all: [],
+    unread: []
+  }
+  
 interface TasksState {
     isLoading: boolean;
     error: string | null;
@@ -114,9 +122,23 @@ interface TasksState {
     // inProgressTasks: {resultsFound:string,tasks:{}[]};
     // completedTasks: {resultsFound:string,tasks:{}[]};
     // cancelledTasks: {resultsFound:string,tasks:{}[]};
-    agendaTasks: [];
+    agendaTasks: [],
+    notifications: notificationType,
+    getNotifications: () => Promise<void>;
 }
 
+const initialNotifications: notificationType = {
+    allCount: 0,
+    unreadCount: 0,
+    all: [],
+    unread: [],
+  };
+const handleApiError = (error: any, set: (state: Partial<TasksState>) => void) => {
+    set({ error: error || 'An unexpected error occurred' });
+    console.error(error);
+  };
+  
+  
 const useTaskStore = create<TasksState>()(    
         devtools((set) => ({
             isLoading: false,
@@ -129,6 +151,8 @@ const useTaskStore = create<TasksState>()(
             completedTasks: [],
             cancelledTasks: [],
             agendaTasks: [],
+            notifications: initialNotifications,
+
 
             logiTasks: async (body: AgendaTasksBodyType, onSuccess: () => void) => {  
                 console.log("payload is ",body);
@@ -269,6 +293,34 @@ const useTaskStore = create<TasksState>()(
                   onFailure()
                 } finally {
                   set({ isLoading: false });
+                }
+              },
+              getNotifications: async () => {
+                set({ isLoading: true })
+                try {
+                  const response = await axiosInstance.get(API.NOTIFICATIONS);
+        
+                  if (response?.status == 200) {
+                    const { allCount, unreadCount, all, unread } = response?.data;
+                    // console.log("response data is ",response.data);              
+                    // const notifications = {
+                    //   allCount: response?.data?.allCount,
+                    //   unreadCount: response?.data?.unreadCount,
+                    //   all: response?.data?.all,
+                    //   unread: response?.data?.unread
+                    // }
+                    // set({ isLoading: false, notifications: notifications });
+                    console.log(JSON.stringify(all, null, 2));            
+                    set({
+                      notifications: { allCount, unreadCount, all, unread },
+                      isLoading: false,
+                    });
+                  }
+                } catch (error) {
+                  handleApiError(' ', set);
+                }
+                finally {
+                  set({ isLoading: false })
                 }
               },
 

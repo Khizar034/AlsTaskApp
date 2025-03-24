@@ -178,8 +178,9 @@ handleClose()
   const getToRequiredMargin=(index:number)=>{
     if(Platform.OS==='ios'){
       return cameFrom=='Tasks' && openDropdown==index && index!=0?62:0
-    }
-    return 10;
+    }else{
+      return cameFrom=='Tasks' && openDropdown==index && index!=0?40:10
+    }    
   }
 
   const getRequiredMargin=(index:number)=>{
@@ -207,8 +208,7 @@ handleClose()
               },
               shadowOpacity: 0.54,
               shadowRadius: 10,
-              elevation: 2,
-              
+              elevation: 2,              
           }}          
               key={item}
               items={getDropdownItems(item)}

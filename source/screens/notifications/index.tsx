@@ -17,6 +17,7 @@ import useAuthStore from '../../zustand/stores/authStore';
 import ListEmptyMessage from '../../components/ListEmptyMessage';
 import Loader from '../../components/loader';
 import { useIsFocused } from '@react-navigation/native';
+import useTaskStore from '../../zustand/stores/tasksStore';
 const {width,height}=Dimensions.get('window');
 type NotificationScreenProps = NativeStackScreenProps<
   TabParamList,
@@ -24,7 +25,7 @@ type NotificationScreenProps = NativeStackScreenProps<
 >;
 const array = ['a', 'b', 'c'];
 const Notifications = ({navigation}: NotificationScreenProps) => {
-  const {isLoading, error, getNotifications,notifications} = useAuthStore();
+  const {isLoading, error, getNotifications,notifications} = useTaskStore();
   const [selectedTab, setSelectedTab] = useState('All');
   const isFocused = useIsFocused();
 
@@ -41,7 +42,7 @@ const geRequiredArray=()=>selectedTab=="Unread"?notifications?.unread:notificati
   return (
     <View style={{flex:1}}>
       <SafeAreaView />
-      {isLoading && <Loader loading={isLoading} />}
+      {/* {isLoading && <Loader loading={isLoading} />} */}
       <View style={styles.notificationHeader}>
         <Text style={styles.title}>Notifications</Text>
         <View
