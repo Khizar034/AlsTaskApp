@@ -71,7 +71,7 @@ mainNavigator.push("Splash")
   };
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, }}>
       {isLoading && <Loader loading={isLoading} />}
       <ProfilePopup
         backPress={() => {
@@ -87,7 +87,7 @@ mainNavigator.push("Splash")
             setIsConfirm(false);
           }}
           handleLogout={logout}
-          AppModalTitle={`Logout of ${user?.name}`}
+          AppModalTitle={`Logout of ${user?.name}?`}
         />
       )}
     </View>

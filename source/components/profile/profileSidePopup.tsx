@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 20,
     borderBottomRightRadius: 20,
     padding: 5,
-    paddingTop: 40,
+    paddingTop: 55,
   },
   backImg: { width: 21, height: 20, marginHorizontal: 14 },
   userRole: { fontSize: 14, color: COLORS.Gray0 },

@@ -37,7 +37,7 @@ type Task = {
     appointmentDate: string | null,
     checkIn: string | null,
     checkOut: string | null,
-    signature:string | null,
+    signature:boolean | null,
     signatureUrl:string | null,
     driver:string|null,
 truck:string|null,
@@ -266,6 +266,8 @@ const useTaskStore = create<TasksState>()(
                 }
             },
             performOperation: async (body: TaskDetailBodyType, onSuccess: () => void,onFailure:()=>void) => {
+                console.log("body is ", body);
+                
                 set({ isLoading: true });
                 try {
                   console.log("body of perform operation is ", body);

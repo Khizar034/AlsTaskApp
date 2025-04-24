@@ -64,12 +64,17 @@ const useAuthStore = create<AuthState>()(
         const token = ENVIRONMENT == "PRODUCTION" ? PROD_AUTH : DEV_AUTH;
 
         try {
+          console.log("axios instance ",axiosInstance.getUri()+""+API.LOGIN);
+          console.log("token is  ",token);
           const { data: loginData } = await axiosInstance.post(API.LOGIN, { username, password }, {
             headers: { 'Authorization': `Basic ${token}`, 'Origin': 'mobile' },
           });
+          
           // const loginData = response.data;
           const result = await storageService.setItem('userToken', loginData?.accessToken);
-          if (result) {
+          if (result=="Saved in DB") {
+            console.log("resulted token is ",result);
+            
             // get userDetail after getting access Token
             const { data: userDetails } = await axiosInstance.get(API.USER_DETAILS);
             const userData = userDetails?.userDetail;
@@ -82,7 +87,7 @@ const useAuthStore = create<AuthState>()(
           }
         } catch (error) {
           handleApiError("Invalid username or password", set);
-          console.log("error logging in");
+          console.log("error logging in ",error);
           // set({ error: "Invalid username or password" })
         } finally {
           set({ isLoading: false })

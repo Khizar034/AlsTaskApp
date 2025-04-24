@@ -65,9 +65,9 @@ export const TaskSortPopup: React.FC<TaskSortPopupProps> = ({
                             renderItem={rednerSortOption}
                         />
                         <View style={[{ width: "100%", paddingHorizontal: 10, position: 'absolute', bottom: 0, }]}>
-                            <View style={styles.rowSpaceBetweenCenter}>
+                            <View style={[styles.rowSpaceBetweenCenter,{marginBottom:5}]}>
                                 <Text style={[styles.title, { color: COLORS.Gray2 }]}>Clear {modalType == "bottomSheet" && `all`}</Text>
-                                <Button title={modalType == "bottomSheet" ? `Sort Results` : 'Show Results'} onPress={sortClickHandler} textStyle={{ fontWeight: '500' }} btnStyle={{ paddingHorizontal: modalType == "bottomSheet" ? 50 : 20 }} />
+                                <Button title={modalType == "bottomSheet" ? `Sort Results` : 'Show Results'} onPress={sortClickHandler} textStyle={{ fontWeight: '500' }} btnStyle={{ paddingHorizontal: modalType == "bottomSheet" ? 50 : 20, }} />
                             </View>
                         </View>
                     </View>

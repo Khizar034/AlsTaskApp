@@ -35,7 +35,7 @@ const quickFilters = [
   'This Month',
   'Custom',
 ];
-const Tabs: string[] = ['New', 'In Progress', 'Completed', 'Canceled'];
+const Tabs: string[] = ['New', 'In Progress', 'Completed', 'Cancelled'];
 
 const rawData=['a','b','c'];
 interface ISearchTaskProps {

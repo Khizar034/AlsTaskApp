@@ -1,43 +1,38 @@
 
+import { useIsFocused } from '@react-navigation/native';
 import {
-  View,
-  Text,
-  Image,
-  StyleSheet,
-  TouchableOpacity,
-  FlatList,
-  Modal,
-  SafeAreaView,
-  StatusBar,
-  Dimensions,
-} from 'react-native';
-import {
-  NativeStackNavigationProp,
-  NativeStackScreenProps,
+  NativeStackScreenProps
 } from '@react-navigation/native-stack';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  RootStackParamList,
-  TabParamList,
-} from '../../navigation/navigationPropTypes';
+  Dimensions,
+  FlatList,
+  Image,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
+} from 'react-native';
 import Images from '../../assets/images';
-import TaskListCard, {  
+import Chip from '../../components/chip';
+import ListEmptyMessage from '../../components/ListEmptyMessage';
+import Loader from '../../components/loader';
+import RangePicker from '../../components/RangePicker';
+import { TaskFilterPopup } from '../../components/tasks/TaskFilterPopup';
+import TaskListCard, {
   TaskListCardProp,
 } from '../../components/tasks/TaskListCard';
-import COLORS from '../../utils/colors';
+import { TaskSortPopup } from '../../components/tasks/TaskSortPopup';
 import TextField from '../../components/TextField';
-import {useState, useEffect, useMemo, useCallback} from 'react';
-import Chip from '../../components/chip';
+import {
+  TabParamList
+} from '../../navigation/navigationPropTypes';
+import COLORS from '../../utils/colors';
 import dateUtils from '../../utils/dateUtils';
-import {TaskFilterPopup} from '../../components/tasks/TaskFilterPopup';
+import { debounce } from '../../utils/performanceUtils';
 import useAuthStore from '../../zustand/stores/authStore';
-import {TaskSortPopup} from '../../components/tasks/TaskSortPopup';
-import useTaskStore, {AgendaFilterTypes} from '../../zustand/stores/tasksStore';
-import Loader from '../../components/loader';
-import {debounce} from '../../utils/performanceUtils';
-import storageService from '../../utils/storageUtils';
-import {RouteProp, useIsFocused} from '@react-navigation/native';
-import ListEmptyMessage from '../../components/ListEmptyMessage';
-import RangePicker from '../../components/RangePicker';
+import useTaskStore, { AgendaFilterTypes } from '../../zustand/stores/tasksStore';
 
 const { width, height } = Dimensions.get('window');
 // type HomeScreenProps = NativeStackScreenProps<TabParamList, 'Home'>;
@@ -427,7 +422,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 5,
-    paddingVertical:'5%',
+    paddingVertical:width>= 430?'8%':'6%',
     backgroundColor: COLORS.Gray4,
   },
   title: {

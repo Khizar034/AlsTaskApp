@@ -46,7 +46,7 @@ if(response.success){
   if(response.url){
     onOK(response.url);      
   }
-  Alert.alert("LogiTask","Unable to get url from aws");
+  
 }
   // onOK(signature);
   // handleClose()

@@ -1,9 +1,12 @@
 import React from 'react';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
+
 import AppNavigator from './source/navigation';
 import Toast from 'react-native-toast-message';
 import { requestUserPermission,notificationListener} from './source/utils/notificationUtils'
 import OfflinePopup from './source/components/offlinePopup';
+import { LogBox } from 'react-native';
+LogBox.ignoreAllLogs()
 const App: React.FC = () => {
   React.useEffect(() => {
     requestUserPermission();

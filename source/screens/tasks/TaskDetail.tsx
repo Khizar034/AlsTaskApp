@@ -54,16 +54,21 @@ const TaskDetail: React.FC<TaskDetailsProps> = ({navigation, route}) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [remarksModalVisible, setRemarksModalVisible] = useState(false);
   const {isLoading, task, getTaskDetail, performOperation} = useTaskStore();
-  const [Remarks, setRemarks] = useState(task?.remarks ?? '');
+  const [Remarks, setRemarks] = useState(task?.remarks?task?.remarksData : '');
   const [signature, setSignature] = useState(task?.signatureUrl??'');
   const [operationType,setOperationType]=useState('');
   const [confirmationVisible,setConfirmationVisible]=useState(false)
   const [time, setTime] = useState("[00:00:00 Hrs]");
   const [targetDate, setTargetDate] = useState<Date | null>(null)
 
+  // resting on No click
+  const [refresh, doRefresh] = useState(0);
+
   // let mytaskStatus = 'inProgress';
 
   useEffect(() => {
+    console.log("task ",task,2,null);
+    
     if (task?.checkIn) {
       setTargetDate(new Date(task.checkIn));
     }
@@ -116,10 +121,33 @@ useFocusEffect(
         Geolocation.getCurrentPosition(resolve, reject);
       });
 
+      if(task?.signature==true && signature=='' && operation == 'completed') {
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: `Please add signature before Complete the task.`,
+        });
+
+        return;
+      }
+      if(task?.remarks && !Remarks && operation == 'completed'){
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: `Please Add Remarks before Complete the task.`,
+        });
+        return
+      }
+// why i am getting task undefined when i comes first time in the screen
+      console.log("task is ",task);      
+      console.log("task?.remarks ",task?.remarks);
+      console.log("task?.signature==true ",task?.signature);
+      console.log("task?.signature==true && signature=='' ",task?.signature==true && signature=='');
+      
       const body = {
         taskId,
         operation,
-        signatureUrl: signature||"ab",
+        signatureUrl: signature,
         lat: position.coords.latitude,
         lng: position.coords.longitude,
         remarks:Remarks,
@@ -144,10 +172,10 @@ useFocusEffect(
     } catch (error) {
       console.error('Error performing operation:', error);    
     }
-  }, [taskId, signature, Remarks, performOperation]);
+  }, [task, signature, Remarks, performOperation]);
 
   const onStartConfirm = useCallback(() => handleOperation('start'), [handleOperation]);
-  const handleComplete = useCallback(() => handleOperation('complete'), [handleOperation]);
+  const handleComplete = useCallback(() => handleOperation('completed'), [handleOperation]);
   const handleCancel = useCallback(() => handleOperation('cancel'), [handleOperation]);
   const checkInCheckoutHandler = useCallback(() => handleOperation(task?.checkIn ? 'checkout' : 'checkin'), [handleOperation, task?.checkIn]);
 
@@ -156,7 +184,7 @@ useFocusEffect(
       case "start":
         onStartConfirm()
         break;
-      case "complete":
+      case "completed":
         handleComplete()
         break;
       case "cancel":
@@ -214,17 +242,15 @@ useFocusEffect(
         
       }, 300);
     }
-    },[])
+    },[task?.checkIn,task?.status])
 
   return (
     <View style={styles.container}>
       <SafeAreaView />
       {isLoading && <Loader loading={isLoading} />}
       <Header title={task?.name||''} backButton backPress={backPressHandler}
-      RightComponent={()=>{
-        console.log("task check-in ",task?.checkIn);
-        
-        return shouldShowCheckInOutButton(task?.taskType,task?.status,task?.checkOut?true:false)?(
+      RightComponent={()=>{                
+        return task?.taskType===TASK_TYPE.APPOINTMENT && !task?.checkOut?(
           <TouchableOpacity style={[styles.checkInBtnStyle,task.checkIn&&styles.checkOutBtnStyle]} 
           onPress={checkInCheckoutClickHandler}>
                 <Text
@@ -322,7 +348,7 @@ useFocusEffect(
               }
             />
             <LabelValueRow
-              label="Completed At:"
+              label="completed At:"
               value={
                 (task?.completedAt &&
                   dateUtils.getRequiredDateFormat(task?.completedAt)) ||
@@ -357,7 +383,7 @@ useFocusEffect(
                   }
                 />
                 <LabelValueRow
-                  label="Appt. Completed:"
+                  label="Appt. completed:"
                   value={
                     (task?.completedAt &&
                       dateUtils.getRequiredDateTimeFormat(task?.completedAt)) ||
@@ -397,7 +423,7 @@ useFocusEffect(
                 }
               />
               <LabelValueRow
-                label="Task Completed:"
+                label="Task completed:"
                 value={
                   (task?.completedAt &&
                     dateUtils.getRequiredDateFormat(task?.completedAt)) ||
@@ -431,7 +457,7 @@ useFocusEffect(
                   }
                 />
                 <LabelValueRow
-                  label="Planned Completed:"
+                  label="Planned completed:"
                   value={
                     (task?.plannedEnd &&
                       dateUtils.getRequiredDateTimeFormat(task?.plannedEnd)) ||
@@ -451,7 +477,7 @@ useFocusEffect(
                   }
                 />
                 <LabelValueRow
-                  label="Actual Completed:"
+                  label="Actual completed:"
                   value={
                     (task?.completedAt &&
                       dateUtils.getRequiredDateTimeFormat(task?.completedAt)) ||
@@ -563,7 +589,12 @@ useFocusEffect(
         />
         <StartTaskPopup
           modalVisible={confirmationVisible}
-          handleClose={() => setConfirmationVisible(false)}
+          handleClose={() => {
+            setConfirmationVisible(false)
+          if(operationType=="start"){
+            doRefresh(prev => prev + 1)
+          }
+          }}
           AppModalTitle={`Are you sure you want to ${operationType} this task?`} 
           // handleLogout={checkInCheckoutHandler}
           handleLogout={handleConfirmation}
@@ -575,7 +606,7 @@ useFocusEffect(
           isTaskDoAble(task?.status) &&(            
             <SwipeToStartTask
             taskType={task?.taskType}
-              onComplete={()=>{setOperationType("complete")
+              onComplete={()=>{setOperationType("completed")
                 setConfirmationVisible(true)
               }}             
               onCancel={()=>{setOperationType("cancel")
@@ -584,10 +615,10 @@ useFocusEffect(
               isCheckedIn={task?.checkIn?true:false}
               onStart={()=>{
                 setOperationType("start")
-
                 setConfirmationVisible(true)
               }}
-              currentStatus={task?.status}
+              currentStatus={task?.status}              
+              clearProgress={refresh}
             />            
           )
         }

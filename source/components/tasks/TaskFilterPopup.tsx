@@ -115,15 +115,15 @@ handleClose()
     console.log('Selected item:', item);
     // Handle the selection as needed
   };
-
+  // Cancelled
   const getDropdownItems = (type: string) => {
     switch (type) {
       case 'status':
         return [
           {label: 'New', value: 'New'},
-          {label: 'In Progress', value: 'InProgress'},
+          {label: 'In Progress', value: 'In Progress'},
           {label: 'Completed', value: 'Completed'},
-          {label: 'Canceled', value: 'Canceled'},
+          {label: 'Cancelled', value: 'Cancelled'},
         ];
       case 'priority':
         return [
@@ -135,15 +135,15 @@ handleClose()
       case 'recordType':
         return [
           {label: 'Quotations', value: 'quotations'},
-          {label: 'Freight Shipments', value: 'freight_shipments'},
-          {label: 'Clearance Shipments', value: 'clearance_shipments'},
-          {label: 'Transport Shipments', value: 'transport_shipments'},
-          {label: 'Other Shipments-Documents', value: 'other_shipments-documentation'},
-          {label: 'Other Shipments-Transport ', value: 'other_shipments-Transport'},
-          {label: 'Other Shipments-Warehouse ', value: 'other_shipments-Warehouse'},
-          {label: 'Other Shipments-Customs ', value: 'other_shipments-Customs'},
-          {label: 'Carrier Release', value: 'carrier_release'},
-          {label: 'Carrier Booking', value: 'carrier_booking'},
+          {label: 'Freight Shipments', value: 'freightShipment'},
+          {label: 'Clearance Shipments', value: '	clearanceShipment'},
+          {label: 'Transport Shipments', value: 'transportShipment'},
+          {label: 'Other Shipments-Documents', value: 'otherShipmentDocumentation'},
+          {label: 'Other Shipments-Transport ', value: 'otherShipmentTransport'},
+          {label: 'Other Shipments-Warehouse ', value: 'otherShipmentWarehouse'},
+          {label: 'Other Shipments-Customs ', value: 'otherShipmentCustoms'},
+          {label: 'Carrier Release', value: 'carrierRelease'},
+          {label: 'Carrier Booking', value: 'carrierBooking'},
           {label: 'Compliance', value: 'compliance'},
           {label: 'Declaration', value: 'declaration'},
           {label: 'SI', value: 'si'},

@@ -40,7 +40,7 @@ const quickFilters = [
   'This Month',
   'Custom',
 ];
-const Tabs: string[] = ['New', 'In Progress', 'Completed', 'Canceled'];
+const Tabs: string[] = ['New', 'In Progress', 'Completed', 'Cancelled'];
 
 type TasksScreenProps = NativeStackScreenProps<TaskStackParamList, 'Tasks'>;
 

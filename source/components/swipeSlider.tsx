@@ -7,6 +7,8 @@ import {
   Image,
   TouchableOpacity,
   Alert,
+  useWindowDimensions,
+  Platform,
 } from 'react-native';
 import {PanGestureHandler, State} from 'react-native-gesture-handler';
 import Images from '../assets/images';
@@ -22,6 +24,7 @@ interface SwipeToStartTaskProps {
   currentStatus:string;
   isCheckedIn:boolean,
   taskType:TASK_TYPE,
+  clearProgress:any
 }
 
 const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
@@ -30,9 +33,11 @@ const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
   onStart,
   currentStatus,
   isCheckedIn,
-  taskType
+  taskType,
+  clearProgress,
 }) => {
   console.log("currentStatus",currentStatus);
+  const {height, width} = useWindowDimensions();
   const translateX = useRef(new Animated.Value(0)).current;
 
   const onGestureEvent = Animated.event(
@@ -48,7 +53,7 @@ const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
         // setTaskStarted(true);
         onStart();
         Animated.timing(translateX, {
-          toValue: 290,
+          toValue: Platform.OS == 'ios' ? width-70:290,
           duration: 300,
           useNativeDriver: true,
         }).start();
@@ -64,6 +69,10 @@ const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
       useNativeDriver: true,
     }).start();
   };
+
+  useEffect(() => {
+    resetSwipe();
+  }, [clearProgress]);
 
   const ActionButton: React.FC<{
     label: string;
@@ -90,7 +99,7 @@ const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
         <View style={styles.successContainer}>
           <ActionButton
             label="Cancel"
-            color={'transparent'}
+            color={COLORS.White}
             width={'42%'}
             onPress={() => {
               if (taskType === TASK_TYPE.APPOINTMENT && !isCheckedIn) {
