@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   Alert,
   Image,
@@ -25,6 +25,7 @@ interface TaskSignaturePopupProps {
   text: string;
   onOK: (sign:string) => void;
   handleClose: () => void;
+  taskId?: string;
 }
 
 export const TaskSignaturePopup: React.FC<TaskSignaturePopupProps> = ({
@@ -34,6 +35,7 @@ export const TaskSignaturePopup: React.FC<TaskSignaturePopupProps> = ({
   modalStyle,
   text,
   onOK,
+  taskId
 }) => {
   const [openDropdown, setOpenDropdown] = useState<number | null>(null);
   const [signature,setSignature]=useState(text);
@@ -52,6 +54,11 @@ if(response.success){
   // handleClose()
 }
 
+useEffect(() => {
+  setSignature('')
+}, [taskId]);
+
+
 const signatureHandler=(sign:string)=>{
   // console.log("sign is ",sign);
 // setSignature(sign)
@@ -60,6 +67,7 @@ setSignature(sign);
 const handleClearClick=()=>{
   setSignature('');
 }
+
   return (
     <Modal
       visible={modalVisible}

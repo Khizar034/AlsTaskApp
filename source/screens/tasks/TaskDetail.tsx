@@ -114,6 +114,10 @@ useFocusEffect(
     setSignature(sign);
     setModalVisible(false);
   };  
+  const remarksHandler = (sign: string) => {
+    setRemarks(sign);
+    setRemarksModalVisible(false);
+  };  
 
   const handleOperation = useCallback(async (operation: string) => {
     try {
@@ -377,9 +381,10 @@ useFocusEffect(
                 <LabelValueRow
                   label="Appt. Started:"
                   value={
-                    (task?.starttedAt &&
-                      dateUtils.getRequiredDateTimeFormat(task?.starttedAt)) ||
-                    '--'
+                    (task?.starttedAt?
+                      dateUtils.getRequiredDateTimeFormat(task?.starttedAt):task?.startedAt? dateUtils.getRequiredDateTimeFormat(task?.startedAt)
+                      :
+                      '--')
                   }
                 />
                 <LabelValueRow
@@ -418,7 +423,7 @@ useFocusEffect(
                 label="Task Started:"
                 value={
                   (task?.startedAt &&
-                    dateUtils.getRequiredDateFormat(task?.startedAt)) ||
+                    dateUtils.getRequiredDateTimeFormat(task?.startedAt)) ||
                   '--'
                 }
               />
@@ -426,7 +431,7 @@ useFocusEffect(
                 label="Task completed:"
                 value={
                   (task?.completedAt &&
-                    dateUtils.getRequiredDateFormat(task?.completedAt)) ||
+                    dateUtils.getRequiredDateTimeFormat(task?.completedAt)) ||
                   '--'
                 }
               />
@@ -577,6 +582,7 @@ useFocusEffect(
             setModalVisible(false);
           }}
           onOK={signatureHandler}
+          taskId={taskId}
         />
         <TaskRemarksPopup
           modalType="bottomSheet"
@@ -585,7 +591,9 @@ useFocusEffect(
           handleClose={() => {
             setRemarksModalVisible(false);
           }}
-          onSave={setRemarks}
+          onSave={remarksHandler}
+          taskId={taskId}
+
         />
         <StartTaskPopup
           modalVisible={confirmationVisible}

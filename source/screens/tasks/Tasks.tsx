@@ -125,7 +125,9 @@ useEffect(() => {
     setSortPopupVisible(true);
   };
 
-  const getRequiredArray = (optionalValue?: string) => {    
+  const getRequiredArray = (optionalValue?: string) => {  
+    console.log("optionalValue is ", optionalValue);
+      
     switch (optionalValue || selectedTab) {
       case Tabs[0]: return newTasks;
       case Tabs[1]: return inProgressTasks;
@@ -215,6 +217,8 @@ useEffect(() => {
   };
 
   const renderTasksList = ({ item }: { item: TaskListCardProp['task'] }) => {
+    console.log("item ",item);
+    
     return (
       <View style={{ marginBottom: 8 }}>
         <TaskListCard

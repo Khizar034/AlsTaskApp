@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Image,
   Keyboard,
@@ -23,6 +23,7 @@ interface TaskRemarksPopupProps {
   text: string;
   onSave: (value: string) => void;
   handleClose: () => void;
+  taskId?: string;
 }
 
 export const TaskRemarksPopup: React.FC<TaskRemarksPopupProps> = ({
@@ -31,11 +32,16 @@ export const TaskRemarksPopup: React.FC<TaskRemarksPopupProps> = ({
   handleClose,
   modalStyle,
   text,
+  taskId,
   onSave,
+  
 }) => {
   const [modalHeight, setModalHeight] = useState<'50%' | '68%'>('50%');
   const [value, setValue] = useState('');
 
+  useEffect(() => {
+    setValue('');
+  }, [taskId]);
   // Function to handle Save button click
   const saveClickHandler = () => {
     onSave(value);
