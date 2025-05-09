@@ -507,7 +507,7 @@
 				DEVELOPMENT_TEAM = 52HBUAFX9V;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = logitask/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Al Sharqi Tasks";
+				INFOPLIST_KEY_CFBundleDisplayName = "Alsharqi Tasks";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -546,7 +546,7 @@
 				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 52HBUAFX9V;
 				INFOPLIST_FILE = logitask/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Al Sharqi Tasks";
+				INFOPLIST_KEY_CFBundleDisplayName = "Alsharqi Tasks";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (

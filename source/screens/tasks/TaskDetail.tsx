@@ -334,7 +334,7 @@ useFocusEffect(
         {/* For Basic Task */}
         {task?.taskType==TASK_TYPE.BASIC &&(
         <View style={[styles.row, {width: '100%'}]}>
-          <View style={[styles.column, {width: '52%'}]}>
+          <View style={[styles.column, {width: '70%'}]}>
             <LabelValueRow
               label="Due Date:"
               value={
@@ -342,38 +342,33 @@ useFocusEffect(
                   dateUtils.getRequiredDateFormat(task?.dueDate)) ||
                 '--'
               }
-            />           
+            />  
+             <LabelValueRow
+              label="Estimated Duration:"
+              value={task?.estimatedDuration || '--'}
+            />            
             <LabelValueRow
               label="Started At:"
               value={
                 (task?.startedAt &&
-                  dateUtils.getRequiredDateFormat(task?.startedAt)) ||
+                  dateUtils.getRequiredDateTimeFormat(task?.startedAt)) ||
                 '--'
               }
             />
             <LabelValueRow
-              label="completed At:"
+              label="Completed At:"
               value={
                 (task?.completedAt &&
-                  dateUtils.getRequiredDateFormat(task?.completedAt)) ||
+                  dateUtils.getRequiredDateTimeFormat(task?.completedAt)) ||
                 '--'
               }
-            />            
-          </View>
-          <View style={[styles.column, {width: '48%'}]}>
-            <LabelValueRow
-              label="Estimated Duration:"
-              value={task?.estimatedDuration || '--'}
-            />                        
-              <LabelValueRow
-                label=""
-                value=''
-              />            
+            />  
             <LabelValueRow
               label="Task Duration:"
               value={task?.taskDuration || '--'}
             />           
           </View>
+          
         </View>)}
         {/* For Appointment Task */}
          {task?.taskType == TASK_TYPE.APPOINTMENT && (

@@ -23,6 +23,44 @@
           "other_platform_oauth_client": []
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:946135271557:android:a5d2bb5a151507970681ec",
+        "android_client_info": {
+          "package_name": "com.alsharqi.task"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCYMFcuKfKqT8FOi38Jn-r3qRLZEgN3H9Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:946135271557:android:ce57e088b01c375c0681ec",
+        "android_client_info": {
+          "package_name": "com.alsharqi.tasks"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCYMFcuKfKqT8FOi38Jn-r3qRLZEgN3H9Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
     }
   ],
   "configuration_version": "1"

@@ -1,4 +1,4 @@
-package com.alsharqi.logitasks
+package com.alsharqi.task
 
 import android.app.Application
 import com.facebook.react.PackageList

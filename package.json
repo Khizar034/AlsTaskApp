@@ -1,5 +1,5 @@
 {
-  "name": "logitask",
+  "name": "alsharqitasks",
   "version": "0.0.1",
   "private": true,
   "scripts": {
@@ -9,7 +9,7 @@
     "start": "react-native start",
     "test": "jest",
     "clean": "cd android && ./gradlew clean && cd ..",
-    "gen-key": "keytool -genkey -v -keystore logitask-release-key.keystore -alias logitask-key-alias -keyalg RSA -keysize 2048 -validity 20000",
+    "gen-key": "keytool -genkey -v -keystore alsharqitasks-release-key.keystore -alias alsharqitasks-key-alias -keyalg RSA -keysize 2048 -validity 20000",
     "build": "babel src -d lib"
   },
   "dependencies": {
