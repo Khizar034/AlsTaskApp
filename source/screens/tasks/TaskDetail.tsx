@@ -510,6 +510,7 @@ useFocusEffect(
             </Text>
             {signature ||task?.signatureUrl ? (
               <TouchableOpacity
+              disabled={task?.status==="Completed" || task?.status==="Canceled"}
                 onPress={() => {
                   setModalVisible(true);
                 }}>
@@ -544,7 +545,9 @@ useFocusEffect(
               {Remarks||task?.remarks ? 'Remarks' : 'Add Remarks'}
             </Text>
             {Remarks|| task?.remarksData ? (
-              <TouchableOpacity onPress={() => {
+              <TouchableOpacity
+              disabled={task?.status==="Completed" || task?.status==="Canceled"}
+               onPress={() => {
                 setRemarksModalVisible(true);
               }}>
               <Text style={styles.value}>{task?.remarksData||Remarks}</Text>
