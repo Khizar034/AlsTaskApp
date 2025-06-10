@@ -1,3 +1,20 @@
+
+
+# Requirement Run app for android
+Change the app.json content ["name":"Alsharqi Tasks"]
+{
+  "name": "Alsharqi Tasks",
+  "displayName": "Al Sharqi Tasks"
+}
+
+# Requirement Run app for ios
+Change the app.json content ["name":"logitask"]
+{
+  "name": "logitask",
+  "displayName": "Al Sharqi Tasks"
+}
+
+
 This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
 
 # Getting Started
