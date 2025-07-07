@@ -13,7 +13,7 @@ import COLORS from '../../utils/colors';
 import Divider from '../divider';
 import useAuthStore from '../../zustand/stores/authStore';
 import { useNavigation } from '@react-navigation/native';
-import { hp, wp } from '../../utils/responsiveUtils';
+import { hp, normalize, wp } from '../../utils/responsiveUtils';
 import { getInitials } from '../../utils/stringUtils';
 
 interface ProfilePopupProps {
@@ -164,27 +164,27 @@ const styles = StyleSheet.create({
     width: wp('69%'),
     height: hp('100%'),
     backgroundColor: COLORS.White,
-    borderTopRightRadius: 20,
-    borderBottomRightRadius: 20,
-    padding: 5,
-    paddingTop: 55,
+    borderTopRightRadius: wp(4.98),
+    borderBottomRightRadius: wp(4.98),
+    padding: wp(1.24),
+    paddingTop: wp(13.68),
   },
-  backImg: { width: 21, height: 20, marginHorizontal: 14 },
-  userRole: { fontSize: 14, color: COLORS.Gray0 },
-  title: { fontSize: 21, color: COLORS.Black },
+  backImg: { width: wp(5.22), height: hp(2.29), marginHorizontal: wp(3.48) },
+  userRole: { fontSize: normalize(14), color: COLORS.Gray0 },
+  title: { fontSize: normalize(21), color: COLORS.Black },
   circle: {
-    marginLeft: -4,
-    marginVertical: 8,
-    marginTop: 25,
-    width: 60,
-    height: 60,
-    borderRadius: 60,
+    marginLeft: wp(-1.0),
+    marginVertical: hp(0.92),
+    marginTop: hp(2.86),
+    width: wp(14.93),
+    height: wp(14.93),
+    borderRadius: wp(14.93),
     backgroundColor: COLORS.Red4,
     justifyContent: 'center',
     alignItems: 'center', 
   },
   initials:{
-fontSize:26,
+fontSize:normalize(26),
 color:'#ff0000',
 fontWeight:'700'
   },
@@ -202,23 +202,23 @@ fontWeight:'700'
   contentContainer: {
     alignItems: 'flex-start',
     position: 'relative',
-    paddingHorizontal: 18,
+    paddingHorizontal: wp(4.48),
     flex: 1,
   },
-  sapce: { height: 20 },
+  sapce: { height: hp(2.29) },
   optionContainer: {
-    height: 35,
-    width: 35,
-    padding: 5,
-    borderRadius: 7,
+    height: wp(8.71),
+    width: wp(8.71),
+    padding: wp(1.24),
+    borderRadius: wp(1.74),
     backgroundColor: COLORS.Red4,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 15,
+    marginRight: wp(3.73),
   },
-  optionImg: { width: 24, height: 24 },
-  optionTxt: { fontSize: 16, color: COLORS.Black, fontWeight: '500' },
+  optionImg: { width: wp(5.97), height: wp(5.97) },
+  optionTxt: { fontSize: normalize(16), color: COLORS.Black, fontWeight: '500' },
   logoContainer: { position: 'absolute', bottom: hp(-1.5), left: wp(0.9) },
-  logo: { width: 90, height: 90, marginHorizontal: 8 },
-  appVersion: { fontSize: 10, color: COLORS.Gray2 },
+  logo: { width: wp(22.39), height: wp(22.39), marginHorizontal: wp(1.99) },
+  appVersion: { fontSize: normalize(10), color: COLORS.Gray2 },
 });

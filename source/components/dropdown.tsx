@@ -1,5 +1,5 @@
 import React from 'react';
-import {Image, Platform, StyleSheet, ViewStyle} from 'react-native';
+import {Image, Platform, StyleSheet, TextStyle, ViewStyle} from 'react-native';
 import DropDownPicker, {ItemType} from 'react-native-dropdown-picker';
 import Images from '../assets/images';
 
@@ -20,7 +20,10 @@ type ALSDropdownProps = {
   zIndex: number;
   isLastIndex?: boolean;
   style?:ViewStyle;
+  labelStyle?:TextStyle;
+  placeholderStyle?:TextStyle;
   dropDownContainerStyle?:ViewStyle;
+  listItemLabelStyle?:TextStyle;
 };
 
 const ALSDropdown: React.FC<ALSDropdownProps> = ({
@@ -28,6 +31,9 @@ const ALSDropdown: React.FC<ALSDropdownProps> = ({
   placeholder,
   defaultValue,
   onChangeItem,
+  labelStyle,
+  placeholderStyle,
+  listItemLabelStyle,
   type,
   open,
   setOpen,
@@ -59,6 +65,9 @@ const ALSDropdown: React.FC<ALSDropdownProps> = ({
       setOpen={setOpen}
       setValue={setValue}
       placeholder={placeholder}
+      placeholderStyle={placeholderStyle}
+      listItemLabelStyle={listItemLabelStyle}
+      labelStyle={labelStyle}
       style={[styles.style,style, {zIndex: zIndex}]}
       onSelectItem={onChangeHandler}
       containerStyle={[styles.container,,Platform.OS == 'ios' ?  {...dropDownContainerStyle,zIndex: zIndex}:{}]}

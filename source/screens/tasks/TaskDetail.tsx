@@ -28,6 +28,7 @@ import {TASK_TYPE} from '../../assets/data/taskData';
 import { StartTaskPopup } from '../../components/alertPopup';
 import Geolocation from '@react-native-community/geolocation';
 import { isTaskDoAble, operationAlertMessage, shouldShowCheckInOutButton } from '../../utils/taskUtils';
+import { hp, normalize, wp } from '../../utils/responsiveUtils';
 
 
 type TaskDetailsProps = NativeStackScreenProps<TaskStackParamList, 'TasksDetail'>;
@@ -267,11 +268,11 @@ useFocusEffect(
       }}
       />
       <StatusBar backgroundColor={COLORS.Gray4} />      
-      <ScrollView style={[styles.screenBg,{paddingBottom:80}]} 
+      <ScrollView style={[styles.screenBg,{paddingBottom:hp(9.15)}]} 
       removeClippedSubviews={false}
       showsVerticalScrollIndicator={false}
       >
-        <View style={[styles.row, {marginVertical: 16}]}>
+        <View style={[styles.row, {marginVertical: hp(1.83)}]}>
           <Text style={styles.mainLabel}>Task No. {taskId}</Text>
           <View style={styles.statusContainer}>
               <Chip
@@ -516,7 +517,7 @@ useFocusEffect(
                 }}>
                 <Image
                   resizeMode={'contain'}
-                  style={{width: '100%', paddingTop: 50, marginTop: 5, height: 100}}
+                  style={{width: '100%', paddingTop: hp(5.72), marginTop: hp(0.57), height: hp(11.44)}}
                   source={{uri: task?.signatureUrl?task?.signatureUrl:signature}}
                 />
               </TouchableOpacity>
@@ -529,7 +530,7 @@ useFocusEffect(
                     onPress={() => {
                       setModalVisible(true);
                     }}>
-                    <Image source={Images.AddFilled} style={styles.addIcon} />
+                    <Image source={Images.AddFilled} style={styles.addIcon} resizeMode='contain'/>
                   </TouchableOpacity>
                 </Text>
               </>
@@ -561,7 +562,7 @@ useFocusEffect(
                     onPress={() => {
                       setRemarksModalVisible(true);
                     }}>
-                    <Image source={Images.AddFilled} style={styles.addIcon} />
+                    <Image source={Images.AddFilled} style={styles.addIcon} resizeMode='contain'/>
                   </TouchableOpacity>
                 </Text>
               </>
@@ -570,7 +571,7 @@ useFocusEffect(
             </>
           )
         }
-        <View style={{height:100}}/>
+        <View style={{height:hp(11.44)}}/>
         <TaskSignaturePopup
           modalType="bottomSheet"
           key={taskId}
@@ -607,7 +608,7 @@ useFocusEffect(
                  />
         
       </ScrollView>            
-      <View style={{position:'absolute',bottom:-10,width:'100%',paddingHorizontal:15,alignSelf:'center'}}>
+      <View style={{position:'absolute',bottom:hp(-1.14),width:'100%',paddingHorizontal:wp(3.73),alignSelf:'center'}}>
         {
           isTaskDoAble(task?.status) &&(            
             <SwipeToStartTask
@@ -640,14 +641,14 @@ const styles = StyleSheet.create({
     position:'relative'
   },
   screenBg: {
-    paddingHorizontal: 17,
+    paddingHorizontal: wp(4.23),
     position:'relative',    
   },
   sectionTitle: {
-    fontSize: 16,
+    fontSize: normalize(16),
     fontWeight: '600',
-    marginTop: 15,
-    marginBottom: 10,
+    marginTop: hp(1.72),
+    marginBottom: hp(1.14),
     textAlignVertical: 'center',
   },
   row: {
@@ -659,17 +660,17 @@ const styles = StyleSheet.create({
     gap: 15,
   },
   mainLabel: {
-    fontSize: 20,
+    fontSize: normalize(20),
     fontWeight: 'bold',
   },
   label: {
-    fontSize: 13,
+    fontSize: normalize(13),
     fontWeight: '600',
-    marginRight: 3,
+    marginRight: wp(0.75),
     color: COLORS.Gray2,
   },
   value: {
-    fontSize: 13,
+    fontSize: normalize(13),
     fontWeight: '400',
     color: COLORS.Black,
     letterSpacing: 0.1,
@@ -679,12 +680,12 @@ const styles = StyleSheet.create({
     marginLeft: 'auto',
   },
   status: {
-    fontSize: 12,
+    fontSize: normalize(12),
     fontWeight: 'bold',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
-    marginLeft: 8,
+    paddingHorizontal: wp(1.99),
+    paddingVertical: hp(0.46),
+    borderRadius: wp(1),
+    marginLeft: wp(1.99),
   },
   critical: {
     backgroundColor: '#ffcccc',
@@ -697,42 +698,42 @@ const styles = StyleSheet.create({
   signature: {
     fontFamily: 'Cursive',
     fontStyle: 'italic',
-    fontSize: 25,
+    fontSize: normalize(25),
   },
   addButton: {
-    width: 22,
-    height: 18,
-    borderRadius: 20,
+    width: wp(5.47),
+    height: hp(2.06),
+    borderRadius: wp(4.98),
     justifyContent: 'center',
     alignItems: 'center',
   },
-  addIcon: {height: 22, width: 22, marginTop: 12, marginLeft: 10},
+  addIcon: {height: hp(2.52), width: wp(5.47), marginTop: hp(1.37), marginLeft: wp(2.49)},
   divider: {
-    marginTop: 17,
+    marginTop: hp(1.95),
     borderBottomColor: COLORS.Gray3,
-    borderBottomWidth: 1.3,
+    borderBottomWidth: hp(0.15),
   },
   checkInBtnStyle:{
     alignSelf: 'center',
-    paddingVertical: 10,
+    paddingVertical: hp(1.14),
     // width: '50%',
-    paddingHorizontal: 25,
+    paddingHorizontal: wp(6.22),
     backgroundColor: COLORS.Red1,
     alignItems: 'center',
-    borderRadius: 10
+    borderRadius: wp(2.49)
   },
     checkOutBtnStyle:{
-      paddingVertical: 5,
+      paddingVertical: hp(0.57),
       // width: '50%',
-      paddingHorizontal: 25,
+      paddingHorizontal: wp(6.22),
       backgroundColor: COLORS.White,
       borderColor:COLORS.Red1,
-      borderWidth:2,
+      borderWidth:wp(0.5),
       alignItems: 'center',
-      borderRadius: 10
+      borderRadius: wp(2.49)
     },
-    checkInBtnTxtStyle:{ fontSize: 16, color: COLORS.White},
-    checkOutBtnTxtStyle:{ fontSize: 12, color: COLORS.Red1,fontWeight:'600'},
+    checkInBtnTxtStyle:{ fontSize: normalize(16), color: COLORS.White},
+    checkOutBtnTxtStyle:{ fontSize: normalize(12), color: COLORS.Red1,fontWeight:'600'},
 });
 
 export default TaskDetail;

@@ -8,6 +8,7 @@ import {
   Dimensions,
   FlatList,
   Image,
+  SafeAreaView,
   StatusBar,
   StyleSheet,
   Text,
@@ -33,6 +34,7 @@ import dateUtils from '../../utils/dateUtils';
 import { debounce } from '../../utils/performanceUtils';
 import useAuthStore from '../../zustand/stores/authStore';
 import useTaskStore, { AgendaFilterTypes } from '../../zustand/stores/tasksStore';
+import { hp, normalize, wp } from '../../utils/responsiveUtils';
 
 const { width, height } = Dimensions.get('window');
 // type HomeScreenProps = NativeStackScreenProps<TabParamList, 'Home'>;
@@ -187,14 +189,14 @@ const Home = ({navigation}: HomeScreenProps) => {
             backgroundColor: quickFilter === item ? COLORS.GrayChipSelectedBg : COLORS.GrayChipBg,
             marginRight: width>600?10:6,
             marginLeft: 0,
-            paddingHorizontal: width>600?25:15,
-            borderRadius: 10,
+            paddingHorizontal: width>600?wp(6.22):wp(3.73),
+            borderRadius: wp(2.49),
           }}
           txtStyles={{
             color: COLORS.Black,
-            fontSize: width>600?24:14,
+            fontSize: width>600?normalize(18):normalize(14),
             fontWeight: '500',
-            marginVertical: 4,
+            marginVertical: hp(0.46),
           }}
         />
       </TouchableOpacity>
@@ -216,7 +218,7 @@ const Home = ({navigation}: HomeScreenProps) => {
 
 const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
   return (
-    <View style={{ marginBottom: 6 }}>
+    <View style={{ marginBottom: hp(0.69) }}>
       <TaskListCard
         task={item}
         onPress={() => navigationHandler(item.taskId)}
@@ -238,15 +240,15 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
   }) => {
     return (
       <View style={[styles.rowSpaceBetweenCenter, styles.filterChip]}>
-        <Text style={{color: COLORS.Black2,fontWeight:'bold'}}>{item}:</Text>
-        <Text style={{color: COLORS.Black2,fontWeight:'600'}}>{filters[item]}</Text>
+        <Text style={{color: COLORS.Black2,fontWeight:'bold',fontSize:normalize(10)}}>{item}:</Text>
+        <Text style={{color: COLORS.Black2,fontWeight:'600',fontSize:normalize(11)}}>{filters[item]}</Text>
         <TouchableOpacity
           onPress={() => {
             resetFilter(item);
           }}>
           <Image
             source={Images.Cross}
-            style={{height: 15, width: 15, marginLeft: 5}}
+            style={{height: hp(1.72), width: wp(3.73), marginLeft: wp(1.24)}}
             resizeMode="contain"
           />
         </TouchableOpacity>
@@ -274,10 +276,10 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
 
   return (
     <View style={styles.container}>
-      {/* <SafeAreaView /> */}
+      <SafeAreaView />
       <StatusBar backgroundColor={COLORS.Gray4} />
       {isLoading && <Loader loading={isLoading} />}
-      <View style={{height: 20}} />
+      <View style={{height: hp(2.29)}} />
       <View style={styles.rowStart}>
         <View style={{width: !isInputFocused ? width<600?'85%':'92%' : '100%'}}>
           <TextField
@@ -286,11 +288,16 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
             onChangeText={text => setSearchTerm(text)}
             rightIcon={Images.inputSearch}
             rightIconPress={() => {}}
-            rowContainerStyle={{
-              backgroundColor: 'transparent',
-              paddingRight: 6,
-            }}
-            mainContainer={{paddingHorizontal: 10}}
+
+            // rowContainerStyle={{
+            //   backgroundColor: 'transparent',
+            //   paddingRight: wp(1.49),
+            // }}
+            // mainContainer={{paddingHorizontal: wp(2.49)}}
+
+            rowContainerStyle={styles.rowContainerStyle}
+        textInputStyle={styles.textInputStyle}
+        mainContainer={styles.mainContainer}
             onFocus={() => {
               setInputFocused(false)                         
           }        
@@ -300,7 +307,7 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
         </View>
         {!isInputFocused && (
           <TouchableOpacity onPress={filterClickHandler}>
-            <Image source={Images.Filter} style={styles.filterImage} />
+            <Image source={Images.Filter} style={styles.filterImage}  resizeMode='contain'/>
           </TouchableOpacity>
         )}
       </View>
@@ -320,7 +327,7 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
               removeClippedSubviews={false}
             />
           </View>          
-      <Text style={[styles.title, { fontSize: 20 }]}>
+      <Text style={[styles.title, { fontSize: normalize(20) }]}>
         {quickFilter !== 'Custom'
           ? dateUtils.getRequiredDateRange(quickFilter).dateRange
           : `${dateUtils.formatDate(selectedStartDate!)} - ${dateUtils.formatDate(selectedEndDate!)}`}
@@ -328,7 +335,7 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
           <View
             style={[
               styles.rowSpaceBetweenCenter,
-              {marginVertical: 10, paddingHorizontal: 5},
+              {marginVertical: hp(1.14), paddingHorizontal: wp(1.24)},
             ]}>
             <Text style={styles.taskCountLabel}>
               {' '}
@@ -351,7 +358,7 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
             <View
               style={[
                 styles.rowSpaceBetweenCenter,
-                {marginVertical: 10, paddingHorizontal: 5},
+                {marginVertical: hp(1.14), paddingHorizontal: wp(1.24)},
               ]}>
               <FlatList
                 data={appliedFilterKeys || []}
@@ -361,7 +368,7 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
                 showsHorizontalScrollIndicator={false}
               />
               <TouchableOpacity onPress={clearAllFilters}>
-                <Text style={{color: COLORS.DarkGray, fontWeight: 500}}>
+                <Text style={{color: COLORS.DarkGray, fontWeight: 500,fontSize:normalize(11)}}>
                   Clear all
                 </Text>
               </TouchableOpacity>
@@ -421,17 +428,17 @@ export default Home;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: 5,
-    paddingVertical:width>= 430?'8%':'6%',
+    paddingHorizontal: wp(1.24),
+    // paddingTop:width>= 430?'8%':'6%',
     backgroundColor: COLORS.Gray4,
   },
   title: {
-    fontSize: 24,
+    fontSize: normalize(24),
     color: COLORS.Black,
     fontWeight: '600',
-    paddingLeft: 10,
+    paddingLeft: wp(2.49),
   },
-  taskCountLabel: {fontSize: 14, color: COLORS.Gray2},
+  taskCountLabel: {fontSize: normalize(14), color: COLORS.Gray2},
   rowSpaceBetweenCenter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -443,15 +450,43 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   rowStart: {flexDirection: 'row', justifyContent: 'flex-start'},
-  filterImage: {height: 45, width: 45, marginRight: 40},
-  quickFiltersContainer: {paddingLeft: 6, marginVertical: 10},
-  chevronImg: {height: 10, width: 10},
+  filterImage: {height: hp(5.15), width: hp(5.15), marginHorizontal: wp(1)},
+  quickFiltersContainer: {paddingLeft: 6, marginVertical: hp(1.14)},
+  chevronImg: {height: hp(1.14), width: wp(2.49)},
   filterChip: {
     backgroundColor: COLORS.Gray3,
-    marginRight: 7,
-    paddingVertical: 7,
-    paddingHorizontal: 10,
-    borderRadius: 10,
+    marginRight: wp(1.74),
+    paddingVertical: hp(0.8),
+    paddingHorizontal: wp(2.49),
+    borderRadius: wp(2.49),
   },
+
+
+
+
+  rowContainerStyle:{          
+    backgroundColor:'transparent',
+    borderColor: COLORS.Gray3,
+    height: hp(5.72),
+    borderRadius: wp(2.49),
+    borderWidth: wp(0.25),              
+  },
+  textInputStyle:{
+    // width: '80%',
+    borderColor: COLORS.Black2,
+    fontSize: normalize(12),
+    height: hp(5.15),
+paddingHorizontal: wp(3.73),
+borderRadius: wp(2.49),
+marginVertical: hp(0.57),
+  },
+  mainContainer:{
+    // width: wp('42%'),
+    height: hp(7.66),
+    borderColor: COLORS.Black2,
+  },
+  titleStyle: {
+    fontSize: normalize(14) 
+},
   // chipContainer:(quickFilter:string,item:string)=>({ backgroundColor: quickFilter == item ? COLORS.Gray : COLORS.Gray3, marginLeft: 1, paddingVertical: 10, paddingHorizontal: 15, borderRadius: 10 })
 });

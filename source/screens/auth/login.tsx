@@ -16,6 +16,7 @@ import Button from '../../components/Button';
 import AuthStyles from './authStyles';
 import useAuthStore from '../../zustand/stores/authStore';
 import Loader from '../../components/loader';
+import { hp, wp } from '../../utils/responsiveUtils';
 
 export type LoginScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -51,13 +52,13 @@ const Login: React.FC<LoginScreenProps> = ({navigation}) => {
       {isLoading && <Loader loading={isLoading} />}
       <Image
         source={Images.alSharqiLogo}
-        width={250}
-        height={120}
+        width={wp(62.19)}
+        height={hp(13.73)}
         style={{
-          alignSelf: 'center',
-          height: 120,
-          width: 230,
-          marginVertical: 20,
+          alignSelf: 'center',          
+          marginVertical: hp(2.29),
+          width: wp(62.19),
+        height:hp(13.73)
         }}
         resizeMode="contain"
       />
@@ -77,16 +78,20 @@ const Login: React.FC<LoginScreenProps> = ({navigation}) => {
       <TextField
         placeholder="Enter your username"
         title="Username*"
-        rowContainerStyle={AuthStyles.inputStyles}
+        rowContainerStyle={AuthStyles.rowContainerStyle}
+        textInputStyle={AuthStyles.textInputStyle}
+        mainContainer={AuthStyles.mainContainer}
         value={name}
         onChangeText={setName}
       />
 
-      <View style={{height: 40}} />
+      <View style={{height: hp(4.58)}} />
       <TextField
         placeholder="Enter your password"
         title="Password*"
-        rowContainerStyle={AuthStyles.inputStyles}
+        rowContainerStyle={AuthStyles.rowContainerStyle}
+        textInputStyle={AuthStyles.textInputStyle}
+        mainContainer={AuthStyles.mainContainer}
         rightIcon={showPassword ?  Images.Eye:Images.EyeSlash}
         rightIconPress={() => setShowPassword(!showPassword)}
         secureTextEntry={showPassword ? false : true}
@@ -95,7 +100,7 @@ const Login: React.FC<LoginScreenProps> = ({navigation}) => {
         onChangeText={setPassword}
         onSubmitEditing={signInClickHandler}
       />
-      <View style={{alignSelf: 'flex-end', marginTop: 20, marginBottom: 50}}>
+      <View style={{alignSelf: 'flex-end', marginTop: hp(2.29), marginBottom: hp(5.72)}}>
         <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')}>
           <Text style={AuthStyles.forgotTxt}>Forgot password?</Text>
         </TouchableOpacity>

@@ -23,6 +23,7 @@ import Chip from '../chip';
 import dateUtils from '../../utils/dateUtils';
 import {CapitalizeFirstLetter} from '../../utils/stringUtils';
 import { TASK_TYPE } from '../../assets/data/taskData';
+import { hp, normalize, wp } from '../../utils/responsiveUtils';
 interface KeyValuesRowProps {
   keyLeft?: string;
   valueLeft?: string;
@@ -39,7 +40,7 @@ const KeyValuesRow = ({
   rightStyle
 }: KeyValuesRowProps) => {
   return (
-    <View style={[styles.rowSpaceBetweenCenter, {marginTop: 10},valueLeft&&valueLeft?.length>=8&&{flexDirection:'column',alignItems:'flex-start'}]}>
+    <View style={[styles.rowSpaceBetweenCenter, {marginTop: hp(1.14)},valueLeft&&valueLeft?.length>=8&&{flexDirection:'column',alignItems:'flex-start'}]}>
       <View style={[styles.rowStartCenter, {flex: 1}]}>
         <Text style={[styles.value, {color: COLORS.Gray2}]}>{keyLeft} </Text>
         <Text style={[styles.value]}>{valueLeft} </Text>
@@ -132,7 +133,7 @@ const TaskListCard = ({task,onPress}: TaskListCardProp) => {
             {/* {taskType === TASK_TYPE.APPOINTMENT && (
               <KeyValuesRow keyLeft='APPt Date:' valueLeft={dateUtils.getRequiredDateFormat(appointmentDate)} keyRight='Appt Status:' valueRight={appointmentStatus}/>)} */}
       {taskType==TASK_TYPE.MOVE&&(<KeyValuesRow keyLeft='Location:' valueLeft={location||'---'} keyRight='Trip Type:' valueRight={tripType||'---'}/>)}
-      <View style={[styles.rowSpaceBetweenCenter, {marginTop: 10}]}>
+      <View style={[styles.rowSpaceBetweenCenter, {marginTop: hp(1.14)}]}>
         {taskType!==TASK_TYPE.BASIC  ? (
           <Chip
             text={taskType==TASK_TYPE.APPOINTMENT?`Appt.ID: ${appointmentId||'--'}`:`Move ID: ${moveId||'---'}`}
@@ -143,7 +144,7 @@ const TaskListCard = ({task,onPress}: TaskListCardProp) => {
             txtStyles={{color: COLORS.Black, fontWeight: '500'}}
           />
         ) : (
-          <View style={{height: 8}} />
+          <View style={{height: hp(0.92)}} />
         )}
         <View>
           {/* <Text style={styles.viewDetail}>View details</Text> */}
@@ -156,10 +157,10 @@ const TaskListCard = ({task,onPress}: TaskListCardProp) => {
 const styles = StyleSheet.create({
   container: {
     backgroundColor: COLORS.White,
-    borderRadius: 15,
-    paddingHorizontal: 12,
+    borderRadius: wp(3.73),
+    paddingHorizontal: wp(2.99),
     width: '96%',
-    paddingVertical: 18,
+    paddingVertical: hp(2.06),
     alignSelf: 'center',
     // alignItems: 'center',
   },
@@ -179,19 +180,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    fontSize: 16,
+    fontSize: normalize(16),
     fontWeight: '600',
     color: COLORS.Black,
-    lineHeight: 24,
+    lineHeight: hp(3),
   },
   value: {
-    fontSize: 14,
+    fontSize: normalize(14),
     color: COLORS.Black2,
     fontWeight: '500',
   },
   viewDetail: {
     color: COLORS.Red1,
-    fontSize: 14,
+    fontSize: normalize(14),
     fontWeight: '500',
     textDecorationLine: 'underline',
     textDecorationStyle: 'double',

@@ -1,6 +1,6 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Image, StyleSheet, TouchableOpacity } from 'react-native';
+import { Image, StyleSheet, TouchableOpacity,useWindowDimensions } from 'react-native';
 import Home from '../../screens/home';
 import TaskStack from '../stack/taskStack';
 import Notifications from '../../screens/notifications';
@@ -8,7 +8,7 @@ import Profile from '../../screens/profile';
 import Images from '../../assets/images';
 import COLORS from '../../utils/colors';
 import { TabParamList } from '../navigationPropTypes';
-import { hp } from '../../utils/responsiveUtils';
+import { hp, normalize, wp } from '../../utils/responsiveUtils';
 
 import useTaskStore from '../../zustand/stores/tasksStore';
 
@@ -54,6 +54,7 @@ const getTabIcon = (routeName: keyof TabParamList) => {
 export default function TabNavigator() {
   const { notifications } = useTaskStore();
 
+  const { width:screenWidth } = useWindowDimensions();
   const navigateToRoute = (navigation: any, routeName: keyof TabParamList) => {
     navigation.navigate(routeName);
   };
@@ -64,6 +65,7 @@ export default function TabNavigator() {
       screenOptions={({ route, navigation }) => ({
         headerShown: false,
         tabBarLabel: tabName[route.name as keyof TabParamList] || '',
+        tabBarLabelStyle: { fontSize: normalize(8), },
         tabBarHideOnKeyboard: true,
         tabBarStyle,
         tabBarActiveTintColor: COLORS.Red,
@@ -97,8 +99,14 @@ export default function TabNavigator() {
             ? {
               tabBarBadge: notifications?.unreadCount||0,
               tabBarIconStyle: {
-                width: notifications?.unreadCount >= 10 ? '52%' : '38%',
+                width: notifications?.unreadCount >= 10 ?  screenWidth>600?'24%':  '52%' : '38%',
               },
+              // tabBarBadgeStyle: {
+              //   height: 25,
+              //   width: 25,
+              //   borderRadius: 25,                
+              // }
+              
             }
             : {}
         }
@@ -110,8 +118,9 @@ export default function TabNavigator() {
 
 const styles = StyleSheet.create({
   iconStyle: {
-    height: 22,
-    width: 22,
+    height: wp(5.5),
+    width: wp(5.5),
+    marginRight:wp(1),
     resizeMode: 'contain',
   },
 });

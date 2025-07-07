@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import FastImage, {ImageStyle as FastImageStyle} from 'react-native-fast-image';
 import COLORS from '../utils/colors';
+import { hp, wp } from '../utils/responsiveUtils';
 // Define interfaces for the component props
 interface LoaderProps {
   loading: boolean;
@@ -65,17 +66,17 @@ const styles = StyleSheet.create({
   spinnerWrapper: {
     height: '15%',
     width: '35%',
-    borderRadius: 10,
+    borderRadius: wp(2.49),
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-around',
   } as ViewStyle,
   loaderImage: {
-    width: 100,
-    height: 100,
+    width: wp(24.88),
+    height: wp(24.88),
   } as ImageStyle & FastImageStyle,
   spinner: {
-    marginTop: 10,
+    marginTop: hp(1.14),
   },
 });
 

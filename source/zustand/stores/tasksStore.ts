@@ -96,11 +96,22 @@ remarks:string,
 
 
 type notificationType = {
-    allCount: number,
-    unreadCount: number,
-    all: [],
-    unread: []
+    
+      all: [  // <-- Array of groups, each group = {notificationDate, notificationData: [...]}
+        { notificationDate: string, notificationData: [] },        
+      ],
+      unread: [  // <-- Array of groups, each group = {notificationDate, notificationData: [...]}
+        { notificationDate: string, notificationData: [] },        
+      ],
+      allCount: number,
+      unreadCount: number    
   }
+// type notificationType = {
+//     allCount: number,
+//     unreadCount: number,
+//     all: [],
+//     unread: []
+//   }
   
 interface TasksState {
     isLoading: boolean;
@@ -125,14 +136,27 @@ interface TasksState {
     agendaTasks: [],
     notifications: notificationType,
     getNotifications: () => Promise<void>;
+    markNotificationAsRead: (notificationId: string) => Promise<void>;
 }
 
-const initialNotifications: notificationType = {
-    allCount: 0,
-    unreadCount: 0,
-    all: [],
-    unread: [],
+const initialNotifications: notificationType = {    
+      all: [  // <-- Array of groups, each group = {notificationDate, notificationData: [...]}
+        { notificationDate: "", notificationData: [] },        
+      ],
+      unread: [  // <-- Array of groups, each group = {notificationDate, notificationData: [...]}
+        { notificationDate: "", notificationData: [] },
+        // ...
+      ],
+      allCount: 0,
+      unreadCount: 0
+    
   };
+// const initialNotifications: notificationType = {
+//     allCount: 0,
+//     unreadCount: 0,
+//     all: [],
+//     unread: [],
+//   };
 const handleApiError = (error: any, set: (state: Partial<TasksState>) => void) => {
     set({ error: error || 'An unexpected error occurred' });
     console.error(error);
@@ -140,7 +164,7 @@ const handleApiError = (error: any, set: (state: Partial<TasksState>) => void) =
   
   
 const useTaskStore = create<TasksState>()(    
-        devtools((set) => ({
+        devtools((set,get) => ({
             isLoading: false,
             error: null,
             AgendaFilters: { status: '', priority: '', recordType: '' },
@@ -153,12 +177,13 @@ const useTaskStore = create<TasksState>()(
             agendaTasks: [],
             notifications: initialNotifications,
 
-
             logiTasks: async (body: AgendaTasksBodyType, onSuccess: () => void) => {  
                 console.log("payload is ",body);
                                               
                 set({ isLoading: true })
                 try {
+                    console.log("axiosInstande is ", axiosInstance.getUri()+" "+API.AGENDA_LIST);
+                    
                     const response = await axiosInstance.post('/tmsm/1.0/logi-tasks', body);
                     if (response.status == 200) {
                         console.log("✅ API Response:", JSON.stringify(response?.data?.tasks,null,2));
@@ -298,67 +323,77 @@ const useTaskStore = create<TasksState>()(
                 }
               },
               getNotifications: async () => {
-                set({ isLoading: true })
+                set({ isLoading: true });
                 try {
                   const response = await axiosInstance.get(API.NOTIFICATIONS);
-        
-                  if (response?.status == 200) {
-                    const { allCount, unreadCount, all, unread } = response?.data;
-                    // console.log("response data is ",response.data);              
-                    // const notifications = {
-                    //   allCount: response?.data?.allCount,
-                    //   unreadCount: response?.data?.unreadCount,
-                    //   all: response?.data?.all,
-                    //   unread: response?.data?.unread
-                    // }
-                    // set({ isLoading: false, notifications: notifications });
-                    console.log(JSON.stringify(all, null, 2));            
+                  if (response?.status === 200) {
                     set({
-                      notifications: { allCount, unreadCount, all, unread },
-                      isLoading: false,
+                      notifications: {
+                        all: response.data.all,          // already grouped by date
+                        unread: response.data.unread,    // already grouped by date
+                        allCount: response.data.allCount,
+                        unreadCount: response.data.unreadCount,
+                      },
+                      // notifications: {
+                      //   all: response.data.all,          // already grouped by date
+                      //   unread: response.data.unread,    // already grouped by date
+                      //   allCount: response.data.allCount,
+                      //   unreadCount: response.data.unreadCount,
+                      // },
                     });
                   }
                 } catch (error) {
                   handleApiError(' ', set);
-                }
-                finally {
-                  set({ isLoading: false })
+                } finally {
+                  set({ isLoading: false });
                 }
               },
-
-            // performOperation: async (body: TaskDetailBodyType, onSuccess: () => void) => {
-                
+            //   getNotifications: async () => {
             //     set({ isLoading: true })
             //     try {
-            //         // console.log("before ");
-            //     console.log("body of perform operation is ",body);                    
-            //         // const response = await axiosInstance.put(API.TASK_OPERATIONS, body)
-            //         const response = await axiosInstance.put('/tmsm/1.0/logi-tasks/operations', body)
-            //         console.log("response of operation is ",response);
-                    
-            //         if (response.status == 200) {
-            //             console.log("response of operation api is ", response.data);
-            //             let {taskId}=body;
-            //             console.log("here id is ",taskId);
-                        
-            //             const resp = await axiosInstance.get(`${API.TASK_DETAIL}?taskId=${taskId}`)
-            //             if (resp.status == 200) {
-            //                 console.log("response of inside detail is  ", resp.data);
-            //                 set({ task: resp.data.taskDetail })
-            //                 onSuccess();
-            //             }
-            //         }
-            //         else {
-            //             console.log("inside else of response 200");
-            //         }
+            //       const response = await axiosInstance.get(API.NOTIFICATIONS);
+        
+            //       if (response?.status == 200) {
+            //         const { allCount, unreadCount, all, unread } = response?.data;
+            //         console.log(JSON.stringify(response?.data, null, 2));            
+            //         // console.log("response data is ",response.data);                                  
+            //         // console.log(JSON.stringify(all, null, 2));            
+            //         set({
+            //           notifications: { allCount, unreadCount, all, unread },
+            //           isLoading: false,
+            //         });
+            //       }
             //     } catch (error) {
-            //         console.log("Unable to perform operation ", error);
-            //         set({ error: "unable to get Task detail" })
+            //       handleApiError(' ', set);
             //     }
             //     finally {
-            //         set({ isLoading: false })
+            //       set({ isLoading: false })
             //     }
-            // },
+            //   },
+
+              // this method is used to call api to mark notification as read
+              markNotificationAsRead: async (notificationId: string) => {
+                console.log("notificationId from store ", notificationId);
+                
+                set({ isLoading: true });
+                try {
+                  const response = await axiosInstance.put(API.NOTIFICATIONS + `?notificationId=${notificationId}`);
+                  if (response?.status === 200) {
+                    // Get access to other actions
+                    const { getNotifications } = get();   // <--- This is the magic line!
+                    await getNotifications();              // Call it to refresh notifications
+                  }
+                } catch (error) {
+                    console.log("url is ", axiosInstance.getUri()+API.NOTIFICATIONS + `notificationId=${notificationId}`);
+                    
+                    console.log("Error marking notification as read:", error);
+                    
+                  handleApiError(' ', set);
+                } finally {
+                  set({ isLoading: false });
+                }
+              },
+              
         })),
         
 );

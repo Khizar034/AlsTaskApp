@@ -27,6 +27,7 @@ import {
   SimpleAlertMessagePopup,
 } from '../../components/alertPopup';
 import useAuthStore from '../../zustand/stores/authStore';
+import { hp, normalize, wp } from '../../utils/responsiveUtils';
 
 type ForgotPasswordScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -73,13 +74,11 @@ const ForgotPassword = ({navigation}: ForgotPasswordScreenProps) => {
       <StatusBar backgroundColor={COLORS.Gray4} />
       <Image
         source={Images.alSharqiLogo}
-        width={250}
-        height={120}
+        width={wp(62.19)}
+        height={hp(13.73)}
         style={{
-          alignSelf: 'center',
-          height: 120,
-          width: 230,
-          marginVertical: 20,
+          alignSelf: 'center',          
+          marginVertical: hp(2.29),
         }}
         resizeMode="contain"
       />
@@ -87,20 +86,22 @@ const ForgotPassword = ({navigation}: ForgotPasswordScreenProps) => {
       <Text
         style={[
           AuthStyles.subTtile,
-          {textAlign: 'center', width: '90%', marginVertical: 5},
+          {textAlign: 'center', width: '90%', marginVertical: hp(0.57)},
         ]}>
         Reset your account password using your registered email or user name
       </Text>
-      <View style={{marginTop: 40}}>
+      <View style={{marginTop: hp(4.58)}}>
         <TextField
           placeholder="Enter your email address here"
           title="Email*"
-          rowContainerStyle={AuthStyles.inputStyles}
+          rowContainerStyle={AuthStyles.rowContainerStyle}
+        textInputStyle={AuthStyles.textInputStyle}
+        mainContainer={AuthStyles.mainContainer}
           value={email}
           onChangeText={setEmail}
         />
       </View>
-      <View style={{height: 50}} />
+      <View style={{height: hp(5.72)}} />
 
       <Button
         title="Submit"
@@ -134,13 +135,17 @@ const ForgotPassword = ({navigation}: ForgotPasswordScreenProps) => {
         }}
         HandleCustomRout={()=>{
           navigation.navigate('ResetPassword', {someThingIfBackLink: ''})
+          setMessagePopupVisible('');
+          setPopupVisible(false);
+
+
         }}
         // outlinedRedButton
         AppModalTitle="Thank you!"
         AppModalDescriptionComponent={() => (
-          <View style={{paddingHorizontal: 20}}>
+          <View style={{paddingHorizontal: wp(4.98)}}>
             <Text
-              style={{color: COLORS.Gray2, fontSize: 14, textAlign: 'center'}}>
+              style={{color: COLORS.Gray2, fontSize: normalize(14), textAlign: 'center'}}>
               Thanks! We've sent password reset instructions to your email {``}
               <Text style={{fontWeight: 'bold'}}>
                 {email}

@@ -8,6 +8,7 @@ import {
   StyleProp,
 } from 'react-native';
 import COLORS from '../utils/colors';
+import { hp, normalize, wp } from '../utils/responsiveUtils';
 
 interface ChipProps {
   text?: string;
@@ -31,7 +32,7 @@ const Chip: React.FC<ChipProps> = ({
         return {
           containerStyle: {
             backgroundColor: COLORS.GrayChipBg,
-            paddingHorizontal: 15,
+            paddingHorizontal: wp(3.73),
           },
           dotStyles: {backgroundColor: COLORS.Black},
           txtStyles: {color: COLORS.Black},
@@ -64,7 +65,7 @@ const Chip: React.FC<ChipProps> = ({
         return {
           containerStyle: {
             backgroundColor: COLORS.orangeChipBg,
-            paddingHorizontal: 10,
+            paddingHorizontal: wp(1.24), 
           },
           dotStyles: {backgroundColor: COLORS.Orange},
           txtStyles: {color: COLORS.Orange},
@@ -79,7 +80,7 @@ const Chip: React.FC<ChipProps> = ({
         return {
           containerStyle: {
             backgroundColor: COLORS.yellowChipBg,
-            paddingHorizontal: 10,
+            paddingHorizontal: wp(1.24),
           },
           dotStyles: {backgroundColor: COLORS.Yellow3},
           txtStyles: {color: COLORS.Yellow3},
@@ -130,21 +131,21 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: COLORS.Pink,
-    marginLeft: 5,
-    paddingHorizontal: 7,
-    paddingVertical: 4,
-    borderRadius: 5,
+    marginLeft: wp(1.24),
+    paddingHorizontal: wp(1.74),
+    paddingVertical: wp(1.0),
+    borderRadius: wp(1.24),
   },
   dot: {
-    width: 5,
-    height: 5,
+    width: wp(1.24),
+    height: wp(1.24),
     backgroundColor: COLORS.Red1,
-    borderRadius: 3,
-    marginRight: 5,
+    borderRadius: wp(0.75),
+    marginRight: wp(1.24),
   },
   text: {
     color: COLORS.Red1,
-    fontSize: 12,
+    fontSize: normalize(12),
     fontWeight: '500',
     textAlign: 'center',
     textAlignVertical: 'center',

@@ -26,7 +26,7 @@ import dateUtils from '../../utils/dateUtils';
 import useAuthStore from '../../zustand/stores/authStore';
 import useTaskStore, {AgendaFilterTypes} from '../../zustand/stores/tasksStore';
 import ListEmptyMessage from '../../components/ListEmptyMessage';
-import { hp, wp } from '../../utils/responsiveUtils';
+import { hp, normalize, wp } from '../../utils/responsiveUtils';
 import Sign from '../../components/sign';
 import TextField from '../../components/TextField';
 import { debounce } from '../../utils/performanceUtils';
@@ -161,12 +161,12 @@ useEffect(() => {
         />
         <Text
           style={{
-            fontSize: width>600?20:11,
+            fontSize: width>600?normalize(12):normalize(11),
             color: selectedTab == item ? COLORS.Red : COLORS.Black,
             fontWeight: selectedTab == item ? '500' : '400',
           }}>
           {item}
-          <Text style={{fontSize: width>600?16:8}}>
+          <Text style={{fontSize: width>600?normalize(10):normalize(8)}}>
             {` `}({getRequiredArray(item)?.length})
           </Text>
         </Text>
@@ -202,14 +202,14 @@ useEffect(() => {
             backgroundColor: quickFilter === item ? COLORS.GrayChipSelectedBg : COLORS.GrayChipBg,
             marginRight: width>600?10:6,
             marginLeft: 0,
-            paddingHorizontal: width>600?25:15,
-            borderRadius: 10,
+            paddingHorizontal: width>600?wp(6.22):wp(3.73),
+            borderRadius: wp(2.49),
           }}
           txtStyles={{
             color: COLORS.Black,
-            fontSize: width>600?24:14,
+            fontSize: width>600?normalize(18):normalize(14),
             fontWeight: '500',
-            marginVertical: 4,
+            marginVertical: hp(0.46),
           }}
         />
       </TouchableOpacity>
@@ -300,7 +300,7 @@ selectedTab:selectedTab
          
         
           <TouchableOpacity onPress={filterClickHandler}>
-            <Image source={Images.Filter} style={styles.filterImage} />
+            <Image source={Images.Filter} style={styles.filterImage} resizeMode='contain'/>
           </TouchableOpacity>
         </View>
       </View>
@@ -343,7 +343,7 @@ selectedTab:selectedTab
               removeClippedSubviews={false}
             />
           </View>
-          <Text style={[styles.title, {fontSize: 20}]}>
+          <Text style={[styles.title, {fontSize: normalize(20)}]}>
             {quickFilter !== 'Custom'
           ? dateUtils.getRequiredDateRange(quickFilter).dateRange
           : `${dateUtils.formatDate(selectedStartDate!)} - ${dateUtils.formatDate(selectedEndDate!)}`}
@@ -455,10 +455,10 @@ const styles = StyleSheet.create({
   backgroundColor: COLORS.Gray4,
   },
   title: {
-    fontSize: 24,
+    fontSize: normalize(24),
     color: COLORS.Black,
     fontWeight: '600',
-    paddingLeft: 5,
+    paddingLeft: wp(1.24),
   },  
   tab: {
     // height: 75,
@@ -470,8 +470,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  tabImage: {height: 28, width: 28},
-  taskCountLabel: {fontSize: 14, color: COLORS.Gray2},
+  tabImage: {height: wp(6.97), width: wp(6.97)},
+  taskCountLabel: {fontSize: normalize(14), color: COLORS.Gray2},
   rowSpaceBetweenCenter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -483,10 +483,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   rowStart: {flexDirection: 'row', justifyContent: 'flex-start'},
-  filterImage: {height: 40, width: 40, marginRight: 5},
-  searchImg: {height: 20, width: 20, marginRight: 10},
-  quickFiltersContainer: {paddingLeft: 6, marginVertical: 9},
-  chevronImg: {height: 10, width: 10},
+  // filterImage: {height: 40, width: 40, marginRight: 5},
+  filterImage: {height: hp(5.15), width: hp(5.15), marginHorizontal: wp(1)},
+  // searchImg: {height: 20, width: 20, },
+  searchImg: {height: hp(5.15), width: hp(5.15)},
+  quickFiltersContainer: {paddingLeft: wp(1.5), marginVertical: hp(1.14)},
+  chevronImg: {height: wp(2.49), width: wp(2.49)},
   filterChip: {
     backgroundColor: COLORS.Gray3,
     marginRight: 7,

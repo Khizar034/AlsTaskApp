@@ -16,6 +16,7 @@ import COLORS from '../utils/colors';
 import Toast from 'react-native-toast-message';
 import { operationAlertMessage } from '../utils/taskUtils';
 import { TASK_TYPE } from '../assets/data/taskData';
+import { hp, normalize, wp } from '../utils/responsiveUtils';
 
 interface SwipeToStartTaskProps {
   onComplete: () => void;
@@ -53,7 +54,7 @@ const SwipeToStartTask: React.FC<SwipeToStartTaskProps> = ({
         // setTaskStarted(true);
         onStart();
         Animated.timing(translateX, {
-          toValue: Platform.OS == 'ios' ? width-70:290,
+          toValue: Platform.OS == 'ios' ? width>600?width-hp(13.68):width-hp(8.71):290,
           duration: 300,
           useNativeDriver: true,
         }).start();
@@ -147,7 +148,7 @@ const styles = StyleSheet.create({
     width: '100%',
     justifyContent: 'center',
     alignItems: 'center',
-    marginVertical: 25,    
+    marginVertical: hp(2.86),    
   },
   successContainer: {
     flexDirection: 'row',
@@ -158,42 +159,43 @@ const styles = StyleSheet.create({
   swipeContainer: {
     flexDirection: 'row',
     width: '100%',
-    height: 55,
+    // height: hp(6.29),
+    height: wp(12.19),
     backgroundColor: '#fff',
     borderWidth: 2,
     borderColor: 'red',
-    borderRadius: 10,
+    borderRadius: wp(2.49),
     alignItems: 'center',
-    padding: 5,
+    padding: wp(1.24),
     paddingHorizontal:0
   },
   swipeButton: {
-    width: 45,
-    height: 55,
+    width: wp(12.19),
+    height: wp(12.19),
     backgroundColor: 'red',
-    borderRadius: 8,
+    borderRadius: wp(1.99),
     justifyContent: 'center',
     alignItems: 'center',
   },
   swipeArrow: {
-    height: 33,
-    width: 33,
+    height: wp(8.51),
+    width: wp(8.51),
   },
   instructionText: {
     flex: 1,
     color: 'red',
-    fontSize: 16,
+    fontSize: normalize(16),
     fontWeight: 'bold',
     textAlign: 'center',
   },
   actionButton: {
-    height: 50,
-    borderRadius: 5,
+    height: hp(5.72),
+    borderRadius: hp(0.57),
     alignItems: 'center',
     justifyContent: 'center',
   },
   actionButtonText: {
-    fontSize: 15,
+    fontSize: normalize(15),
     fontWeight: '500',
   },
 });

@@ -19,6 +19,7 @@ import React, {
   ReactNode,
 } from 'react';
 import COLORS from '../utils/colors';
+import { wp,normalize, hp } from '../utils/responsiveUtils';
 
 interface TextFieldProps {
   mainContainer?: object;
@@ -140,9 +141,10 @@ const TextField = forwardRef(
             <TouchableOpacity onPress={rightIconPress}>
               <Image
                 source={rightIcon}
-                width={20}
-                height={20}
-                style={{height: 21, width: 22}}
+                width={wp(4.98)}
+                height={wp(4.98)}
+                style={{height: hp(2.4), width: wp(5.47)}}
+                resizeMode='contain'
               />
             </TouchableOpacity>
           )}
@@ -157,18 +159,20 @@ export default TextField;
 const styles = StyleSheet.create({
   mainContainer: {
     width: '100%',
-    height: 60,
+    // height: 60,
+    height: hp(6.86),
     backgroundColor: 'transparent',
   },
   titleStyle: {
-    marginBottom: 5,
-    fontSize: 14,
+    marginBottom: hp(0.57),
+    fontSize: normalize(14),
   },
   rowContainer: {
     backgroundColor: 'white',
     width: '100%',
-    height: 50,
-    borderRadius: 8,
+    // height: 50,
+    height: hp(5.72),
+    borderRadius: wp(1.99),
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
@@ -176,48 +180,49 @@ const styles = StyleSheet.create({
   },
   textInputStyle: {
     width: '90%',
-    height: 45,
+    height: hp(5.15),
     backgroundColor: 'transparent',
-    paddingHorizontal: 15,
+    paddingHorizontal: wp(3.73),
     color: COLORS.Black,
-    borderRadius: 10,
-    marginVertical: 5,
+    borderRadius: wp(2.49),
+    marginVertical: hp(0.57),
   },
   rightIconStyle: {
-    height: 30,
-    width: 30,
+    height: hp(3.43),
+    width: wp(7.46),
     justifyContent: 'center',
     alignItems: 'center',
   },
   pickerStyle: {
     height: '100%',
-    minWidth: 70,
+    minWidth: wp(7.41),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-evenly',
   },
   pickerIcon: {
-    height: 12,
-    width: 12,
+    height: wp(2.99),
+    width: wp(2.99),
     tintColor: COLORS.White,
     marginLeft: 0,
     opacity: 0.8,
   },
   passContainer: {
     width: '100%',
-    height: 50,
+    height: hp(5.72),
     backgroundColor: COLORS.Black,
     position: 'absolute',
-    top: 55,
+    // top: 55,
+    top: hp(6.29),
     elevation: 50,
-    borderRadius: 4,
+    borderRadius: wp(1.0),
     shadowColor: COLORS.White,
     shadowOffset: {width: 0, height: 0},
     shadowOpacity: 0.4,
-    shadowRadius: 15,
+    shadowRadius: wp(1.72),
     zIndex: 99,
-    paddingTop: 10,
-    paddingHorizontal: 20,
+    paddingTop: hp(1.14),
+    paddingHorizontal: wp(4.98),
   },
   validaionContainer: {
     flexDirection: 'row',
@@ -225,24 +230,35 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   inActiveState: {
-    width: 50,
+    // width: 50,
+    width: wp(12.44),
     backgroundColor: COLORS.White,
-    height: 1.5,
+    // height: 1.5,
+    height: hp(0.17),
+
   },
   activePinkState: {
-    width: 50,
+    // width: 50,
+    width: wp(12.44),
     backgroundColor: COLORS.Red3,
-    height: 1.5,
+    // height: 1.5,
+    height: hp(0.17),
   },
   activeYellowState: {
-    width: 50,
+    // width: 50,
+    width: wp(12.44),
     backgroundColor: COLORS.Golden2,
-    height: 1.5,
+    // height: 1.5,
+    height: hp(0.17),
+
   },
   activeGreenState: {
-    width: 50,
+    // width: 50,
+    width: wp(12.44),
     backgroundColor: COLORS.Green,
-    height: 1.5,
+    // height: 1.5,
+    height: hp(0.17),
+
   },
   validContainer: {
     flexDirection: 'row',
@@ -252,11 +268,11 @@ const styles = StyleSheet.create({
   validTextContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 5,
+    marginTop: hp(0.57),
   },
   compulsarySymbol: {
     color: COLORS.Red,
-    fontSize: 14,
+    fontSize: normalize(14),
   },
 });
 

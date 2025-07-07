@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import COLORS from '../utils/colors';
 import {BackButton} from './Button';
+import { hp, normalize, wp } from '../utils/responsiveUtils';
 
 interface HeaderProps {
   backButton?: boolean;
@@ -31,10 +32,10 @@ const Header: React.FC<HeaderProps> = ({
       style={[
         styles.rowSpaceBetweenCenter,
         {
-          paddingVertical: 13,
-          paddingHorizontal: 18,
+          paddingVertical: hp(1.49),
+          paddingHorizontal: wp(4.48),
           borderBottomColor: COLORS.Gray3,
-          borderBottomWidth: 1,
+          borderBottomWidth: hp(0.11),
         },
         headerStyle,
       ]}>
@@ -43,9 +44,9 @@ const Header: React.FC<HeaderProps> = ({
         {backButton && <BackButton onPress={backPress || (() => {})} />}
         <Text
           style={{
-            fontSize: 22,
+            fontSize: normalize(22),
             fontWeight: '500',
-            marginHorizontal: 18,
+            marginHorizontal: wp(4.48),
           }}>
           {title}
         </Text>

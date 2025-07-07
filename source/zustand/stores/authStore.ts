@@ -18,7 +18,7 @@ interface AuthState {
   isLoading: boolean;
   error: string | null;
   isLoggedIn: boolean,  
-  LoginUser: (username: string, password: string, onSuccess: () => void) => Promise<void>;
+  LoginUser: (username: string, password: string, onSuccess: () => void,accessToken?:string) => Promise<void>;
   LogoutUser: (body: {}, successCallback: () => void) => Promise<void>;
   getUserDetail: () => Promise<any>;  
   getForgotPassword: (email: string,) => Promise<boolean>;
@@ -59,24 +59,66 @@ const useAuthStore = create<AuthState>()(
       isLoggedIn: false,
       // notifications: initialNotifications,
 
-      LoginUser: async (username: string, password: string, onSuccess: () => void) => {
+      // LoginUser: async (username: string, password: string, onSuccess: () => void) => {
+      //   set({ isLoading: true, error: null })
+      //   const token = ENVIRONMENT == "PRODUCTION" ? PROD_AUTH : DEV_AUTH;
+
+      //   try {
+      //     console.log("axios instance ",axiosInstance.getUri()+""+API.LOGIN);
+      //     console.log("token is  ",token);
+      //     const { data: loginData } = await axiosInstance.post(API.LOGIN, { username, password }, {
+      //       headers: { 'Authorization': `Basic ${token}`, 'Origin': 'mobile' },
+      //     });
+          
+      //     // const loginData = response.data;
+      //     const result = await storageService.setItem('userToken', loginData?.accessToken);
+      //     if (result=="Saved in DB") {
+      //       console.log("resulted token is ",result);
+            
+      //       // get userDetail after getting access Token
+      //       const { data: userDetails } = await axiosInstance.get(API.USER_DETAILS);
+      //       const userData = userDetails?.userDetail;
+      //       if (userData) {
+      //         // console.log("user deail is ",userData);
+      //         // await storageService.setItem("userDetail",userData); // no need because we already use persist
+      //         set({ user: userData, isLoggedIn: true, isLoading: false });
+      //         onSuccess();
+      //       }
+      //     }
+      //   } catch (error) {
+      //     handleApiError("Invalid username or password", set);
+      //     console.log("error logging in ",error);
+      //     // set({ error: "Invalid username or password" })
+      //   } finally {
+      //     set({ isLoading: false })
+      //   }
+      // },
+      LoginUser: async (username: string, password: string, onSuccess: () => void,accessToken?:string) => {
         set({ isLoading: true, error: null })
         const token = ENVIRONMENT == "PRODUCTION" ? PROD_AUTH : DEV_AUTH;
 
         try {
           console.log("axios instance ",axiosInstance.getUri()+""+API.LOGIN);
-          console.log("token is  ",token);
+          console.log("Basic token is  ",token);
+          console.log("Auth token is  ",accessToken);
+          const tokenToUse = accessToken?`Bearer ${accessToken}`:`Basic ${token}`;
+          console.log("tokenToUse is  ",tokenToUse);
+          
           const { data: loginData } = await axiosInstance.post(API.LOGIN, { username, password }, {
-            headers: { 'Authorization': `Basic ${token}`, 'Origin': 'mobile' },
+            headers: { 'Authorization':tokenToUse , 'Origin': 'mobile' },
           });
           
           // const loginData = response.data;
           const result = await storageService.setItem('userToken', loginData?.accessToken);
           if (result=="Saved in DB") {
             console.log("resulted token is ",result);
-            
+             
             // get userDetail after getting access Token
+            console.log("axiosInstance ",axiosInstance.getUri()+""+API.USER_DETAILS);
+            
             const { data: userDetails } = await axiosInstance.get(API.USER_DETAILS);
+            console.log("userDetails is ",userDetails);
+            
             const userData = userDetails?.userDetail;
             if (userData) {
               // console.log("user deail is ",userData);

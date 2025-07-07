@@ -10,6 +10,7 @@ import {
 import React from 'react';
 import COLORS from '../utils/colors';
 import Images from '../assets/images';
+import { wp,normalize, hp } from '../utils/responsiveUtils';
 
 interface OutLinedButtonProps {
   style?: ViewStyle;
@@ -58,7 +59,7 @@ const Button: React.FC<ButtonProps> = ({
       disabled={disabled}
       style={[styles.container, btnStyle, {opacity: disabled ? 0.5 : 1}]}
       onPress={onPress}>
-      <Text style={[{color: COLORS.White}, textStyle]}>
+      <Text style={[{color: COLORS.White, fontSize: normalize(12)}, textStyle]}>
         {title || 'Button'}
       </Text>
     </TouchableOpacity>
@@ -74,7 +75,7 @@ export const BackButton: React.FC<BackButtonProps> = ({onPress}) => {
     <TouchableOpacity onPress={onPress} style={styles.backBtnContainer}>
       <Image
         source={Images.BackButton}
-        style={{width: 22, height: 22}}
+        style={{width: wp(5.47), height: wp(5.47)}}
         resizeMode="contain"
       />
     </TouchableOpacity>
@@ -87,28 +88,28 @@ const styles = StyleSheet.create({
   outlinedBtnContainer: {
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 6,
+    paddingHorizontal: wp(4.98),
+    paddingVertical: hp(0.69),
     borderColor: COLORS.Red,
-    borderWidth: 1.5,
-    borderRadius: 12,
+    borderWidth: wp(0.37),
+    borderRadius: wp(2.99),
   },
   outLinedBtnlabelStyle: {
     color: COLORS.Red,
-    fontSize: 16,
+    fontSize: normalize(16),
   },
 
   container: {
     backgroundColor: COLORS.Red1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 30,
-    paddingVertical: 12,
-    borderRadius: 5,
+    paddingHorizontal: wp(7.46),
+    paddingVertical: hp(1.37),
+    borderRadius: wp(1.24),
   },
   backBtnContainer: {
-    height: 20,
-    width: 20,
+    height: wp(4.98),
+    width: wp(4.98),
     justifyContent: 'center',
     alignItems: 'center',
   },

@@ -28,6 +28,7 @@ import AuthStyles from './authStyles';
 import {SimpleAlertMessagePopup} from '../../components/alertPopup';
 import {useHeaderHeight} from '@react-navigation/elements';
 import useAuthStore from '../../zustand/stores/authStore';
+import { hp, normalize, wp } from '../../utils/responsiveUtils';
 
 type ResetPasswordScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -85,6 +86,7 @@ const ResetPassword = ({navigation}: ResetPasswordScreenProps) => {
     else{
       Alert.alert("LogiTask","Email Not exist in our System");
     }
+    // setPopupVisible(true)
     // setErrorShown(false);
   };
   return (
@@ -93,45 +95,54 @@ const ResetPassword = ({navigation}: ResetPasswordScreenProps) => {
       <StatusBar backgroundColor={COLORS.Gray4} />
       <Image
         source={Images.alSharqiLogo}
-        width={250}
-        height={120}
+        width={wp(62.19)}
+        height={hp(13.73)}
         style={{
-          alignSelf: 'center',
-          height: 120,
-          width: 230,
-          marginVertical: 20,
+          alignSelf: 'center',          
+          marginVertical: hp(2.29),
         }}
         resizeMode="contain"
       />
       <Text style={AuthStyles.title}>Reset password</Text>
-      <Text style={[AuthStyles.subTtile, {marginBottom: errorShown ? 30 : 60}]}>
+      <Text style={[AuthStyles.subTtile, {marginBottom: errorShown ? hp(3.43) : hp(6.86)}]}>
         Reset your password here
       </Text>
       <KeyboardAvoidingView behavior="position" keyboardVerticalOffset={50}>
         <TextField
           placeholder="Enter OTP sent to your email"
           title="OTP"
-          rowContainerStyle={AuthStyles.inputStyles}
+          rowContainerStyle={AuthStyles.rowContainerStyle}
+        textInputStyle={AuthStyles.textInputStyle}
+        mainContainer={AuthStyles.mainContainer}
+
+
           value={otp}
           keyboardType='number-pad'
           onChangeText={setOtp}
         />
-        <View style={{height: 40}} />
+        <View style={{height: hp(4.58)}} />
         <TextField
           placeholder="Enter your password"
           title="New Password*"
-          rowContainerStyle={AuthStyles.inputStyles}
+          rowContainerStyle={AuthStyles.rowContainerStyle}
+        textInputStyle={AuthStyles.textInputStyle}
+        mainContainer={AuthStyles.mainContainer}
+
+
           rightIcon={showPassword ?  Images.Eye:Images.EyeSlash}
           rightIconPress={() => setShowPassword(!showPassword)}
           secureTextEntry={showPassword ? false : true}
           value={password}
           onChangeText={setPassword}
         />
-        <View style={{height: 40}} />
+        <View style={{height: hp(4.58)}} />
         <TextField
           placeholder="Enter your password"
           title="Re-enter new password*"
-          rowContainerStyle={AuthStyles.inputStyles}
+          rowContainerStyle={AuthStyles.rowContainerStyle}
+        textInputStyle={AuthStyles.textInputStyle}
+        mainContainer={AuthStyles.mainContainer}
+
           rightIcon={showPassword ?  Images.Eye:Images.EyeSlash}
           rightIconPress={() => setShowPassword(!showPassword)}
           secureTextEntry={showPassword ? false : true}
@@ -140,7 +151,7 @@ const ResetPassword = ({navigation}: ResetPasswordScreenProps) => {
           
         />
       </KeyboardAvoidingView>
-      <View style={{height: 50}} />
+      <View style={{height: hp(5.72)}} />
       <Button
         title="Save new password"
         btnStyle={{}}
@@ -156,9 +167,9 @@ const ResetPassword = ({navigation}: ResetPasswordScreenProps) => {
         btnText="Login account"
         AppModalTitle="Successfully!"
         AppModalDescriptionComponent={() => (
-          <View style={{paddingHorizontal: 20}}>
+          <View style={{paddingHorizontal: wp(4.98)}}>
             <Text
-              style={{color: COLORS.Gray2, fontSize: 14, textAlign: 'center'}}>
+              style={{color: COLORS.Gray2, fontSize: normalize(14), textAlign: 'center'}}>
               Your password has been successfully reset
             </Text>
           </View>

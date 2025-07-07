@@ -2,6 +2,7 @@ import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useEffect, useState} from 'react';
 import {
   FlatList,
+  SectionList,
   Image,
   SafeAreaView,
   StyleSheet,
@@ -25,7 +26,7 @@ type NotificationScreenProps = NativeStackScreenProps<
 >;
 const array = ['a', 'b', 'c'];
 const Notifications = ({navigation}: NotificationScreenProps) => {
-  const {isLoading, error, getNotifications,notifications} = useTaskStore();
+  const {isLoading, error, getNotifications,notifications,markNotificationAsRead} = useTaskStore();
   const [selectedTab, setSelectedTab] = useState('All');
   const isFocused = useIsFocused();
 
@@ -38,7 +39,13 @@ useEffect(()=>{
   }
 },[])
 
-const geRequiredArray=()=>selectedTab=="Unread"?notifications?.unread:notifications?.all;
+const getRequiredArray=()=>selectedTab=="Unread"?notifications?.unread:notifications?.all;
+
+const sections = (getRequiredArray() || []).map(group => ({
+  title: group.notificationDate,
+  data: group.notificationData
+}));
+
   return (
     <View style={{flex:1}}>
       <SafeAreaView />
@@ -71,15 +78,23 @@ const geRequiredArray=()=>selectedTab=="Unread"?notifications?.unread:notificati
         </View>
       </View>
 {
-  notifications && geRequiredArray()?.length>0?(
-      <FlatList
-        data={geRequiredArray()}
-        keyExtractor={(item, index) => index.toString()}
-        renderItem={({item, index}) => {
+  notifications && getRequiredArray()?.length>0?(
+      <SectionList
+      sections={sections}
+      keyExtractor={(item) => item.notificationId}
+      renderSectionHeader={({ section: { title } }) => (
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionHeaderText}>{title}</Text>
+        </View>
+      )}
+        renderItem={({item, index}:{item:any,index:number}) => {
           return (
             <>
               {/* second card */}
-              <View style={styles.notificationContainer}>                
+              <TouchableOpacity style={styles.notificationContainer} onPress={() =>{
+                console.log("item is ",item);
+                markNotificationAsRead(item.notificationId)
+              }}>                
                   <Image
                     source={
                       index == 1 ? Images.ProfileImage1 : Images.ProfileImage2
@@ -90,10 +105,11 @@ const geRequiredArray=()=>selectedTab=="Unread"?notifications?.unread:notificati
                 <View style={{flex:4}}>
                   {/* text with black5, bold with black 2 */}
                   <Text style={styles.txt}>
-                    Jay Hunt assigned you a task of{' '}
-                    <Text style={styles.txtBold}>Start Processing SI</Text>{' '}
+                   {` `}{item?.message}
+                    {/* Jay Hunt assigned you a task of{' '} */}
+                    <Text style={styles.txtBold}>{item?.taskName}</Text>{' '}
                     against{' '}
-                    <Text style={styles.txtBold}> Transport - 6547</Text>
+                    <Text style={styles.txtBold}> Transport - 1234</Text>
                   </Text>
                   <View style={{flexDirection: 'row', marginTop: 5}}>
                     {/* calendar icon */}
@@ -118,7 +134,7 @@ const geRequiredArray=()=>selectedTab=="Unread"?notifications?.unread:notificati
                   {/* time */}
                   <Text style={styles.time}>20:40 pm</Text>
                 </View>
-              </View>
+              </TouchableOpacity>
             </>
           );
         }}
@@ -218,5 +234,15 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     color: COLORS.Gray2,
+  },
+  sectionHeader: {
+    backgroundColor: COLORS.Gray4,
+    paddingVertical: 8,
+    paddingHorizontal: 15,
+  },
+  sectionHeaderText: {
+    fontWeight: '700',
+    color: COLORS.Black2,
+    fontSize: 16,
   },
 });

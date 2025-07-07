@@ -23,6 +23,7 @@ import Divider from '../divider';
 import Button from '../Button';
 import ALSDropdown from '../dropdown';
 import { capitalizeWords } from '../../utils/stringUtils';
+import { hp, normalize, wp } from '../../utils/responsiveUtils';
 
 const filtersArray = ['status', 'priority', 'recordType'];
 const tasksFilterArray = ['priority', 'recordType', ''];
@@ -198,18 +199,23 @@ handleClose()
               {item == 'recordType' ? 'Record Type' : capitalizeWords(item)}
             </Text>
             <ALSDropdown
-            dropDownContainerStyle={{
-              borderColor: 'transparent',
-              marginTop: 2,                            
-              shadowColor: COLORS.GrayChipBg,
-              shadowOffset: {
-                  width: 0,
-                  height: 1,
-              },
-              shadowOpacity: 0.54,
-              shadowRadius: 10,
-              elevation: 2,              
-          }}          
+          //   dropDownContainerStyle={{
+          //     borderColor: 'transparent',
+          //     marginTop: 2,                            
+          //     shadowColor: COLORS.GrayChipBg,
+          //     shadowOffset: {
+          //         width: 0,
+          //         height: 1,
+          //     },
+          //     shadowOpacity: 0.54,
+          //     shadowRadius: 10,
+          //     elevation: 2,              
+          // }} 
+          // style={styles.style}
+          dropDownContainerStyle={styles.dropDownContainerStyle}  
+          labelStyle={styles.labelStyle}
+          placeholderStyle={styles.labelStyle}
+          listItemLabelStyle={styles.listItemLabelStyle}
               key={item}
               items={getDropdownItems(item)}
               placeholder={`Select ${item == 'recordType' ? 'Record Type' : capitalizeWords(item)}`}
@@ -337,10 +343,52 @@ const styles = StyleSheet.create({
   rowStart: {flexDirection: 'row', justifyContent: 'flex-start'},
   filterImage: {height: 45, width: 45},
   dropdownTitle: {
-    fontSize: 14,
+    fontSize: normalize(14),
     color: COLORS.Black,
-    marginLeft: 11,
-    marginBottom: 7,
-    marginTop: 15,
+    marginLeft: wp(2.5),
+    marginBottom: hp(0.6),
+    marginTop: hp(1.72),
   },
+
+
+
+
+
+
+
+
+
+  style: {
+    zIndex: -1,
+    // borderColor: 'transparent',
+    // backgroundColor: 'transparent',
+    // width: wp(40),
+    alignSelf: 'flex-end',
+    // marginLeft: wp(-2),
+    // marginRight: wp(-2),
+},
+dropDownContainerStyle: {
+      borderColor: 'transparent',
+      marginTop: 2,                            
+      shadowColor: COLORS.GrayChipBg,
+      shadowOffset: {
+          width: 0,
+          height: 1,
+      },
+      shadowOpacity: 0.54,
+      shadowRadius: 10,
+      elevation: 2,              
+  },
+tickIconStyle: {
+    width: wp(4.98),
+    height: wp(4.98),
+    color: COLORS.Red,
+},
+labelStyle:{
+    fontSize:normalize(12)
+},
+listItemLabelStyle:{
+    fontSize:normalize(12),
+    lineHeight:normalize(12)
+},
 });

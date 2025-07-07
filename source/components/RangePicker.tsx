@@ -193,6 +193,7 @@ import { View, Text, Modal, TouchableOpacity, StyleSheet } from 'react-native';
 import CalendarPicker from 'react-native-calendar-picker';
 import COLORS from '../utils/colors';
 import { tr } from 'date-fns/locale';
+import { hp, normalize, wp } from '../utils/responsiveUtils';
 
 type RangePickerType = {
   isVisible: boolean;
@@ -276,8 +277,8 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     backgroundColor: 'white', // White background for the calendar picker
-    borderRadius: 10,
-    padding: 20,
+    borderRadius: wp(2.49),
+    padding: wp(4.98),
     width: '95%', // Adjust width as needed
   },
   calendarHeader: {
@@ -291,15 +292,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-end',
     gap:10,
-    marginTop: 30,
+    marginTop: hp(3.43),
   },
   button: {
-    padding: 10,
+    padding: wp(2.49),
     backgroundColor: '#ddd',
-    borderRadius: 5,
+    borderRadius: wp(1.24),
     
   },
-  buttonText:{marginHorizontal:20,fontWeight:'500'}
+  buttonText:{marginHorizontal:wp(4.98),fontWeight:'500',fontSize:normalize(12)},
 });
 
 export default RangePicker;

@@ -17,6 +17,7 @@ import COLORS from '../utils/colors';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/navigationPropTypes';
+import { hp, normalize, wp } from '../utils/responsiveUtils';
 
 interface SimpleAlertMessagePopupProps {
   modalVisible: boolean;
@@ -73,15 +74,15 @@ export const SimpleAlertMessagePopup: React.FC<SimpleAlertMessagePopupProps> = (
       <View style={styles.centeredView}>
         <View style={[styles.modalView, modalStyle]}>
           <View style={{ alignItems: 'center', position: 'relative' }}>
-            <Image source={Images.Success} style={{ width: 50, height: 50 }} />
+            <Image source={Images.Success} style={{ width: wp(12.44), height: hp(5.72) }} resizeMode='contain' />
             <Text
               style={[
                 styles.modalTitle,
-                { textAlign: 'center', color: COLORS.Black, fontSize: 24 },
+                { textAlign: 'center', color: COLORS.Black, fontSize: normalize(24) },
               ]}>
               {AppModalTitle}
             </Text>
-            <View style={{ height: 10 }} />
+            <View style={{ height: hp(1.14) }} />
             {AppModalDescriptionComponent ? (
               <AppModalDescriptionComponent />
             ) : (
@@ -91,7 +92,7 @@ export const SimpleAlertMessagePopup: React.FC<SimpleAlertMessagePopupProps> = (
                     width: '85%',
                     textAlign: 'center',
                     color: COLORS.Gray2,
-                    fontSize: 14,
+                    fontSize: normalize(14),
                   },
                 ]}>
                 {AppModalDescription}
@@ -100,7 +101,7 @@ export const SimpleAlertMessagePopup: React.FC<SimpleAlertMessagePopupProps> = (
             <View
               style={[
                 {
-                  marginTop: AppModalDescription ? 25 : 35,
+                  marginTop: AppModalDescription ? hp(2.86) : hp(4.0),
                   flexDirection: 'row',
                   justifyContent: 'space-between',
                   alignItems: 'center',
@@ -133,45 +134,45 @@ export const StartTaskPopup: React.FC<LogoutPopupProps> = ({
   return (
     <Modal visible={modalVisible} transparent={true} animationType="fade">
       <View style={styles.centeredView}>
-        <View style={[styles.modalView,{ padding: 15,paddingVertical:10,}]}>
-          <TouchableOpacity style={{ alignItems: 'flex-end',width:'100%',marginBottom:10 }} onPress={handleClose}>
+        <View style={[styles.modalView,{ padding: wp(1.73),paddingVertical:hp(1.14),}]}>
+          <TouchableOpacity style={{ alignItems: 'flex-end',width:'100%',marginBottom:hp(1.14) }} onPress={handleClose}>
             <Image
               source={Images.CrossOutlined}
-              style={{ width: 30, height: 30 }}
+              style={{ width: wp(7.46), height: wp(7.46) }}
               resizeMode="contain"
             />
           </TouchableOpacity>
-          <View style={{ alignItems: 'center', position: 'relative',marginTop:10,width:'90%' }}>
+          <View style={{ alignItems: 'center', position: 'relative',marginTop:hp(1.14),width:'90%' }}>
             <Text
               style={[
                 styles.modalTitle,
-                { textAlign: 'center', color: COLORS.Black, fontSize: 16,fontWeight:'400' },
+                { textAlign: 'center', color: COLORS.Black, fontSize: normalize(16),fontWeight:'400' },
               ]}>
               {AppModalTitle}
             </Text>
           </View>
           {/* Cancel text */}
           <View style={[styles.rowSpaceBetweenCenter,{width:'100%',alignItems:'flex-end'}]}>
-            <View style={{ height: 20 }} />
+            <View style={{ height: hp(2.29) }} />
             <TouchableOpacity
               style={{
-                padding: 20,
+                padding: wp(4.98),
               }}
               onPress={handleClose}>
               <Text
                 style={[
                   styles.btnClose,
-                  { fontSize: 14, color: COLORS.Black, fontWeight: '600' },
+                  { fontSize: normalize(14), color: COLORS.Black, fontWeight: '600' },
                 ]}>
                 No
               </Text>
             </TouchableOpacity>
-            <View style={{ height: 20 }} />
+            <View style={{ height: hp(2.29) }} />
             <TouchableOpacity
               style={[styles.btnLogout]}
               onPress={handleLogout}>
               <Text
-                style={[styles.btnClose, { fontSize: 14, color: COLORS.White }]}>
+                style={[styles.btnClose, { fontSize: normalize(14), color: COLORS.White }]}>
                 YES
               </Text>
             </TouchableOpacity>
@@ -206,19 +207,19 @@ export const LogoutPopup: React.FC<LogoutPopupProps> = ({
             <Text
               style={[
                 styles.modalTitle,
-                { textAlign: 'center', color: COLORS.Black, fontSize: 16 },
+                { textAlign: 'center', color: COLORS.Black, fontSize: normalize(16) },
               ]}>
               {AppModalTitle}
             </Text>
-            <View style={{ height: 20 }} />
+            <View style={{ height: hp(2.29) }} />
             <TouchableOpacity style={[styles.btnLogout]} onPress={handleLogout}>
               <Text
-                style={[styles.btnClose, { fontSize: 14, color: COLORS.White }]}>
+                style={[styles.btnClose, { fontSize: normalize(14), color: COLORS.White }]}>
                 {btnText ?? 'Logout'}
               </Text>
             </TouchableOpacity>
             {/* Cancel text */}
-            <View style={{ height: 20 }} />
+            <View style={{ height: hp(2.29) }} />
             <TouchableOpacity
               style={
                 [
@@ -229,7 +230,7 @@ export const LogoutPopup: React.FC<LogoutPopupProps> = ({
               <Text
                 style={[
                   styles.btnClose,
-                  { fontSize: 14, color: COLORS.Gray1, fontWeight: '600' },
+                  { fontSize: normalize(14), color: COLORS.Gray1, fontWeight: '600' },
                 ]}>
                 Cancel
               </Text>
@@ -251,8 +252,8 @@ const styles = StyleSheet.create({
   modalView: {
     width: '80%',
     backgroundColor: COLORS.White,
-    borderRadius: 20,
-    padding: 20,
+    borderRadius: wp(4.98),
+    padding: wp(4.98),
     alignItems: 'center',
     shadowColor: '#000',
     shadowOffset: {
@@ -260,41 +261,41 @@ const styles = StyleSheet.create({
       height: 2,
     },
     shadowOpacity: 0.25,
-    shadowRadius: 4,
+    shadowRadius: wp(1),
     elevation: 5,
   },
   modalTitle: {
-    fontSize: 18,
+    fontSize: normalize(18),
     fontWeight: 'bold',
     color: COLORS.Black,
   },
   btnClose: {
-    fontSize: 16,
+    fontSize: normalize(16),
     color: COLORS.Black,
     fontWeight: 'bold',
   },
   btnLogin: {
     alignSelf: 'center',
-    paddingVertical: 5,
+    paddingVertical: hp(0.57),
     width: '60%',
     backgroundColor: COLORS.White,
     alignItems: 'center',
-    borderRadius: 10,
-    borderWidth: 1,
+    borderRadius: wp(2.49),
+    borderWidth: wp(0.25),
     borderColor: COLORS.Red,
   },
   btnLogout: {
     alignSelf: 'center',
-    paddingVertical: 10,
+    paddingVertical: hp(1.14),
     // width: '50%',
-    paddingHorizontal: 40,
+    paddingHorizontal: hp(9.95),
     backgroundColor: COLORS.Red1,
     alignItems: 'center',
-    borderRadius: 10,
+    borderRadius: wp(2.49),
   },
   rowSpaceBetweenCenter: {
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
-    marginTop:20
+    marginTop:hp(2.29)
   }})
