@@ -27,9 +27,7 @@ const Splash: React.FC<SplashScreenProps> = ({navigation}) => {
       try {
         const userToken = await storageService.getItem('userToken');
         if (userToken && user) {
-          await LoginUser("", "", () => {
-            console.log("success method of loginUser");
-            
+          await LoginUser("", "", () => {                        
             navigation.replace('Main');
           }, userToken);
           // navigation.replace('Main');

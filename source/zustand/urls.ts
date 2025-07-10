@@ -6,6 +6,7 @@ const API = {
     FORGOT_PASSWORD: '/asm/1.0/request-forgot-password',
     RESET_PASSWORD: '/asm/1.0/confirm-forgot-password',
     NOTIFICATIONS: '/nsm/1.0/logi-tasks/notifications',
+    FCM_TOKEN: '/nsm/1.0/notifications/token',
 //  Agenda & Tasks
     AGENDA_LIST:'/tmsm/1.0/logi-tasks',
     TASKS_LIST:'/tmsm/1.0/logi-tasks/tasks',

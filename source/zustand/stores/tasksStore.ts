@@ -137,6 +137,7 @@ interface TasksState {
     notifications: notificationType,
     getNotifications: () => Promise<void>;
     markNotificationAsRead: (notificationId: string) => Promise<void>;
+    setFcmToken: (deviceId: string, notificationToken: string) => Promise<void>;
 }
 
 const initialNotifications: notificationType = {    
@@ -177,16 +178,14 @@ const useTaskStore = create<TasksState>()(
             agendaTasks: [],
             notifications: initialNotifications,
 
-            logiTasks: async (body: AgendaTasksBodyType, onSuccess: () => void) => {  
-                console.log("payload is ",body);
-                                              
+            logiTasks: async (body: AgendaTasksBodyType, onSuccess: () => void) => {                                                                
                 set({ isLoading: true })
                 try {
-                    console.log("axiosInstande is ", axiosInstance.getUri()+" "+API.AGENDA_LIST);
+                    // console.log("axiosInstande is ", axiosInstance.getUri()+" "+API.AGENDA_LIST);
                     
                     const response = await axiosInstance.post('/tmsm/1.0/logi-tasks', body);
                     if (response.status == 200) {
-                        console.log("✅ API Response:", JSON.stringify(response?.data?.tasks,null,2));
+                        // console.log("✅ API Response:", JSON.stringify(response?.data?.tasks,null,2));
                         set({
                             agendaTasks: response.data.tasks,
                             AgendaFilters: response.data.appliedFilters,
@@ -207,17 +206,17 @@ const useTaskStore = create<TasksState>()(
                 try {
                     const { data, status } = await axiosInstance.post(API.TASKS_LIST, body);
                     if (status === 200) {
-                        console.log("✅ API Response:", JSON.stringify(data,null,2));
+                        // console.log("✅ API Response:", JSON.stringify(data,null,2));
                         const { status: taskStatus } = data;
             
                         // Check if search is active
                         if (body?.searchFor && body?.searchFor.trim() !== "") {
-                            console.log("🔎 Search Active: Updating taskSearchResult...");
+                            // console.log("🔎 Search Active: Updating taskSearchResult...");
                             set({
                                 taskSearchResult: taskStatus?.searchResults?.tasks ||[]
                             });            
                         } else {
-                            console.log("📌 No Search: Updating categorized task lists...");                            
+                            // console.log("📌 No Search: Updating categorized task lists...");                            
                             set({
                                 newTasks: taskStatus?.new?.tasks || [],
                                 inProgressTasks: taskStatus?.inProgress?.tasks || [],
@@ -229,7 +228,7 @@ const useTaskStore = create<TasksState>()(
                         }
                         // Verify the update
                         set(state => {
-                            console.log("✅ Zustand taskSearchResult Updated:", state.taskSearchResult);
+                            // console.log("✅ Zustand taskSearchResult Updated:", state.taskSearchResult);
                             return state;
                         });
                         onSuccess();
@@ -247,21 +246,7 @@ const useTaskStore = create<TasksState>()(
 
                 set({
                     taskSearchResult:[
-                        {
-                            taskId: (Math.random()*10)?.toString(),
-                            taskType: "APPOINTMENT",
-                            tripType: null,
-                            chasisNo: null,
-                            name: "Babar Task Adv Mob 1",
-                            status: "New",
-                            priority: "Low",
-                            recordType: "loads",
-                            recordNo: "LOAD-47",
-                            appointmentId: "123",
-                            appointmentStatus: "New",
-                            appointmentDate: "2025-02-17T19:00:00.000+00:00",
-                            dueDate: "2025-02-18T19:00:00.000+00:00"
-                          } 
+                        
                     ] 
                    
 
@@ -269,13 +254,13 @@ const useTaskStore = create<TasksState>()(
                 onSuccess()
                 set({ isLoading: false });        
             },
-            getTaskDetail: async (taskId: string = "8", onSuccess: () => void) => {
-                console.log("taskId ", taskId);
+            getTaskDetail: async (taskId: string, onSuccess: () => void) => {
+                
                 set({ isLoading: true })
                 try {
                     const response = await axiosInstance.get(`${API.TASK_DETAIL}?taskId=${taskId}`)
                     if (response.status == 200) {
-                        console.log("✅ Detail API Response:", JSON.stringify(response,null,2));
+                        // console.log("✅ Detail API Response:", JSON.stringify(response,null,2));
                         set({ task: response?.data?.taskDetail })
                         onSuccess();
                     }
@@ -392,6 +377,22 @@ const useTaskStore = create<TasksState>()(
                 } finally {
                   set({ isLoading: false });
                 }
+              },
+              setFcmToken: async (deviceId: string, notificationToken: string) => {                                
+                set({ isLoading: true });
+                try {
+                  const response = await axiosInstance.post(API.FCM_TOKEN, { deviceId, notificationToken });
+                  if (response?.status === 200) {
+                    // console.log("FCM token set successfully");
+                                                    
+                  }
+                } catch (error) {                                        
+                    console.log("Error setting FCM token", error);
+                  handleApiError(' ', set);
+                } finally {
+                  set({ isLoading: false });
+                }
+
               },
               
         })),

@@ -19,6 +19,8 @@ import ListEmptyMessage from '../../components/ListEmptyMessage';
 import Loader from '../../components/loader';
 import { useIsFocused } from '@react-navigation/native';
 import useTaskStore from '../../zustand/stores/tasksStore';
+import moment from 'moment';
+
 const {width,height}=Dimensions.get('window');
 type NotificationScreenProps = NativeStackScreenProps<
   TabParamList,
@@ -39,12 +41,49 @@ useEffect(()=>{
   }
 },[])
 
-const getRequiredArray=()=>selectedTab=="Unread"?notifications?.unread:notifications?.all;
+// Types
+type NotificationItem = {
+  notificationId: string;
+  taskName: string;
+  message: string;
+  date: string; // ISO string
+};
 
-const sections = (getRequiredArray() || []).map(group => ({
+type NotificationGroup = {
+  notificationDate: string; // e.g. "24 Feb,2025"
+  notificationData: NotificationItem[];
+};
+
+const getRequiredArray = (): NotificationGroup[] =>
+  selectedTab === "Unread"
+    ? notifications?.unread ?? []
+    : notifications?.all ?? [];
+
+// Sort groups by date descending using moment
+const sortedGroups: NotificationGroup[] = getRequiredArray()
+  .slice()
+  .sort((a, b) =>
+    moment(b.notificationDate, 'DD MMM,YYYY').valueOf() -
+    moment(a.notificationDate, 'DD MMM,YYYY').valueOf()
+  );
+
+// Sort notifications within each group (latest first)
+const sections = sortedGroups.map(group => ({
   title: group.notificationDate,
   data: group.notificationData
+    .slice()
+    .sort((a, b) =>
+      moment(b.date).valueOf() - moment(a.date).valueOf()
+    )
 }));
+
+
+// const getRequiredArray=()=>selectedTab=="Unread"?notifications?.unread:notifications?.all;
+
+// const sections = (getRequiredArray() || []).map(group => ({
+//   title: group.notificationDate,
+//   data: group.notificationData
+// }));
 
   return (
     <View style={{flex:1}}>
@@ -81,13 +120,14 @@ const sections = (getRequiredArray() || []).map(group => ({
   notifications && getRequiredArray()?.length>0?(
       <SectionList
       sections={sections}
-      keyExtractor={(item) => item.notificationId}
+      keyExtractor={(item,index) => item?.notificationId||index.toString()}
       renderSectionHeader={({ section: { title } }) => (
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionHeaderText}>{title}</Text>
         </View>
       )}
-        renderItem={({item, index}:{item:any,index:number}) => {
+        renderItem={({item, index}:{item:any,index:number}) => {          
+          
           return (
             <>
               {/* second card */}
@@ -105,11 +145,11 @@ const sections = (getRequiredArray() || []).map(group => ({
                 <View style={{flex:4}}>
                   {/* text with black5, bold with black 2 */}
                   <Text style={styles.txt}>
-                   {` `}{item?.message}
+                   {` `}{item?.message}{` `}
                     {/* Jay Hunt assigned you a task of{' '} */}
                     <Text style={styles.txtBold}>{item?.taskName}</Text>{' '}
                     against{' '}
-                    <Text style={styles.txtBold}> Transport - 1234</Text>
+                    <Text style={styles.txtBold}> Transport - {item?.transportName}</Text>
                   </Text>
                   <View style={{flexDirection: 'row', marginTop: 5}}>
                     {/* calendar icon */}
@@ -125,14 +165,14 @@ const sections = (getRequiredArray() || []).map(group => ({
                       ]}>
                       {' '}
                       {index == 1
-                        ? 'Remaining Time: 06 hours left'
-                        : '12/06/2024'}
+                        ? 'Remaining Time: -- left'
+                        : '---'}
                     </Text>
                   </View>
                 </View>
                 <View style={styles.item}>
                   {/* time */}
-                  <Text style={styles.time}>20:40 pm</Text>
+                  <Text style={styles.time}>{moment(item.date).local().format('hh:mm A')}</Text>
                 </View>
               </TouchableOpacity>
             </>

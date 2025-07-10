@@ -31,6 +31,7 @@ import Sign from '../../components/sign';
 import TextField from '../../components/TextField';
 import { debounce } from '../../utils/performanceUtils';
 import RangePicker from '../../components/RangePicker';
+import { useIsFocused } from '@react-navigation/native';
 const { width, height } = Dimensions.get('window');
 
 const quickFilters = [
@@ -70,6 +71,7 @@ const Tasks = ({navigation}: TasksScreenProps) => {
 const [isModalVisible, setModalVisible] = useState(false);
 const [selectedStartDate, setSelectedStartDate] = useState<Date | null>(null);
 const [selectedEndDate, setSelectedEndDate] = useState<Date | null>(null);
+const isFocused = useIsFocused();
 
 const handleDateSelection = (startDate: Date | null, endDate: Date | null) => {
   if (startDate && endDate) {
@@ -111,22 +113,42 @@ const getTasks = async (search: string,dueFrom?: number, dueTo?: number) => {
 
 };
 
-useEffect(() => {
-  if (quickFilter !== 'Custom') {
-    getTasks(searchTerm); 
-  }
-}, [quickFilter]);
+// useEffect(() => {
+//   if (quickFilter !== 'Custom') {
+//     getTasks(searchTerm); 
+//   }
+// }, [quickFilter]);
 
-  useEffect(() => {  
-      getTasks('');          
-  }, [ sortBy, filters, user]);
+// useEffect(() => {
+//   if (isFocused) {
+//     getTasks('');
+//   }
+// }, [isFocused]);
+
+//   useEffect(() => {  
+//       getTasks('');          
+//   }, [ sortBy, filters, user]);
+
+useEffect(() => {
+  // Custom logic for quickFilter
+  if (quickFilter !== 'Custom') {
+    getTasks(searchTerm);
+    return;
+  }
+
+  // For focus, sort, filters, or user
+  if (isFocused || sortBy || filters || user) {
+    getTasks('');
+  }
+  // Only triggers when any dependency changes
+}, [quickFilter, isFocused, sortBy, filters, user]);
 
   const sortClickHandler = () => {
     setSortPopupVisible(true);
   };
 
   const getRequiredArray = (optionalValue?: string) => {  
-    console.log("optionalValue is ", optionalValue);
+    // console.log("optionalValue is ", optionalValue);
       
     switch (optionalValue || selectedTab) {
       case Tabs[0]: return newTasks;
@@ -217,7 +239,7 @@ useEffect(() => {
   };
 
   const renderTasksList = ({ item }: { item: TaskListCardProp['task'] }) => {
-    console.log("item ",item);
+    // console.log("item ",item);
     
     return (
       <View style={{ marginBottom: 8 }}>
@@ -313,7 +335,7 @@ selectedTab:selectedTab
         <FlatList
           data={Tabs}
           renderItem={renderTabItem}
-          keyExtractor={item => item}
+          keyExtractor={(item,index) => item||index.toString()}
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{
@@ -336,7 +358,7 @@ selectedTab:selectedTab
               horizontal
               showsHorizontalScrollIndicator={false}
               renderItem={renderQuickFilters}
-              keyExtractor={item => item}
+              keyExtractor={(item,index) => item||index.toString()}
               initialNumToRender={5}
               maxToRenderPerBatch={3}
               windowSize={5}
@@ -378,7 +400,7 @@ selectedTab:selectedTab
               ]}>
               <FlatList
                 data={appliedFilterKeys || []}
-                keyExtractor={(item, index) => item + index}
+                keyExtractor={(item, index) => item + index.toString()}
                 renderItem={renderAppliedFilter}
                 horizontal
                 showsHorizontalScrollIndicator={false}

@@ -35,6 +35,9 @@ import { debounce } from '../../utils/performanceUtils';
 import useAuthStore from '../../zustand/stores/authStore';
 import useTaskStore, { AgendaFilterTypes } from '../../zustand/stores/tasksStore';
 import { hp, normalize, wp } from '../../utils/responsiveUtils';
+import storageService from '../../utils/storageUtils';
+import { getDeviceId } from 'react-native-device-info';
+
 
 const { width, height } = Dimensions.get('window');
 // type HomeScreenProps = NativeStackScreenProps<TabParamList, 'Home'>;
@@ -60,9 +63,22 @@ const Home = ({navigation}: HomeScreenProps) => {
   const [isModalVisible, setModalVisible] = useState(false);
   const [selectedStartDate, setSelectedStartDate] = useState<Date | null>(null);
   const [selectedEndDate, setSelectedEndDate] = useState<Date | null>(null);
-  const {getNotifications} = useTaskStore();
+  const {getNotifications,setFcmToken} = useTaskStore();
 
   useEffect(()=>{
+    const postToken=async()=>{
+      const fcmToken = await storageService.getItem('fcmtoken');
+      
+      if(fcmToken){
+        try {
+          await setFcmToken(getDeviceId(),fcmToken)          
+        } catch (error) {
+          console.log('error in setting notification id or fCM TOKEN');          
+        }
+        // here set the fcm token
+      }
+    }
+    postToken();
     const notificationCall=async()=>{
       await getNotifications()
     }
@@ -70,6 +86,8 @@ const Home = ({navigation}: HomeScreenProps) => {
       notificationCall();
     }
   },[])
+
+  
 
   const handleDateSelection = (startDate: Date | null, endDate: Date | null) => {
     if (startDate && endDate) {
@@ -99,10 +117,10 @@ const Home = ({navigation}: HomeScreenProps) => {
   const [filters, setFilters] = useState(AgendaFilters);
   const [isInputFocused, setInputFocused] = useState(false);
   // show hide tab
-  const [isVisible, setIsVisible] = useState(true);
-
+  const [isVisible, setIsVisible] = useState(true);  
+  
   const getTasks = async (search: string, dueFrom?: number, dueTo?: number) => {
-    console.log("filters from getTask method are ",filters);
+    // console.log("filters from getTask method are ",filters);
     
     await logiTasks(
       {
@@ -150,12 +168,17 @@ const Home = ({navigation}: HomeScreenProps) => {
   }, [quickFilter]);
 
   useEffect(() => {
-    console.log("from useEffect of home ",filters);
+    // console.log("from useEffect of home ",filters);
     if (isFocused) {
-      if (searchTerm) {
+      if (searchTerm?.length>=3) {
         debouncedGetTasks(searchTerm);
       } else {
-        getTasks(searchTerm);
+        if(!searchTerm){
+          getTasks('');
+        }
+        else{
+          getTasks(searchTerm);
+        }
       }
     }
   }, [searchTerm, debouncedGetTasks, sortBy, filters, user, isFocused]); // Remove quickFilter from dependencies
@@ -268,7 +291,7 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
   };
   const sortSelectHandler = useCallback((value: string) => {
     if (sortBy !== value) {
-        console.log("inside sort Select handler");
+        // console.log("inside sort Select handler");
         setSortBy(value);
     }
 }, [sortBy]);
@@ -318,7 +341,7 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
             <FlatList
               data={quickFilters}
               horizontal
-              keyExtractor={item => item}
+              keyExtractor={(item,index) => item||index.toString()}
               renderItem={renderQuikcFilters}
               showsHorizontalScrollIndicator={false}
               initialNumToRender={3}
@@ -362,7 +385,7 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
               ]}>
               <FlatList
                 data={appliedFilterKeys || []}
-                keyExtractor={item => item}
+                keyExtractor={(item,index) => item||index.toString()}
                 renderItem={renderAppliedFilter}
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -381,7 +404,7 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
       <FlatList
         data={agendaTasks || []}
         renderItem={renderAgendaList}
-        keyExtractor={(item, index) => item.taskId || index.toString()}
+        keyExtractor={(item) => item.taskId.toString()}
         initialNumToRender={10}
         maxToRenderPerBatch={5}
         windowSize={5}

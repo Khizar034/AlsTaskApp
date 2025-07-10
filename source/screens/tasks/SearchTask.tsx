@@ -43,16 +43,19 @@ interface ISearchTaskProps {
 }
 type TasksScreenProps = NativeStackScreenProps<TaskStackParamList, 'SearchTask'>;
 const SearchTask = ({ navigation, route }: TasksScreenProps) => {
+  const {    
+    user    
+  } = useAuthStore();
   const { quickFilter = "Today", selectedTab = "New" } = route.params || {};
   const [searchTerm, setSearchTerm] = useState('');
-  const { taskSearchResult, TasksList,TaskFilters ,isLoading,clearSearch} = useTaskStore();
-  
+  const { taskSearchResult, TasksList,TaskFilters ,isLoading,clearSearch} = useTaskStore();  
+
   const getTasks = async (search: string) => {
     try {
       const { dueFrom, dueTo, dateRange } = dateUtils.getRequiredDateRange(quickFilter||'');
       await TasksList(
         {
-          userId: '4846669130204072129',
+          userId: user?.userId,
           dueFrom: quickFilter !== 'Custom' ? dueFrom.toString() : '',
           dueTo: quickFilter !== 'Custom' ? dueTo.toString() : '',
           searchFor: search,
@@ -83,6 +86,11 @@ const SearchTask = ({ navigation, route }: TasksScreenProps) => {
   useEffect(() => {
     if (searchTerm) {
       debouncedGetTasks(searchTerm);
+    }else{
+      clearSearch(()=>{
+        console.log("cleared successfully....");
+        
+      })
     }
 
     return () => {

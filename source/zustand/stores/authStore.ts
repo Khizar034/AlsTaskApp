@@ -97,28 +97,17 @@ const useAuthStore = create<AuthState>()(
         set({ isLoading: true, error: null })
         const token = ENVIRONMENT == "PRODUCTION" ? PROD_AUTH : DEV_AUTH;
 
-        try {
-          console.log("axios instance ",axiosInstance.getUri()+""+API.LOGIN);
-          console.log("Basic token is  ",token);
-          console.log("Auth token is  ",accessToken);
-          const tokenToUse = accessToken?`Bearer ${accessToken}`:`Basic ${token}`;
-          console.log("tokenToUse is  ",tokenToUse);
-          
+        try {          
+          const tokenToUse = accessToken?`Bearer ${accessToken}`:`Basic ${token}`;                    
           const { data: loginData } = await axiosInstance.post(API.LOGIN, { username, password }, {
             headers: { 'Authorization':tokenToUse , 'Origin': 'mobile' },
-          });
-          
-          // const loginData = response.data;
+          });          
+          // const loginData = response.data;                    
           const result = await storageService.setItem('userToken', loginData?.accessToken);
           if (result=="Saved in DB") {
-            console.log("resulted token is ",result);
-             
-            // get userDetail after getting access Token
-            console.log("axiosInstance ",axiosInstance.getUri()+""+API.USER_DETAILS);
-            
-            const { data: userDetails } = await axiosInstance.get(API.USER_DETAILS);
-            console.log("userDetails is ",userDetails);
-            
+            // console.log("resulted token is ",result);             
+            // get userDetail after getting access Token                        
+            const { data: userDetails } = await axiosInstance.get(API.USER_DETAILS);                        
             const userData = userDetails?.userDetail;
             if (userData) {
               // console.log("user deail is ",userData);

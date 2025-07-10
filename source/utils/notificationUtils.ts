@@ -21,7 +21,7 @@ const getFCMToken = async (): Promise<void> => {
     // const [postData, { isLoading: isPosting, error: postError }] = useSetFcmTokenMutation();
 
     let fcmtoken = await storage.getItem("fcmtoken");
-    console.log(fcmtoken, "old token");
+    // console.log(fcmtoken, "old token");
     if (!fcmtoken) {
         try {
             const newToken = await messaging().getToken();

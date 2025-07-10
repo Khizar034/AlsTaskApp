@@ -236,7 +236,8 @@ useFocusEffect(
   };
 
   const checkInCheckoutClickHandler=useCallback(()=>{
-    if(task?.checkIn && task.status=="In Progress")
+    // if(task?.checkIn && task.status!=="In Progress")
+    if(task?.checkIn && task.status!=="Completed" &&task.status!=="Cancelled")
     {
       operationAlertMessage("Please Complete the Task before Check-Out");
     }
@@ -377,24 +378,25 @@ useFocusEffect(
                 <LabelValueRow
                   label="Appt. Started:"
                   value={
-                    (task?.starttedAt?
-                      dateUtils.getRequiredDateTimeFormat(task?.starttedAt):task?.startedAt? dateUtils.getRequiredDateTimeFormat(task?.startedAt)
-                      :
-                      '--')
+                    (task?.plannedStart?dateUtils.getRequiredDateTimeFormat(task?.plannedStart):'--')
                   }
                 />
                 <LabelValueRow
                   label="Appt. completed:"
                   value={
-                    (task?.completedAt &&
-                      dateUtils.getRequiredDateTimeFormat(task?.completedAt)) ||
+                    (task?.plannedEnd &&
+                      dateUtils.getRequiredDateTimeFormat(task?.plannedEnd)) ||
                     '--'
                   }
                 />
                 <LabelValueRow
                   label="Appt. Duration:"
-                  value={task?.taskDuration ||'--'}
+                  value={task?.estimatedDuration ||'--'}
                 />
+                {/* <LabelValueRow
+                  label="Appt. Duration:"
+                  value={task?.taskDuration ||'--'}
+                /> */}
                 <LabelValueRow
                   label="Check-in:"
                   value={
@@ -407,7 +409,7 @@ useFocusEffect(
                 label="Check-out:"                
                 value={
                   (task?.checkOut &&
-                    dateUtils.getRequiredDateFormat(task?.checkOut)) ||
+                    dateUtils.getRequiredDateTimeFormat(task?.checkOut)) ||
                   '--'
                 }
               />
@@ -424,11 +426,10 @@ useFocusEffect(
                 }
               />
               <LabelValueRow
-                label="Task completed:"
+                label={`Task ${task.canceledAt?'Canceled:':'completed:'}`}
                 value={
-                  (task?.completedAt &&
-                    dateUtils.getRequiredDateTimeFormat(task?.completedAt)) ||
-                  '--'
+                  task?.canceledAt?dateUtils.getRequiredDateTimeFormat(task.canceledAt) ||
+                  '--':task?.completedAt?dateUtils.getRequiredDateTimeFormat(task?.completedAt):''                  
                 }
               />
               <LabelValueRow
