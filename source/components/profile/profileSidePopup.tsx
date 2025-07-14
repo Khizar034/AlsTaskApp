@@ -47,11 +47,9 @@ export const ProfilePopup: React.FC<ProfilePopupProps> = ({
       
   }, [user]);
   return (
-    <Modal
-      visible={modalVisible}
-      transparent={true}
-      statusBarTranslucent={false}
-      animationType="fade">
+    <View
+      style={{flex:1}}
+      >
       <View style={[styles.centeredView, {zIndex:-238}]}>
         <View style={[styles.modalView]}>
           <TouchableOpacity
@@ -148,7 +146,7 @@ export const ProfilePopup: React.FC<ProfilePopupProps> = ({
           </View>
         </View>
       </View>
-    </Modal>
+    </View>
   );
 };
 

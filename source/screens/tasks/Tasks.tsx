@@ -31,7 +31,7 @@ import Sign from '../../components/sign';
 import TextField from '../../components/TextField';
 import { debounce } from '../../utils/performanceUtils';
 import RangePicker from '../../components/RangePicker';
-import { useIsFocused } from '@react-navigation/native';
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 const { width, height } = Dimensions.get('window');
 
 const quickFilters = [
@@ -43,7 +43,7 @@ const quickFilters = [
 ];
 const Tabs: string[] = ['New', 'In Progress', 'Completed', 'Cancelled'];
 
-type TasksScreenProps = NativeStackScreenProps<TaskStackParamList, 'Tasks'>;
+type TasksScreenProps = NativeStackScreenProps<TaskStackParamList, 'Task'>;
 
 const Tasks = ({navigation}: TasksScreenProps) => {
   const [quickFilter, setQuickFilter] = useState('Today');
@@ -119,11 +119,12 @@ const getTasks = async (search: string,dueFrom?: number, dueTo?: number) => {
 //   }
 // }, [quickFilter]);
 
-// useEffect(() => {
-//   if (isFocused) {
-//     getTasks('');
-//   }
-// }, [isFocused]);
+
+useEffect(() => {
+  if (isFocused) {
+    getTasks('');
+  }
+}, [isFocused]);
 
 //   useEffect(() => {  
 //       getTasks('');          

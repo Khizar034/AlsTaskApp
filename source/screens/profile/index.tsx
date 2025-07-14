@@ -13,7 +13,7 @@ import {
 } from '../../navigation/navigationPropTypes';
 import storageService from '../../utils/storageUtils';
 import useAuthStore from '../../zustand/stores/authStore';
-import { useNavigation, StackActions, CommonActions } from '@react-navigation/native';
+import { useNavigation, StackActions, CommonActions, useIsFocused } from '@react-navigation/native';
 
 type ProfileScreenProps = NativeStackScreenProps<TabParamList, 'Profile'>;
 
@@ -21,15 +21,21 @@ const Profile = () => {
   const navigation = useNavigation();
   const [isModalVisible, setModalVisible] = useState(true);
   const [isConfirm, setIsConfirm] = useState(false);
-  const { isLoading, user, LogoutUser } = useAuthStore();
+  const { isLoading, user, LogoutUser,getUserDetail } = useAuthStore();
+  const isFocused=useIsFocused();
 
+  // useEffect(() => {
+  //   setModalVisible(true);
+  //   const unsubscribe = navigation.addListener('focus', () => {
+  //     setModalVisible(true);
+  //   });
+  //   return unsubscribe;
+  // }, [navigation]);
   useEffect(() => {
-    setModalVisible(true);
-    const unsubscribe = navigation.addListener('focus', () => {
-      setModalVisible(true);
-    });
-    return unsubscribe;
-  }, [navigation]);
+    if(isFocused){
+      getUserDetail();
+    }
+  },[isFocused]);
 
   const confirmationHandler = () => {
     if(Platform.OS=="android"){

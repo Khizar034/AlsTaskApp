@@ -39,7 +39,7 @@ useEffect(()=>{
   if(isFocused){
     notificationCall();
   }
-},[])
+},[isFocused])
 
 // Types
 type NotificationItem = {

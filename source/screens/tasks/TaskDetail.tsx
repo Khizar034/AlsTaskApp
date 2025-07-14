@@ -68,7 +68,7 @@ const TaskDetail: React.FC<TaskDetailsProps> = ({navigation, route}) => {
   // let mytaskStatus = 'inProgress';
 
   useEffect(() => {
-    console.log("task ",task,2,null);
+    // console.log("task ",task,2,null);
     
     if (task?.checkIn) {
       setTargetDate(new Date(task.checkIn));
@@ -144,10 +144,7 @@ useFocusEffect(
         return
       }
 // why i am getting task undefined when i comes first time in the screen
-      console.log("task is ",task);      
-      console.log("task?.remarks ",task?.remarks);
-      console.log("task?.signature==true ",task?.signature);
-      console.log("task?.signature==true && signature=='' ",task?.signature==true && signature=='');
+     
       
       const body = {
         taskId,

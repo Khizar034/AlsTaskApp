@@ -79,7 +79,7 @@ const SearchTask = ({ navigation, route }: TasksScreenProps) => {
       //   console.log("returned....");
         
       // });
-    }, 2000),
+    }, 1000),
     [],
   );
 
