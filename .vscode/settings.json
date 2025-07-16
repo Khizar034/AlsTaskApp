@@ -2,8 +2,13 @@
     "prettier.bracketSameLine": true,
     "prettier.enableDebugLogs": true,
     "cSpell.words": [
+        "alsharqi",
+        "fcmtoken",
         "gradlew",
         "logi",
-        "logitask"
+        "logitask",
+        "sapce",
+        "Subviews",
+        "tmsm"
     ]
 }

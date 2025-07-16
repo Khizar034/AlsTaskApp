@@ -5,13 +5,13 @@ import {
 } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Dimensions,
   FlatList,
+  Dimensions,
   Image,
   SafeAreaView,
   StatusBar,
   StyleSheet,
-  Text,
+  Text,  
   TouchableOpacity,
   View
 } from 'react-native';
@@ -37,6 +37,7 @@ import useTaskStore, { AgendaFilterTypes } from '../../zustand/stores/tasksStore
 import { hp, normalize, wp } from '../../utils/responsiveUtils';
 import storageService from '../../utils/storageUtils';
 import { getDeviceId } from 'react-native-device-info';
+import {useTabLoading } from '../../navigation/tabs/TabLoadingContext';
 
 
 const { width, height } = Dimensions.get('window');
@@ -54,6 +55,9 @@ const quickFilters = [
 ];
 
 const Home = ({navigation}: HomeScreenProps) => {
+  // const { setTabLoading } = useTabLoading();
+  const [loading, setLoading] = useState(true);
+
   const [searchTerm, setSearchTerm] = useState('');
   const [quickFilter, setQuickFilter] = useState('Today');
   const [sortPopupVisible, setSortPopupVisible] = useState(false);
@@ -65,6 +69,19 @@ const Home = ({navigation}: HomeScreenProps) => {
   const [selectedEndDate, setSelectedEndDate] = useState<Date | null>(null);
   const {getNotifications,setFcmToken} = useTaskStore();
 
+
+  // useEffect(() => {
+  //   setTabLoading('Home', true);
+  //   // Simulate async fetch
+  //   setTimeout(() => {
+  //     setTabLoading('Home', false);
+  //     setLoading(false);
+  //   }, 2000);
+  //   // Optionally clean up
+  //   return () => setTabLoading('Home', false);
+  // }, []);
+
+// once  set the fcm token and call the notification api 
   useEffect(()=>{
     const postToken=async()=>{
       const fcmToken = await storageService.getItem('fcmtoken');
@@ -81,10 +98,8 @@ const Home = ({navigation}: HomeScreenProps) => {
     postToken();
     const notificationCall=async()=>{
       await getNotifications()
-    }
-    if(isFocused){
-      notificationCall();
-    }
+    }    
+      notificationCall();    
   },[])
 
   
@@ -119,8 +134,7 @@ const Home = ({navigation}: HomeScreenProps) => {
   // show hide tab
   const [isVisible, setIsVisible] = useState(true);  
   
-  const getTasks = async (search: string, dueFrom?: number, dueTo?: number) => {
-    // console.log("filters from getTask method are ",filters);
+  const getTasks = async (search: string, dueFrom?: number, dueTo?: number) => {    
     
     await logiTasks(
       {
@@ -148,19 +162,9 @@ const Home = ({navigation}: HomeScreenProps) => {
     debounce((search: string) => {
       getTasks(search);
     }, 1000),
-    [],
+    [getTasks], // just added getTasks as dep
   );
-
-  // useEffect(() => {
-  //   if(isFocused){
-  //     if (searchTerm) {
-  //       debouncedGetTasks(searchTerm);
-  //     } else {
-  //       getTasks('');
-  //     }
-  //   }
-  // }, [searchTerm, debouncedGetTasks, quickFilter && quickFilter!="Custom", sortBy, filters, user,isFocused]);
-
+  
   useEffect(() => {
     if (quickFilter !== 'Custom') {
       getTasks(searchTerm); 
@@ -196,7 +200,7 @@ const Home = ({navigation}: HomeScreenProps) => {
     setFilterPopupVisible(true);
   };
 
-  const renderQuikcFilters = ({ item, index }: { item: string; index: number }) => {
+  const renderQuickFilters = ({ item, index }: { item: string; index: number }) => {
     return (
       <TouchableOpacity
         onPress={() => {
@@ -296,6 +300,11 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
     }
 }, [sortBy]);
 
+// return(
+//   <View>
+//     <Text>Home</Text>
+//   </View>
+// )
 
   return (
     <View style={styles.container}>
@@ -338,17 +347,17 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
         <View>
           <Text style={styles.title}>Agenda</Text>
           <View style={styles.quickFiltersContainer}>
-            <FlatList
+            {/* <FlatList
               data={quickFilters}
               horizontal
               keyExtractor={(item,index) => item||index.toString()}
-              renderItem={renderQuikcFilters}
+              renderItem={renderQuickFilters}
               showsHorizontalScrollIndicator={false}
               initialNumToRender={3}
               maxToRenderPerBatch={3}
               windowSize={5}
-              removeClippedSubviews={false}
-            />
+              removeClippedSubviews={true}
+            /> */}
           </View>          
       <Text style={[styles.title, { fontSize: normalize(20) }]}>
         {quickFilter !== 'Custom'
@@ -383,13 +392,13 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
                 styles.rowSpaceBetweenCenter,
                 {marginVertical: hp(1.14), paddingHorizontal: wp(1.24)},
               ]}>
-              <FlatList
+              {/* <FlatList
                 data={appliedFilterKeys || []}
                 keyExtractor={(item,index) => item||index.toString()}
                 renderItem={renderAppliedFilter}
                 horizontal
                 showsHorizontalScrollIndicator={false}
-              />
+              /> */}
               <TouchableOpacity onPress={clearAllFilters}>
                 <Text style={{color: COLORS.DarkGray, fontWeight: 500,fontSize:normalize(11)}}>
                   Clear all
@@ -410,7 +419,24 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
         windowSize={5}
         showsVerticalScrollIndicator={false}        
         extraData={sortBy}
-        removeClippedSubviews={false}
+        removeClippedSubviews={true}
+
+
+        scrollEventThrottle={16}
+          // snapToInterval={"100%"}
+          // getItemLayout={(_, index) => ({
+          //   length: "100%",
+          //   offset: "100%" * index,
+          //   index,
+          // })}
+          // onScrollToIndexFailed={info => {
+          //   setTimeout(() => {
+          //     scrollViewRef.current?.scrollToIndex({
+          //       index: info.index,
+          //       animated: true,
+          //     });
+          //   }, 100);
+          // }}
       />
   ):(
     <ListEmptyMessage

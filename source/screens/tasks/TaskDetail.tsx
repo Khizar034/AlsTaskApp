@@ -267,7 +267,7 @@ useFocusEffect(
       />
       <StatusBar backgroundColor={COLORS.Gray4} />      
       <ScrollView style={[styles.screenBg,{paddingBottom:hp(9.15)}]} 
-      removeClippedSubviews={false}
+      removeClippedSubviews={true}
       showsVerticalScrollIndicator={false}
       >
         <View style={[styles.row, {marginVertical: hp(1.83)}]}>

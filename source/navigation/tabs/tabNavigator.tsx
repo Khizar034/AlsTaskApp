@@ -1,6 +1,6 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Image, StyleSheet, TouchableOpacity,useWindowDimensions } from 'react-native';
+import { Image, StyleSheet, TouchableOpacity,useWindowDimensions,NativeSyntheticEvent } from 'react-native';
 import Home from '../../screens/home';
 import TaskStack from '../stack/taskStack';
 import Notifications from '../../screens/notifications';
@@ -9,7 +9,7 @@ import Images from '../../assets/images';
 import COLORS from '../../utils/colors';
 import { TabParamList } from '../navigationPropTypes';
 import { hp, normalize, wp } from '../../utils/responsiveUtils';
-
+import {useTabLoading} from '../../navigation/tabs/TabLoadingContext';
 import useTaskStore from '../../zustand/stores/tasksStore';
 
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -51,8 +51,16 @@ const getTabIcon = (routeName: keyof TabParamList) => {
   }
 };
 
+
+const getTabRouteName = (targetKey: string, routes: any[]): string | null => {
+  // React Navigation event 'target' is the key of the tab route
+  const match = routes.find(r => r.key === targetKey);
+  return match?.name ?? null;
+};
+
 export default function TabNavigator() {
   const { notifications } = useTaskStore();
+  const { loading } = useTabLoading();
 
   const { width:screenWidth } = useWindowDimensions();
   const navigateToRoute = (navigation: any, routeName: keyof TabParamList) => {
@@ -61,7 +69,18 @@ export default function TabNavigator() {
 
   return (
     <Tab.Navigator
-      initialRouteName="Home"
+    // initialRouteName="Home"
+    initialRouteName="Profile"
+      screenListeners={({ navigation, route }) => ({
+        tabPress: (e: NativeSyntheticEvent<any> & { target?: string }) => {
+          const routes = navigation.getState().routes;
+          const tabName = getTabRouteName(e.target || '', routes);
+          if (tabName && loading[tabName]) {
+            e.preventDefault();           
+            return;
+          }
+        }
+      })}
       screenOptions={({ route, navigation }) => ({
         headerShown: false,
         tabBarLabel: tabName[route.name as keyof TabParamList] || '',
@@ -88,7 +107,9 @@ export default function TabNavigator() {
             </TouchableOpacity>
           );
         },
-      })}>
+      })}
+      
+      >
       <Tab.Screen name="Home" component={Home} />
       <Tab.Screen name="Tasks" component={TaskStack}  />
       <Tab.Screen
@@ -100,12 +121,7 @@ export default function TabNavigator() {
               tabBarBadge: notifications?.unreadCount||0,
               tabBarIconStyle: {
                 width: notifications?.unreadCount >= 10 ?  screenWidth>600?'24%':  '52%' : '38%',
-              },
-              // tabBarBadgeStyle: {
-              //   height: 25,
-              //   width: 25,
-              //   borderRadius: 25,                
-              // }
+              },             
               
             }
             : {}

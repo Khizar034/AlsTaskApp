@@ -2,7 +2,7 @@ import React, {useEffect, useMemo, useState,useRef, useCallback} from 'react';
 import {
   Alert,
   Dimensions,
-  FlatList,
+
   Image,
   SafeAreaView,
   StyleSheet,
@@ -33,6 +33,9 @@ import { debounce } from '../../utils/performanceUtils';
 import RangePicker from '../../components/RangePicker';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 const { width, height } = Dimensions.get('window');
+import {useTabLoading } from '../../navigation/tabs/TabLoadingContext';
+import { FlatList } from "react-native-gesture-handler";
+
 
 const quickFilters = [
   'Today',
@@ -46,6 +49,9 @@ const Tabs: string[] = ['New', 'In Progress', 'Completed', 'Cancelled'];
 type TasksScreenProps = NativeStackScreenProps<TaskStackParamList, 'Task'>;
 
 const Tasks = ({navigation}: TasksScreenProps) => {
+  const { setTabLoading } = useTabLoading();
+  const [loading, setLoading] = useState(true);
+
   const [quickFilter, setQuickFilter] = useState('Today');
   const [searchTerm, setSearchTerm] = useState('');
   const [sortPopupVisible, setSortPopupVisible] = useState(false);
@@ -72,6 +78,19 @@ const [isModalVisible, setModalVisible] = useState(false);
 const [selectedStartDate, setSelectedStartDate] = useState<Date | null>(null);
 const [selectedEndDate, setSelectedEndDate] = useState<Date | null>(null);
 const isFocused = useIsFocused();
+
+
+// useEffect(() => {
+//   setTabLoading('Task', true);
+//   // Simulate async fetch
+//   setTimeout(() => {
+//     setTabLoading('Task', false);
+//     setLoading(false);
+//   }, 2000);
+//   // Optionally clean up
+//   return () => setTabLoading('Task', false);
+// }, []);
+
 
 const handleDateSelection = (startDate: Date | null, endDate: Date | null) => {
   if (startDate && endDate) {
@@ -169,7 +188,7 @@ useEffect(() => {
       case Tabs[2]:
         return isSelected ? Images.CompletedSelected : Images.Completed;
       case Tabs[3]:
-        return isSelected ? Images.CancelledSelcted : Images.Cancelled;
+        return isSelected ? Images.cancelledSelected : Images.Cancelled;
       default:
         return Images.New;
     }
@@ -298,175 +317,182 @@ useEffect(() => {
     setFilterPopupVisible(false);
   };
 
-  return (
-    <View style={styles.container}>
-      <SafeAreaView />
-      {isLoading && <Loader loading={isLoading} />}
-      <View style={{height: 20}} />
-      <View style={styles.rowSpaceBetweenCenter}>
-      {/* {!isInputFocused &&<Text style={styles.title}>Tasks</Text>}         */}
-      <Text style={styles.title}>Tasks</Text>
-        <View style={styles.rowEndCenter}>       
-          <TouchableOpacity onPress={() =>{                        
-            // setInputFocused(!isInputFocused); 
-            navigation.navigate("SearchTask",{
-              quickFilter:quickFilter,
-selectedTab:selectedTab
-            })           
-          }}>
-            <Image
-              source={Images.Search}
-              style={[styles.filterImage]}
-              resizeMode="contain"
-            />
-          </TouchableOpacity>
+  return(
+    <View>
+      <Text>Tasks</Text>
+    </View>
+  )
+
+//   return (
+//     <View style={styles.container}>
+//       <SafeAreaView />
+//       {isLoading  && <Loader loading={isLoading} />}
+//       <View style={{height: 20}} />
+//       <View style={styles.rowSpaceBetweenCenter}>
+//       {/* {!isInputFocused &&<Text style={styles.title}>Tasks</Text>}         */}
+//       <Text style={styles.title}>Tasks</Text>
+//         <View style={styles.rowEndCenter}>       
+//           <TouchableOpacity onPress={() =>{                        
+//             // setInputFocused(!isInputFocused); 
+//             navigation.navigate("SearchTask",{
+//               quickFilter:quickFilter,
+// selectedTab:selectedTab
+//             })           
+//           }}>
+//             <Image
+//               source={Images.Search}
+//               style={[styles.filterImage]}
+//               resizeMode="contain"
+//             />
+//           </TouchableOpacity>
          
         
-          <TouchableOpacity onPress={filterClickHandler}>
-            <Image source={Images.Filter} style={styles.filterImage} resizeMode='contain'/>
-          </TouchableOpacity>
-        </View>
-      </View>
-      <Text>{searchTerm}</Text>
+//           <TouchableOpacity onPress={filterClickHandler}>
+//             <Image source={Images.Filter} style={styles.filterImage} resizeMode='contain'/>
+//           </TouchableOpacity>
+//         </View>
+//       </View>
+//       <Text>{searchTerm}</Text>
       
-      {!isInputFocused && (
-        <>
+//       {!isInputFocused && (
+//         <>
 
-      <View style={{marginTop: 10, marginBottom: 4}}>
-        <FlatList
-          data={Tabs}
-          renderItem={renderTabItem}
-          keyExtractor={(item,index) => item||index.toString()}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{
-            width: wp("98%"),
-            flexGrow: 0,
-            gap: 5,
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-          initialNumToRender={4}
-          maxToRenderPerBatch={3}
-          windowSize={5}
-          removeClippedSubviews={false}
-        />
-      </View>
+//       <View style={{marginTop: 10, marginBottom: 4}}>
+//         <FlatList
+//           data={Tabs}
+//           renderItem={renderTabItem}
+//           keyExtractor={(item,index) => item||index.toString()}
+//           horizontal
+//           showsHorizontalScrollIndicator={false}
+//           contentContainerStyle={{
+//             width: wp("98%"),
+//             flexGrow: 0,
+//             gap: 5,
+//             justifyContent: 'center',
+//             alignItems: 'center',
+//           }}
+//           initialNumToRender={4}
+//           maxToRenderPerBatch={3}
+//           windowSize={5}
+//           removeClippedSubviews={true}
+//         />
+//       </View>
      
-          <View style={styles.quickFiltersContainer}>
-            <FlatList
-              data={quickFilters}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              renderItem={renderQuickFilters}
-              keyExtractor={(item,index) => item||index.toString()}
-              initialNumToRender={5}
-              maxToRenderPerBatch={3}
-              windowSize={5}
-              removeClippedSubviews={false}
-            />
-          </View>
-          <Text style={[styles.title, {fontSize: normalize(20)}]}>
-            {quickFilter !== 'Custom'
-          ? dateUtils.getRequiredDateRange(quickFilter).dateRange
-          : `${dateUtils.formatDate(selectedStartDate!)} - ${dateUtils.formatDate(selectedEndDate!)}`}
-          </Text>
-          <View
-            style={[
-              styles.rowSpaceBetweenCenter,
-              {marginVertical: 10, paddingHorizontal: 5},
-            ]}>
-            <Text style={styles.taskCountLabel}>
-              {' '}
-              {getRequiredArray()?.length} results found
-            </Text>
-            <TouchableOpacity
-              style={styles.rowEndCenter}
-              onPress={sortClickHandler}>
-              <Text style={styles.taskCountLabel}>
-                Sort By:<Text style={{color: COLORS.Black2,fontWeight:'600'}}>{sortBy} </Text>
-              </Text>
-              <Image
-                source={Images.ChevronDown}
-                style={styles.chevronImg}
-                resizeMode="contain"
-              />
-            </TouchableOpacity>
-          </View>
-          {!areFiltersEmpty(filters) && (
-            <View
-              style={[
-                styles.rowSpaceBetweenCenter,
-                {marginVertical: 10, paddingHorizontal: 5},
-              ]}>
-              <FlatList
-                data={appliedFilterKeys || []}
-                keyExtractor={(item, index) => item + index.toString()}
-                renderItem={renderAppliedFilter}
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                initialNumToRender={5}
-                maxToRenderPerBatch={3}
-                windowSize={5}
-                removeClippedSubviews={false}
-              />
-              <TouchableOpacity onPress={clearAllFilters}>
-                <Text style={{color: COLORS.DarkGray, fontWeight: 500}}>
-                  Clear all
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )}
-        </>
-      )}
-      {getRequiredArray()?.length > 0 ? (
-        <FlatList
-          data={getRequiredArray()}
-          renderItem={renderTasksList}
-          keyExtractor={(item, index) => item?.taskId ? item?.taskId : index.toString()}          
-          initialNumToRender={10}
-          maxToRenderPerBatch={8}
-          windowSize={10}
-          removeClippedSubviews={false}
-        />
-      ) : (
-        <ListEmptyMessage
-          imageSource={Images.Empty}
-          message="No record found!"
-        />
-      )}
+//           <View style={styles.quickFiltersContainer}>
+//             <FlatList
+//               data={quickFilters}
+//               horizontal
+//               showsHorizontalScrollIndicator={false}
+//               renderItem={renderQuickFilters}
+//               keyExtractor={(item,index) => item||index.toString()}
+//               initialNumToRender={5}
+//               maxToRenderPerBatch={3}
+//               windowSize={5}
+//               removeClippedSubviews={true}
+//             />
+//           </View>
+//           <Text style={[styles.title, {fontSize: normalize(20)}]}>
+//             {quickFilter !== 'Custom'
+//           ? dateUtils.getRequiredDateRange(quickFilter).dateRange
+//           : `${dateUtils.formatDate(selectedStartDate!)} - ${dateUtils.formatDate(selectedEndDate!)}`}
+//           </Text>
+//           <View
+//             style={[
+//               styles.rowSpaceBetweenCenter,
+//               {marginVertical: 10, paddingHorizontal: 5},
+//             ]}>
+//             <Text style={styles.taskCountLabel}>
+//               {' '}
+//               {getRequiredArray()?.length} results found
+//             </Text>
+//             <TouchableOpacity
+//               style={styles.rowEndCenter}
+//               onPress={sortClickHandler}>
+//               <Text style={styles.taskCountLabel}>
+//                 Sort By:<Text style={{color: COLORS.Black2,fontWeight:'600'}}>{sortBy} </Text>
+//               </Text>
+//               <Image
+//                 source={Images.ChevronDown}
+//                 style={styles.chevronImg}
+//                 resizeMode="contain"
+//               />
+//             </TouchableOpacity>
+//           </View>
+//           {!areFiltersEmpty(filters) && (
+//             <View
+//               style={[
+//                 styles.rowSpaceBetweenCenter,
+//                 {marginVertical: 10, paddingHorizontal: 5},
+//               ]}>
+//               <FlatList
+//                 data={appliedFilterKeys || []}
+//                 keyExtractor={(item, index) => item + index.toString()}
+//                 renderItem={renderAppliedFilter}
+//                 horizontal
+//                 showsHorizontalScrollIndicator={false}
+//                 initialNumToRender={5}
+//                 maxToRenderPerBatch={3}
+//                 windowSize={5}
+//                 removeClippedSubviews={true}
+                
+//               />
+//               <TouchableOpacity onPress={clearAllFilters}>
+//                 <Text style={{color: COLORS.DarkGray, fontWeight: 500}}>
+//                   Clear all
+//                 </Text>
+//               </TouchableOpacity>
+//             </View>
+//           )}
+//         </>
+//       )}
+//       {getRequiredArray()?.length > 0 ? (
+//         <FlatList
+//           data={getRequiredArray()}
+//           renderItem={renderTasksList}
+//           keyExtractor={(item, index) => item?.taskId ? item?.taskId : index.toString()}          
+//           initialNumToRender={10}
+//           maxToRenderPerBatch={8}
+//           windowSize={10}
+//           removeClippedSubviews={true}
+//         />
+//       ) : (
+//         <ListEmptyMessage
+//           imageSource={Images.Empty}
+//           message="No record found!"
+//         />
+//       )}
 
-<RangePicker
-        isVisible={isModalVisible}
-        onClose={() => setModalVisible(false)}
-        onDateSelection={handleDateSelection}
-        disableFutureDates={selectedTab === 'Completed'?true:false}
-      />
-      <TaskSortPopup
-        modalVisible={sortPopupVisible}
-        handleClose={() => {
-          setSortPopupVisible(false);
-        }}
-        modalType="bottomSheet"
-        selectedSorting={sortBy}
-        onSelect={setSortBy}
-      />
-      <TaskFilterPopup
-        modalVisible={filterPopupVisible}
-        handleClose={() => {
-          setFilterPopupVisible(false);
-        }}
-        cameFrom="Tasks"
-        modalType="bottomSheet"
-        // selectedSorting={sortBy}
-        selectedFilters={filters}
-        onApplyFilter={setFilters}
-        modalStyle={{height:"55%"}}
-        onClearFilter={clearAllFilters}
+// <RangePicker
+//         isVisible={isModalVisible}
+//         onClose={() => setModalVisible(false)}
+//         onDateSelection={handleDateSelection}
+//         disableFutureDates={selectedTab === 'Completed'?true:false}
+//       />
+//       <TaskSortPopup
+//         modalVisible={sortPopupVisible}
+//         handleClose={() => {
+//           setSortPopupVisible(false);
+//         }}
+//         modalType="bottomSheet"
+//         selectedSorting={sortBy}
+//         onSelect={setSortBy}
+//       />
+//       <TaskFilterPopup
+//         modalVisible={filterPopupVisible}
+//         handleClose={() => {
+//           setFilterPopupVisible(false);
+//         }}
+//         cameFrom="Tasks"
+//         modalType="bottomSheet"
+//         // selectedSorting={sortBy}
+//         selectedFilters={filters}
+//         onApplyFilter={setFilters}
+//         modalStyle={{height:"55%"}}
+//         onClearFilter={clearAllFilters}
 
-      />      
-    </View>
-  );
+//       />      
+//     </View>
+//   );
 };
 
 export default Tasks;
