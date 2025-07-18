@@ -5,13 +5,13 @@ import {
 } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  FlatList,
   Dimensions,
+  FlatList,
   Image,
   SafeAreaView,
   StatusBar,
   StyleSheet,
-  Text,  
+  Text,
   TouchableOpacity,
   View
 } from 'react-native';
@@ -37,8 +37,7 @@ import useTaskStore, { AgendaFilterTypes } from '../../zustand/stores/tasksStore
 import { hp, normalize, wp } from '../../utils/responsiveUtils';
 import storageService from '../../utils/storageUtils';
 import { getDeviceId } from 'react-native-device-info';
-import {useTabLoading } from '../../navigation/tabs/TabLoadingContext';
-
+import AgendaListSkeleton from "../../components/AgendaListSkeleton";
 
 const { width, height } = Dimensions.get('window');
 // type HomeScreenProps = NativeStackScreenProps<TabParamList, 'Home'>;
@@ -55,9 +54,7 @@ const quickFilters = [
 ];
 
 const Home = ({navigation}: HomeScreenProps) => {
-  // const { setTabLoading } = useTabLoading();
-  const [loading, setLoading] = useState(true);
-
+  const isFocused = useIsFocused();
   const [searchTerm, setSearchTerm] = useState('');
   const [quickFilter, setQuickFilter] = useState('Today');
   const [sortPopupVisible, setSortPopupVisible] = useState(false);
@@ -69,19 +66,22 @@ const Home = ({navigation}: HomeScreenProps) => {
   const [selectedEndDate, setSelectedEndDate] = useState<Date | null>(null);
   const {getNotifications,setFcmToken} = useTaskStore();
 
+  const [isListRendering, setIsListRendering] = useState(false);
+
 
   // useEffect(() => {
-  //   setTabLoading('Home', true);
-  //   // Simulate async fetch
-  //   setTimeout(() => {
-  //     setTabLoading('Home', false);
-  //     setLoading(false);
-  //   }, 2000);
-  //   // Optionally clean up
-  //   return () => setTabLoading('Home', false);
-  // }, []);
+  //   console.log('RERENDER:', { taskLoading, agendaTasksLength: agendaTasks?.length, hasFetched });
+  // }, [taskLoading, agendaTasks, hasFetched]);
 
-// once  set the fcm token and call the notification api 
+  useEffect(() => {
+    if (!taskLoading && agendaTasks?.length > 0) {
+      setIsListRendering(true);
+      const timer = setTimeout(() => setIsListRendering(false), 5000); // Show skeleton for 500ms
+      return () => clearTimeout(timer);
+    } else {
+      setIsListRendering(false);
+    }
+  }, [taskLoading, agendaTasks]);
   useEffect(()=>{
     const postToken=async()=>{
       const fcmToken = await storageService.getItem('fcmtoken');
@@ -95,11 +95,14 @@ const Home = ({navigation}: HomeScreenProps) => {
         // here set the fcm token
       }
     }
-    postToken();
     const notificationCall=async()=>{
       await getNotifications()
-    }    
-      notificationCall();    
+    }
+    
+    postToken();
+    if(isFocused){
+      notificationCall();
+    }
   },[])
 
   
@@ -119,7 +122,6 @@ const Home = ({navigation}: HomeScreenProps) => {
     }
   };
 
-  const isFocused = useIsFocused();
   const {
     isLoading: userLoading,
     error: userDetailError,
@@ -127,14 +129,15 @@ const Home = ({navigation}: HomeScreenProps) => {
     LogoutUser,
   } = useAuthStore();
 
-  const {isLoading, error, logiTasks, AgendaFilters, agendaTasks} =
+  const {isLoading:taskLoading,hasFetched, error, logiTasks, AgendaFilters, agendaTasks} =
     useTaskStore();
   const [filters, setFilters] = useState(AgendaFilters);
   const [isInputFocused, setInputFocused] = useState(false);
   // show hide tab
   const [isVisible, setIsVisible] = useState(true);  
   
-  const getTasks = async (search: string, dueFrom?: number, dueTo?: number) => {    
+  const getTasks = async (search: string, dueFrom?: number, dueTo?: number) => {
+    // console.log("filters from getTask method are ",filters);
     
     await logiTasks(
       {
@@ -162,9 +165,19 @@ const Home = ({navigation}: HomeScreenProps) => {
     debounce((search: string) => {
       getTasks(search);
     }, 1000),
-    [getTasks], // just added getTasks as dep
+    [],
   );
-  
+
+  // useEffect(() => {
+  //   if(isFocused){
+  //     if (searchTerm) {
+  //       debouncedGetTasks(searchTerm);
+  //     } else {
+  //       getTasks('');
+  //     }
+  //   }
+  // }, [searchTerm, debouncedGetTasks, quickFilter && quickFilter!="Custom", sortBy, filters, user,isFocused]);
+
   useEffect(() => {
     if (quickFilter !== 'Custom') {
       getTasks(searchTerm); 
@@ -200,7 +213,7 @@ const Home = ({navigation}: HomeScreenProps) => {
     setFilterPopupVisible(true);
   };
 
-  const renderQuickFilters = ({ item, index }: { item: string; index: number }) => {
+  const renderQuikcFilters = ({ item, index }: { item: string; index: number }) => {
     return (
       <TouchableOpacity
         onPress={() => {
@@ -250,6 +263,7 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
         task={item}
         onPress={() => navigationHandler(item.taskId)}
       />
+      
     </View>
   );
 };
@@ -300,17 +314,12 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
     }
 }, [sortBy]);
 
-// return(
-//   <View>
-//     <Text>Home</Text>
-//   </View>
-// )
 
   return (
     <View style={styles.container}>
       <SafeAreaView />
       <StatusBar backgroundColor={COLORS.Gray4} />
-      {isLoading && <Loader loading={isLoading} />}
+      {/* {taskLoading && <Loader loading={taskLoading} />}       */}
       <View style={{height: hp(2.29)}} />
       <View style={styles.rowStart}>
         <View style={{width: !isInputFocused ? width<600?'85%':'92%' : '100%'}}>
@@ -347,17 +356,17 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
         <View>
           <Text style={styles.title}>Agenda</Text>
           <View style={styles.quickFiltersContainer}>
-            {/* <FlatList
+            <FlatList
               data={quickFilters}
               horizontal
               keyExtractor={(item,index) => item||index.toString()}
-              renderItem={renderQuickFilters}
+              renderItem={renderQuikcFilters}
               showsHorizontalScrollIndicator={false}
               initialNumToRender={3}
               maxToRenderPerBatch={3}
               windowSize={5}
-              removeClippedSubviews={true}
-            /> */}
+              removeClippedSubviews={false}
+            />
           </View>          
       <Text style={[styles.title, { fontSize: normalize(20) }]}>
         {quickFilter !== 'Custom'
@@ -392,13 +401,13 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
                 styles.rowSpaceBetweenCenter,
                 {marginVertical: hp(1.14), paddingHorizontal: wp(1.24)},
               ]}>
-              {/* <FlatList
+              <FlatList
                 data={appliedFilterKeys || []}
                 keyExtractor={(item,index) => item||index.toString()}
                 renderItem={renderAppliedFilter}
                 horizontal
                 showsHorizontalScrollIndicator={false}
-              /> */}
+              />
               <TouchableOpacity onPress={clearAllFilters}>
                 <Text style={{color: COLORS.DarkGray, fontWeight: 500,fontSize:normalize(11)}}>
                   Clear all
@@ -408,42 +417,72 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
           )}
         </View>
       )}
-{
-  agendaTasks?.length>0?(
+
+
+{taskLoading ? (
+      <Loader loading={taskLoading} />
+    ) : isListRendering ? (
+      <AgendaListSkeleton count={8} /> // Show skeleton before list
+    ) : agendaTasks && agendaTasks.length > 0 ? (
       <FlatList
-        data={agendaTasks || []}
+        data={agendaTasks}
         renderItem={renderAgendaList}
-        keyExtractor={(item) => item.taskId.toString()}
+        keyExtractor={item => item.taskId.toString()}
         initialNumToRender={10}
         maxToRenderPerBatch={5}
-        windowSize={5}
-        showsVerticalScrollIndicator={false}        
-        extraData={sortBy}
-        removeClippedSubviews={true}
-
-
-        scrollEventThrottle={16}
-          // snapToInterval={"100%"}
-          // getItemLayout={(_, index) => ({
-          //   length: "100%",
-          //   offset: "100%" * index,
-          //   index,
-          // })}
-          // onScrollToIndexFailed={info => {
-          //   setTimeout(() => {
-          //     scrollViewRef.current?.scrollToIndex({
-          //       index: info.index,
-          //       animated: true,
-          //     });
-          //   }, 100);
-          // }}
+        windowSize={7}
+        // other FlatList performance props
       />
-  ):(
-    <ListEmptyMessage
-          imageSource={Images.Empty}
-          message="No record found!"
-        />
-  )}
+    ) : (
+      <ListEmptyMessage
+      imageSource={Images.Empty}
+      message="No record found!"
+    />
+    )}
+
+{/* {!taskLoading && agendaTasks && agendaTasks.length > 0 && (
+      <FlatList
+      data={agendaTasks || []}
+      renderItem={renderAgendaList}
+      keyExtractor={(item) => item.taskId.toString()}
+      initialNumToRender={10}
+      maxToRenderPerBatch={5}
+      windowSize={5}
+      showsVerticalScrollIndicator={false}        
+      extraData={sortBy}
+      removeClippedSubviews={false}
+    />
+    )} */}
+
+{/* {!taskLoading && agendaTasks && agendaTasks?.length === 0 && (
+      <ListEmptyMessage
+      imageSource={Images.Empty}
+      message="No record found!"
+    />
+    )} */}
+    
+{/* {taskLoading ? (
+  <Loader loading={taskLoading} />
+) : agendaTasks
+    ? agendaTasks.length > 0
+      ? <FlatList
+      data={agendaTasks || []}
+      renderItem={renderAgendaList}
+      keyExtractor={(item) => item.taskId.toString()}
+      initialNumToRender={10}
+      maxToRenderPerBatch={5}
+      windowSize={5}
+      showsVerticalScrollIndicator={false}        
+      extraData={sortBy}
+      removeClippedSubviews={false}
+    />
+      : <ListEmptyMessage
+      imageSource={Images.Empty}
+      message="No record found!"
+    />
+    : null
+}  */}
+
   <RangePicker
         isVisible={isModalVisible}
         onClose={() => setModalVisible(false)}

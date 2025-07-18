@@ -142,7 +142,7 @@ const SearchTask = ({ navigation, route }: TasksScreenProps) => {
         // renderItem={renderTasksListDummy}
         keyExtractor={(item, index) => item.taskId || index.toString()}
         // keyExtractor={(item, index) => index.toString()}
-        removeClippedSubviews={true} // <- Add This
+        removeClippedSubviews={false} // <- Add This
       />
     </View>
   );

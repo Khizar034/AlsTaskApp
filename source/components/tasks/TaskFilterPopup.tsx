@@ -277,7 +277,7 @@ handleClose()
               renderItem={renderFilterItem}
               nestedScrollEnabled={true}
               showsVerticalScrollIndicator={false}
-              // removeClippedSubviews={true}             
+              removeClippedSubviews={false}             
               />                                  
             <View style={[styles.rowSpaceBetweenCenter,{paddingHorizontal:10}]}>
               <TouchableOpacity onPress={clearAllClickHanlder}>              

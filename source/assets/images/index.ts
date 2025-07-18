@@ -5,7 +5,7 @@ const Images = {
   BackButton: require('./backButton.png'),
   Calendar: require('../images/calendar.png'),
   Cancelled: require('./cancelled.png'),
-  cancelledSelected: require('./cancelledSelected.png'),
+  CancelledSelcted: require('./cancelledSelcted.png'),
   ChevronDown: require('./chevronDown.png'),
   ClockOrange: require('./clockOrange.png'),
   Completed: require('./completed.png'),

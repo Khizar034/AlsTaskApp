@@ -6,7 +6,7 @@ import Toast from 'react-native-toast-message';
 import { requestUserPermission,notificationListener} from './source/utils/notificationUtils'
 import OfflinePopup from './source/components/offlinePopup';
 import { LogBox } from 'react-native';
-import { TabLoadingProvider } from './source/navigation/tabs/TabLoadingContext';
+// import { TabLoadingProvider } from './source/navigation/tabs/TabLoadingContext';
 LogBox.ignoreAllLogs()
 const App: React.FC = () => {
   React.useEffect(() => {
@@ -20,12 +20,12 @@ const App: React.FC = () => {
   // )
   return (
     <GestureHandlerRootView style={{flex: 1}}>
-      <TabLoadingProvider>
+      
       <AppNavigator />
       {/* <Text>SBC</Text> */}
       <Toast />
       <OfflinePopup />
-      </TabLoadingProvider>
+      
     </GestureHandlerRootView>
   );
 };

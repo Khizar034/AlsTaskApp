@@ -115,6 +115,7 @@ type notificationType = {
   
 interface TasksState {
     isLoading: boolean;
+    hasFetched: boolean;
     error: string | null;
     AgendaFilters: AgendaFilterTypes,
     TaskFilters: AgendaFilterTypes,
@@ -167,6 +168,7 @@ const handleApiError = (error: any, set: (state: Partial<TasksState>) => void) =
 const useTaskStore = create<TasksState>()(    
         devtools((set,get) => ({
             isLoading: false,
+            hasFetched: false,
             error: null,
             AgendaFilters: { status: '', priority: '', recordType: '' },
             TaskFilters: { status: '', priority: '', recordType: '' },
@@ -178,27 +180,37 @@ const useTaskStore = create<TasksState>()(
             agendaTasks: [],
             notifications: initialNotifications,
 
-            logiTasks: async (body: AgendaTasksBodyType, onSuccess: () => void) => {                                                                
+            logiTasks: async (body: AgendaTasksBodyType, onSuccess: () => void) => { 
+              // console.log('1. Setting isLoading true');                                                               
                 set({ isLoading: true })
                 try {
-                    // console.log("axiosInstance is ", axiosInstance.getUri()+" "+API.AGENDA_LIST);
-                    
+                  const start = Date.now();
+                    // console.log("axiosInstande is ", axiosInstance.getUri()+" "+API.AGENDA_LIST);
                     const response = await axiosInstance.post('/tmsm/1.0/logi-tasks', body);
+                    // console.log('2. API call resolved in', Date.now() - start, 'ms');
                     if (response.status == 200) {
-                        // console.log("✅ API Response:", JSON.stringify(response?.data?.tasks,null,2));
-                        set({
-                            agendaTasks: response.data.tasks,
-                            AgendaFilters: response.data.appliedFilters,
-                            // task:null
-                        })
-                        onSuccess()
+
+                      const {tasks,appliedFilters} = response.data;
+                      // console.log("tasks length is ",tasks.length);                      
+                      set({
+                        // agendaTasks: response.data.tasks,
+                        // AgendaFilters: response.data.appliedFilters,
+                        agendaTasks: tasks,
+                        AgendaFilters: appliedFilters,
+                        isLoading: false,  // <--- move this here!
+                        hasFetched: true, // set true when done!
+                      });
+                      // console.log('3. Set data and isLoading false');
+                      onSuccess()
+                      return;
                     }
+                    set({ isLoading: false, hasFetched: true }); // in case not 200
+                    // console.log('4. API not 200, set isLoading false');
                 } catch (error) {
                     console.log("error from agenda API call", error);
-                    set({ error: "error in getLogi Tasks" })
-                } finally {
-                    set({ isLoading: false })
-                }
+                    set({ error: "error in getLogi Tasks", isLoading: false, hasFetched: true });
+                    // console.log('5. API error, set isLoading false');
+                } 
             },
             TasksList: async (body: TasksBodyType, onSuccess: () => void) => {
                          
@@ -206,7 +218,7 @@ const useTaskStore = create<TasksState>()(
                 try {
                     const { data, status } = await axiosInstance.post(API.TASKS_LIST, body);
                     if (status === 200) {
-                        // console.log("✅ API Response:", JSON.stringify(data,null,2));
+                        console.log("✅ API Response:", JSON.stringify(data,null,2));
                         const { status: taskStatus } = data;
             
                         // Check if search is active
@@ -287,7 +299,8 @@ const useTaskStore = create<TasksState>()(
                   if (response.status === 200) {
                     onSuccess();
                     console.log("response of operation api is ", response.data);
-                    let { taskId } = body;              
+                    let { taskId } = body;
+              
                     // Re-fetch the task details after the operation
                     const resp = await axiosInstance.get(`${API.TASK_DETAIL}?taskId=${taskId}`);
                     if (resp.status === 200) {
@@ -310,7 +323,7 @@ const useTaskStore = create<TasksState>()(
                 set({ isLoading: true });
                 try {
                   const response = await axiosInstance.get(API.NOTIFICATIONS);
-                  if (response?.status === 200) {
+                  if (response?.status === 200) {                                        
                     set({
                       notifications: {
                         all: response.data.all,          // already grouped by date
@@ -331,10 +344,34 @@ const useTaskStore = create<TasksState>()(
                 } finally {
                   set({ isLoading: false });
                 }
-              },            
+              },
+            //   getNotifications: async () => {
+            //     set({ isLoading: true })
+            //     try {
+            //       const response = await axiosInstance.get(API.NOTIFICATIONS);
+        
+            //       if (response?.status == 200) {
+            //         const { allCount, unreadCount, all, unread } = response?.data;
+            //         console.log(JSON.stringify(response?.data, null, 2));            
+            //         // console.log("response data is ",response.data);                                  
+            //         // console.log(JSON.stringify(all, null, 2));            
+            //         set({
+            //           notifications: { allCount, unreadCount, all, unread },
+            //           isLoading: false,
+            //         });
+            //       }
+            //     } catch (error) {
+            //       handleApiError(' ', set);
+            //     }
+            //     finally {
+            //       set({ isLoading: false })
+            //     }
+            //   },
+
               // this method is used to call api to mark notification as read
               markNotificationAsRead: async (notificationId: string) => {
-                console.log("notificationId from store ", notificationId);                
+                // console.log("notificationId from store ", notificationId);
+
                 set({ isLoading: true });
                 try {
                   const response = await axiosInstance.put(API.NOTIFICATIONS + `?notificationId=${notificationId}`);
@@ -344,8 +381,10 @@ const useTaskStore = create<TasksState>()(
                     await getNotifications();              // Call it to refresh notifications
                   }
                 } catch (error) {
-                    console.log("url is ", axiosInstance.getUri()+API.NOTIFICATIONS + `notificationId=${notificationId}`);                    
-                    console.log("Error marking notification as read:", error);                    
+                    console.log("url is ", axiosInstance.getUri()+API.NOTIFICATIONS + `notificationId=${notificationId}`);
+                    
+                    console.log("Error marking notification as read:", error);
+                    
                   handleApiError(' ', set);
                 } finally {
                   set({ isLoading: false });
@@ -356,7 +395,8 @@ const useTaskStore = create<TasksState>()(
                 try {
                   const response = await axiosInstance.post(API.FCM_TOKEN, { deviceId, notificationToken });
                   if (response?.status === 200) {
-                    // console.log("FCM token set successfully");                                                    
+                    // console.log("FCM token set successfully");
+                                                    
                   }
                 } catch (error) {                                        
                     console.log("Error setting FCM token", error);
@@ -364,7 +404,9 @@ const useTaskStore = create<TasksState>()(
                 } finally {
                   set({ isLoading: false });
                 }
-              },              
+
+              },
+              
         })),
         
 );

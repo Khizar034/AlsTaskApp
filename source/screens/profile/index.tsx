@@ -14,32 +14,15 @@ import {
 import storageService from '../../utils/storageUtils';
 import useAuthStore from '../../zustand/stores/authStore';
 import { useNavigation, StackActions, CommonActions, useIsFocused } from '@react-navigation/native';
-import {useTabLoading } from '../../navigation/tabs/TabLoadingContext';
-
 
 type ProfileScreenProps = NativeStackScreenProps<TabParamList, 'Profile'>;
 
 const Profile = () => {
-  const { setTabLoading } = useTabLoading();
-  const [loading, setLoading] = useState(true);
-
   const navigation = useNavigation();
   const [isModalVisible, setModalVisible] = useState(true);
   const [isConfirm, setIsConfirm] = useState(false);
   const { isLoading, user, LogoutUser,getUserDetail } = useAuthStore();
   const isFocused=useIsFocused();
-
-
-  useEffect(() => {
-    setTabLoading('Profile', true);
-    // Simulate async fetch
-    setTimeout(() => {
-      setTabLoading('Profile', false);
-      setLoading(false);
-    }, 2000);
-    // Optionally clean up
-    return () => setTabLoading('Profile', false);
-  }, []);
 
   // useEffect(() => {
   //   setModalVisible(true);
@@ -75,13 +58,27 @@ const Profile = () => {
       const mainNavigator =
         navigation.getParent() as NativeStackNavigationProp<RootStackParamList>;
 mainNavigator.push("Splash")
-           
+      // try {
+      //   console.log("here above reset");
+      //   navigation.dispatch(
+      //     CommonActions.reset({
+      //       routes: [              
+      //         { name: 'Splash' },
+      //       ],
+      //     })
+      //   );
+      //   console.log("here reset");
+
+      //   storageService?.clearAll();
+      // } catch (error) {
+      //   console.log("error in profile for moving to splash screen.");
+      // }      
     });
   };
 
   return (
     <View style={{ flex: 1, }}>
-      {isLoading ||loading && <Loader loading={isLoading||loading} />}
+      {isLoading && <Loader loading={isLoading} />}
       <ProfilePopup
         backPress={() => {
           hideMainModal();

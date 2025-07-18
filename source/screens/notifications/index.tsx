@@ -1,7 +1,7 @@
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
-import {useEffect, useState,useMemo,useCallback} from 'react';
+import {useEffect, useState} from 'react';
 import {
-  
+  FlatList,
   SectionList,
   Image,
   SafeAreaView,
@@ -20,35 +20,17 @@ import Loader from '../../components/loader';
 import { useIsFocused } from '@react-navigation/native';
 import useTaskStore from '../../zustand/stores/tasksStore';
 import moment from 'moment';
-import {useTabLoading } from '../../navigation/tabs/TabLoadingContext';
-
-
 
 const {width,height}=Dimensions.get('window');
 type NotificationScreenProps = NativeStackScreenProps<
   TabParamList,
   'Notifications'
 >;
-
+const array = ['a', 'b', 'c'];
 const Notifications = ({navigation}: NotificationScreenProps) => {
-  const { setTabLoading } = useTabLoading();
-  // const [loading, setLoading] = useState(true);
-
   const {isLoading, error, getNotifications,notifications,markNotificationAsRead} = useTaskStore();
   const [selectedTab, setSelectedTab] = useState('All');
   const isFocused = useIsFocused();
-
-
-  // useEffect(() => {
-  //   setTabLoading('Notifications', true);
-  //   // Simulate async fetch
-  //   setTimeout(() => {
-  //     setTabLoading('Notifications', false);
-  //     setLoading(false);
-  //   }, 2000);
-  //   // Optionally clean up
-  //   return () => setTabLoading('Notifications', false);
-  // }, []);
 
 useEffect(()=>{
   const notificationCall=async()=>{
@@ -86,17 +68,14 @@ const sortedGroups: NotificationGroup[] = getRequiredArray()
   );
 
 // Sort notifications within each group (latest first)
-const sections = useMemo(() => {
-  return sortedGroups.map(group => ({
-    title: group.notificationDate,
-    key: group.notificationDate,
-    data: group.notificationData
-      .slice()
-      .sort((a, b) =>
-        moment(b.date).valueOf() - moment(a.date).valueOf()
-      )
-  }));
-}, [sortedGroups]);
+const sections = sortedGroups.map(group => ({
+  title: group.notificationDate,
+  data: group.notificationData
+    .slice()
+    .sort((a, b) =>
+      moment(b.date).valueOf() - moment(a.date).valueOf()
+    )
+}));
 
 
 // const getRequiredArray=()=>selectedTab=="Unread"?notifications?.unread:notifications?.all;
@@ -106,17 +85,56 @@ const sections = useMemo(() => {
 //   data: group.notificationData
 // }));
 
-
-const handleNotificationPress = async (id: string) => {
-  await markNotificationAsRead(id);
-  // Optionally show a toast or reload notifications
-};
-
-const renderNotificationItem = ({ item, index }: { item: NotificationItem; index: number })=>(
-<>
+  return (
+    <View style={{flex:1}}>
+      <SafeAreaView />
+      {/* {isLoading && <Loader loading={isLoading} />} */}
+      <View style={styles.notificationHeader}>
+        <Text style={styles.title}>Notifications</Text>
+        <View
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            flexDirection: 'row',
+            justifyContent: 'flex-start',
+            marginLeft: 15,
+          }}>
+          <TouchableOpacity onPress={() => setSelectedTab('All')}>
+            <Text
+              style={[styles.tab, 'All' == selectedTab && styles.SelectedTab]}>
+              All ({notifications?.allCount??''})
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => setSelectedTab('Unread')}>
+            <Text
+              style={[
+                styles.tab,
+                'Unread' == selectedTab && styles.SelectedTab,
+              ]}>
+              Unread ({notifications?.unreadCount})
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+{
+  notifications && getRequiredArray()?.length>0?(
+      <SectionList
+      sections={sections}
+      keyExtractor={(item,index) => item?.notificationId||index.toString()}
+      renderSectionHeader={({ section: { title } }) => (
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionHeaderText}>{title}</Text>
+        </View>
+      )}
+        renderItem={({item, index}:{item:any,index:number}) => {          
+          
+          return (
+            <>
               {/* second card */}
-              <TouchableOpacity style={styles.notificationContainer} 
-              onPress={() => handleNotificationPress(item.notificationId)}>                
+              <TouchableOpacity style={styles.notificationContainer} onPress={() =>{
+                console.log("item is ",item);
+                markNotificationAsRead(item.notificationId)
+              }}>                
                   <Image
                     source={
                       index == 1 ? Images.ProfileImage1 : Images.ProfileImage2
@@ -131,7 +149,7 @@ const renderNotificationItem = ({ item, index }: { item: NotificationItem; index
                     {/* Jay Hunt assigned you a task of{' '} */}
                     <Text style={styles.txtBold}>{item?.taskName}</Text>{' '}
                     against{' '}
-                    {/* <Text style={styles.txtBold}> Transport - {item?.transportName}</Text> */}
+                    <Text style={styles.txtBold}> Transport - {item?.transportName}</Text>
                   </Text>
                   <View style={{flexDirection: 'row', marginTop: 5}}>
                     {/* calendar icon */}
@@ -158,116 +176,17 @@ const renderNotificationItem = ({ item, index }: { item: NotificationItem; index
                 </View>
               </TouchableOpacity>
             </>
-)
-
-return(
-  <View>
-    <Text>Notifications</Text>
-  </View>
-)
-
-//   return (
-//     <View style={{flex:1}}>
-//       <SafeAreaView />      
-//       {isLoading  && <Loader loading={isLoading} />}
-
-//       <View style={styles.notificationHeader}>
-//         <Text style={styles.title}>Notifications</Text>
-//         <View
-//           style={{
-//             position: 'absolute',
-//             bottom: 0,
-//             flexDirection: 'row',
-//             justifyContent: 'flex-start',
-//             marginLeft: 15,
-//           }}>
-//           <TouchableOpacity onPress={() => setSelectedTab('All')}>
-//             <Text
-//               style={[styles.tab, 'All' == selectedTab && styles.SelectedTab]}>
-//               All ({notifications?.allCount ?? 0})
-//             </Text>
-//           </TouchableOpacity>
-//           <TouchableOpacity onPress={() => setSelectedTab('Unread')}>
-//             <Text
-//               style={[
-//                 styles.tab,
-//                 'Unread' == selectedTab && styles.SelectedTab,
-//               ]}>
-//               Unread ({notifications?.unreadCount ?? 0})
-//             </Text>
-//           </TouchableOpacity>
-//         </View>
-//       </View>
-// {
-//   notifications ?(
-//       <SectionList
-//       sections={sections}
-//       keyExtractor={(item,index) => item?.notificationId||index.toString()}
-//       renderSectionHeader={({ section: { title } }) => (
-//         <View style={styles.sectionHeader}>
-//           <Text style={styles.sectionHeaderText}>{title}</Text>
-//         </View>
-//       )}
-//       renderItem={renderNotificationItem}
-//         // renderItem={({item, index}:{item:NotificationItem,index:number}) => {          
-          
-//         //   return (
-//         //     <>
-//         //       {/* second card */}
-//         //       <TouchableOpacity style={styles.notificationContainer} 
-//         //       onPress={() => handleNotificationPress(item.notificationId)}>                
-//         //           <Image
-//         //             source={
-//         //               index == 1 ? Images.ProfileImage1 : Images.ProfileImage2
-//         //             }
-//         //             style={styles.img}
-//         //             resizeMode="cover"
-//         //           />                
-//         //         <View style={{flex:4}}>
-//         //           {/* text with black5, bold with black 2 */}
-//         //           <Text style={styles.txt}>
-//         //            {` `}{item?.message}{` `}
-//         //             {/* Jay Hunt assigned you a task of{' '} */}
-//         //             <Text style={styles.txtBold}>{item?.taskName}</Text>{' '}
-//         //             against{' '}
-//         //             <Text style={styles.txtBold}> Transport - {item?.transportName}</Text>
-//         //           </Text>
-//         //           <View style={{flexDirection: 'row', marginTop: 5}}>
-//         //             {/* calendar icon */}
-//         //             <Image
-//         //               source={index == 1 ? Images.ClockOrange : Images.Calendar}
-//         //               style={styles.icon}
-//         //               resizeMode="contain"
-//         //             />
-//         //             <Text
-//         //               style={[
-//         //                 styles.date,
-//         //                 index == 1 && {color: COLORS.Orange},
-//         //               ]}>
-//         //               {' '}
-//         //               {index == 1
-//         //                 ? 'Remaining Time: -- left'
-//         //                 : '---'}
-//         //             </Text>
-//         //           </View>
-//         //         </View>
-//         //         <View style={styles.item}>
-//         //           {/* time */}
-//         //           <Text style={styles.time}>{moment(item.date).local().format('hh:mm A')}</Text>
-//         //         </View>
-//         //       </TouchableOpacity>
-//         //     </>
-//         //   );
-//         // }}
-//       />
-//       ):(        
-// <ListEmptyMessage
-//           imageSource={Images.Empty}
-//           message="No record found!"
-//         />    
-//       )}
-//     </View>
-//   );
+          );
+        }}
+      />
+      ):(        
+<ListEmptyMessage
+          imageSource={Images.Empty}
+          message="No record found!"
+        />    
+      )}
+    </View>
+  );
 };
 
 export default Notifications;
