@@ -26,6 +26,8 @@ import { hp, wp } from '../../utils/responsiveUtils';
 import TextField from '../../components/TextField';
 import { BackButton } from '../../components/Button';
 import { sortingOptions } from '../../components/tasks/TaskSortPopup';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 
 
 const quickFilters = [
@@ -43,6 +45,8 @@ interface ISearchTaskProps {
 }
 type TasksScreenProps = NativeStackScreenProps<TaskStackParamList, 'SearchTask'>;
 const SearchTask = ({ navigation, route }: TasksScreenProps) => {
+  const insets = useSafeAreaInsets();
+
   const {    
     user    
   } = useAuthStore();
@@ -112,7 +116,7 @@ const SearchTask = ({ navigation, route }: TasksScreenProps) => {
   };  
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container,{paddingTop:insets.top}]}>
       <SafeAreaView />
       {/* {isLoading && <Loader loading={isLoading} />} */}
       <View style={{ height: 20 }} />

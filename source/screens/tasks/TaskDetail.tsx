@@ -29,6 +29,7 @@ import { StartTaskPopup } from '../../components/alertPopup';
 import Geolocation from '@react-native-community/geolocation';
 import { isTaskDoAble, operationAlertMessage, shouldShowCheckInOutButton } from '../../utils/taskUtils';
 import { hp, normalize, wp } from '../../utils/responsiveUtils';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 
 type TaskDetailsProps = NativeStackScreenProps<TaskStackParamList, 'TasksDetail'>;
@@ -51,6 +52,7 @@ const LabelValueRow: React.FC<LabelValueRowProps> = ({ label, value, underlineVa
 };
 
 const TaskDetail: React.FC<TaskDetailsProps> = ({navigation, route}) => {
+  const insets = useSafeAreaInsets();
   const {taskId, cameFrom} = route.params;
   const [modalVisible, setModalVisible] = useState(false);
   const [remarksModalVisible, setRemarksModalVisible] = useState(false);
@@ -248,7 +250,7 @@ useFocusEffect(
     },[task?.checkIn,task?.status])
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container,{paddingTop:insets.top}]}>
       <SafeAreaView />
       {isLoading && <Loader loading={isLoading} />}
       <Header title={task?.name||''} backButton backPress={backPressHandler}

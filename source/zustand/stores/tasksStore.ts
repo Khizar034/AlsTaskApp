@@ -181,17 +181,19 @@ const useTaskStore = create<TasksState>()(
             notifications: initialNotifications,
 
             logiTasks: async (body: AgendaTasksBodyType, onSuccess: () => void) => { 
-              // console.log('1. Setting isLoading true');                                                               
+
+              console.log('body is ',body);                                                               
+              console.log('1. Setting isLoading true');                                                               
                 set({ isLoading: true })
                 try {
                   const start = Date.now();
                     // console.log("axiosInstande is ", axiosInstance.getUri()+" "+API.AGENDA_LIST);
                     const response = await axiosInstance.post('/tmsm/1.0/logi-tasks', body);
-                    // console.log('2. API call resolved in', Date.now() - start, 'ms');
+                    console.log('2. API call resolved in', Date.now() - start, 'ms');
                     if (response.status == 200) {
 
                       const {tasks,appliedFilters} = response.data;
-                      // console.log("tasks length is ",tasks.length);                      
+                      console.log("tasks length is ",response.data);                      
                       set({
                         // agendaTasks: response.data.tasks,
                         // AgendaFilters: response.data.appliedFilters,
@@ -200,16 +202,16 @@ const useTaskStore = create<TasksState>()(
                         isLoading: false,  // <--- move this here!
                         hasFetched: true, // set true when done!
                       });
-                      // console.log('3. Set data and isLoading false');
+                      console.log('3. Set data and isLoading false');
                       onSuccess()
                       return;
                     }
                     set({ isLoading: false, hasFetched: true }); // in case not 200
-                    // console.log('4. API not 200, set isLoading false');
+                    console.log('4. API not 200, set isLoading false');
                 } catch (error) {
                     console.log("error from agenda API call", error);
                     set({ error: "error in getLogi Tasks", isLoading: false, hasFetched: true });
-                    // console.log('5. API error, set isLoading false');
+                    console.log('5. API error, set isLoading false');
                 } 
             },
             TasksList: async (body: TasksBodyType, onSuccess: () => void) => {
@@ -370,7 +372,7 @@ const useTaskStore = create<TasksState>()(
 
               // this method is used to call api to mark notification as read
               markNotificationAsRead: async (notificationId: string) => {
-                // console.log("notificationId from store ", notificationId);
+                 // console.log("notificationId from store ", notificationId);
 
                 set({ isLoading: true });
                 try {

@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
     lineHeight: hp(3),
   },
   value: {
-    fontSize: normalize(14),
+    fontSize: normalize(12),
     color: COLORS.Black2,
     fontWeight: '500',
   },

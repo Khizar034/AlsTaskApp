@@ -9,6 +9,8 @@ import Images from '../../assets/images';
 import COLORS from '../../utils/colors';
 import { TabParamList } from '../navigationPropTypes';
 import { hp, normalize, wp } from '../../utils/responsiveUtils';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 
 import useTaskStore from '../../zustand/stores/tasksStore';
 
@@ -29,12 +31,15 @@ const tabName: tabNamesType = {
   Profile: 'Profile',
 };
 
-export const tabBarStyle = {
-  height: hp('7%'),
-  borderTopLeftRadius: 16,
-  borderTopRightRadius: 16,
-  paddingTop: 3,
-};
+// export const tabBarStyle = {
+//   borderTopLeftRadius: 16,
+//   borderTopRightRadius: 16,
+//   paddingTop: 3,
+  // height: hp('7%'),
+  // borderTopLeftRadius: 16,
+  // borderTopRightRadius: 16,
+  // paddingTop: 3,
+// };
 
 const getTabIcon = (routeName: keyof TabParamList) => {
   switch (routeName) {
@@ -52,6 +57,8 @@ const getTabIcon = (routeName: keyof TabParamList) => {
 };
 
 export default function TabNavigator() {
+  const insets = useSafeAreaInsets();
+
   const { notifications } = useTaskStore();
 
   const { width:screenWidth } = useWindowDimensions();
@@ -67,7 +74,14 @@ export default function TabNavigator() {
         tabBarLabel: tabName[route.name as keyof TabParamList] || '',
         tabBarLabelStyle: { fontSize: normalize(8), },
         tabBarHideOnKeyboard: true,
-        tabBarStyle,
+        tabBarStyle:{
+          // height:60,
+          // position: 'absolute',
+          borderTopLeftRadius: 16,
+  borderTopRightRadius: 16,
+  paddingTop: 3,
+  paddingBottom:insets.bottom,
+        },
         tabBarActiveTintColor: COLORS.Red,
         tabBarIcon: ({ focused }) => {
           const iconName = getTabIcon(route.name as keyof TabParamList);

@@ -32,7 +32,10 @@ import TextField from '../../components/TextField';
 import { debounce } from '../../utils/performanceUtils';
 import RangePicker from '../../components/RangePicker';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 const { width, height } = Dimensions.get('window');
+
 
 const quickFilters = [
   'Today',
@@ -46,6 +49,8 @@ const Tabs: string[] = ['New', 'In Progress', 'Completed', 'Cancelled'];
 type TasksScreenProps = NativeStackScreenProps<TaskStackParamList, 'Task'>;
 
 const Tasks = ({navigation}: TasksScreenProps) => {
+  const insets = useSafeAreaInsets();
+
   const [quickFilter, setQuickFilter] = useState('Today');
   const [searchTerm, setSearchTerm] = useState('');
   const [sortPopupVisible, setSortPopupVisible] = useState(false);
@@ -299,7 +304,7 @@ useEffect(() => {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container,{paddingTop:insets.top}]}>
       <SafeAreaView />
       {isLoading && <Loader loading={isLoading} />}
       <View style={{height: 20}} />

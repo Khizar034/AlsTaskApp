@@ -38,6 +38,7 @@ import { hp, normalize, wp } from '../../utils/responsiveUtils';
 import storageService from '../../utils/storageUtils';
 import { getDeviceId } from 'react-native-device-info';
 import AgendaListSkeleton from "../../components/AgendaListSkeleton";
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const { width, height } = Dimensions.get('window');
 // type HomeScreenProps = NativeStackScreenProps<TabParamList, 'Home'>;
@@ -54,6 +55,7 @@ const quickFilters = [
 ];
 
 const Home = ({navigation}: HomeScreenProps) => {
+  const insets = useSafeAreaInsets();
   const isFocused = useIsFocused();
   const [searchTerm, setSearchTerm] = useState('');
   const [quickFilter, setQuickFilter] = useState('Today');
@@ -165,8 +167,9 @@ const Home = ({navigation}: HomeScreenProps) => {
     debounce((search: string) => {
       getTasks(search);
     }, 1000),
-    [],
+    [filters, sortBy, quickFilter] // include dependencies if needed
   );
+  
 
   // useEffect(() => {
   //   if(isFocused){
@@ -184,22 +187,32 @@ const Home = ({navigation}: HomeScreenProps) => {
     }
   }, [quickFilter]);
 
+  // useEffect(() => {
+  //   // console.log("from useEffect of home ",filters);
+  //   if (isFocused) {
+  //     if (searchTerm?.length>=3) {
+  //       debouncedGetTasks(searchTerm);
+  //     } else {
+  //       if(!searchTerm){
+  //         getTasks('');
+  //       }
+  //       else{
+  //         getTasks(searchTerm);
+  //       }
+  //     }
+  //   }
+  // }, [searchTerm, debouncedGetTasks, sortBy, filters, user, isFocused]); // Remove quickFilter from dependencies
   useEffect(() => {
-    // console.log("from useEffect of home ",filters);
-    if (isFocused) {
-      if (searchTerm?.length>=3) {
-        debouncedGetTasks(searchTerm);
-      } else {
-        if(!searchTerm){
-          getTasks('');
-        }
-        else{
-          getTasks(searchTerm);
-        }
-      }
+    if (!isFocused) return;
+  
+    if (searchTerm.trim() === '') {
+      // Immediately call if search is cleared
+      getTasks('');
+    } else if (searchTerm.trim().length >= 2) {
+      // Use debounce for >=3 characters
+      debouncedGetTasks(searchTerm.trim());
     }
-  }, [searchTerm, debouncedGetTasks, sortBy, filters, user, isFocused]); // Remove quickFilter from dependencies
-
+  }, [searchTerm, debouncedGetTasks, isFocused]);
   
 
   const sortClickHandler = () => {
@@ -316,9 +329,13 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
 
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container,{
+      paddingTop: insets.top,
+        // paddingBottom: insets.bottom,
+    }]}>
       <SafeAreaView />
-      <StatusBar backgroundColor={COLORS.Gray4} />
+      {/* <StatusBar backgroundColor={COLORS.Gray4} /> */}
+      <StatusBar barStyle="dark-content"  />
       {/* {taskLoading && <Loader loading={taskLoading} />}       */}
       <View style={{height: hp(2.29)}} />
       <View style={styles.rowStart}>
