@@ -76,7 +76,7 @@ const Home = ({navigation}: HomeScreenProps) => {
   // }, [taskLoading, agendaTasks, hasFetched]);
 
   useEffect(() => {
-    if (!taskLoading && agendaTasks?.length > 0) {
+    if (!taskLoading) {
       setIsListRendering(true);
       const timer = setTimeout(() => setIsListRendering(false), 5000); // Show skeleton for 500ms
       return () => clearTimeout(timer);

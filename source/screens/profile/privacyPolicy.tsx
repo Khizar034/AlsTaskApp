@@ -20,6 +20,8 @@ import COLORS from '../../utils/colors';
 import {convertToUpperCase} from '../../utils/stringUtils';
 import Header from '../../components/Header';
 import Divider from '../../components/divider';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 
 type PrivacyPolicyScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -27,6 +29,7 @@ type PrivacyPolicyScreenProps = NativeStackScreenProps<
 >;
 
 const PrivacyPolicy = ({navigation}: PrivacyPolicyScreenProps) => {
+  const insets = useSafeAreaInsets();
   const [modalVisible, setModalVisible] = useState<boolean>(false);
 
   // const handleApply = (dates: { startDate: string; endDate: string }) => {
@@ -38,7 +41,7 @@ const PrivacyPolicy = ({navigation}: PrivacyPolicyScreenProps) => {
   };
 
   return (
-    <View>
+    <View style={{paddingTop: insets.top}}>
       {/* <Button title="Show Date Picker" onPress={() => setModalVisible(true)} /> */}
       {/* <DateRangePicker
                 visible={modalVisible}

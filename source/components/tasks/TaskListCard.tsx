@@ -24,6 +24,7 @@ import dateUtils from '../../utils/dateUtils';
 import {CapitalizeFirstLetter} from '../../utils/stringUtils';
 import { TASK_TYPE } from '../../assets/data/taskData';
 import { hp, normalize, wp } from '../../utils/responsiveUtils';
+import {  recordTypeLabels} from "../../utils/taskUtils";
 interface KeyValuesRowProps {
   keyLeft?: string;
   valueLeft?: string;
@@ -40,7 +41,8 @@ const KeyValuesRow = ({
   rightStyle
 }: KeyValuesRowProps) => {
   return (
-    <View style={[styles.rowSpaceBetweenCenter, {marginTop: hp(1.14)},valueLeft&&valueLeft?.length>=8&&{flexDirection:'column',alignItems:'flex-start'}]}>
+    <View style={[styles.rowSpaceBetweenCenter, {marginTop: hp(1.14)},]}>
+      {/* valueLeft&&valueLeft?.length>=8&&{flexDirection:'column',alignItems:'flex-start'} */}
       <View style={[styles.rowStartCenter, {flex: 1}]}>
         <Text style={[styles.value, {color: COLORS.Gray2}]}>{keyLeft} </Text>
         <Text style={[styles.value]}>{valueLeft} </Text>
@@ -127,7 +129,7 @@ const TaskListCard = ({task,onPress}: TaskListCardProp) => {
         keyLeft="Record No:"
         valueLeft={recordNo}
         keyRight="Record Type:"
-        valueRight={recordType}
+        valueRight={recordTypeLabels[recordType]||'---'}
         // rightStyle={{width:'50%'}}
       />
             {/* {taskType === TASK_TYPE.APPOINTMENT && (

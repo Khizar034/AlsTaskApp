@@ -182,18 +182,18 @@ const useTaskStore = create<TasksState>()(
 
             logiTasks: async (body: AgendaTasksBodyType, onSuccess: () => void) => { 
 
-              console.log('body is ',body);                                                               
-              console.log('1. Setting isLoading true');                                                               
+              // console.log('body is ',body);                                                               
+              // console.log('1. Setting isLoading true');                                                               
                 set({ isLoading: true })
                 try {
                   const start = Date.now();
                     // console.log("axiosInstande is ", axiosInstance.getUri()+" "+API.AGENDA_LIST);
                     const response = await axiosInstance.post('/tmsm/1.0/logi-tasks', body);
-                    console.log('2. API call resolved in', Date.now() - start, 'ms');
+                    // console.log('2. API call resolved in', Date.now() - start, 'ms');
                     if (response.status == 200) {
 
                       const {tasks,appliedFilters} = response.data;
-                      console.log("tasks length is ",response.data);                      
+                      // console.log("tasks length is ",response.data);                      
                       set({
                         // agendaTasks: response.data.tasks,
                         // AgendaFilters: response.data.appliedFilters,
@@ -202,16 +202,16 @@ const useTaskStore = create<TasksState>()(
                         isLoading: false,  // <--- move this here!
                         hasFetched: true, // set true when done!
                       });
-                      console.log('3. Set data and isLoading false');
+                      // console.log('3. Set data and isLoading false');
                       onSuccess()
                       return;
                     }
                     set({ isLoading: false, hasFetched: true }); // in case not 200
-                    console.log('4. API not 200, set isLoading false');
+                    // console.log('4. API not 200, set isLoading false');
                 } catch (error) {
                     console.log("error from agenda API call", error);
                     set({ error: "error in getLogi Tasks", isLoading: false, hasFetched: true });
-                    console.log('5. API error, set isLoading false');
+                    // console.log('5. API error, set isLoading false');
                 } 
             },
             TasksList: async (body: TasksBodyType, onSuccess: () => void) => {
@@ -220,7 +220,7 @@ const useTaskStore = create<TasksState>()(
                 try {
                     const { data, status } = await axiosInstance.post(API.TASKS_LIST, body);
                     if (status === 200) {
-                        console.log("✅ API Response:", JSON.stringify(data,null,2));
+                        // console.log("✅ API Response:", JSON.stringify(data,null,2));
                         const { status: taskStatus } = data;
             
                         // Check if search is active
@@ -325,6 +325,8 @@ const useTaskStore = create<TasksState>()(
                 set({ isLoading: true });
                 try {
                   const response = await axiosInstance.get(API.NOTIFICATIONS);
+                  
+                  
                   if (response?.status === 200) {                                        
                     set({
                       notifications: {
@@ -383,7 +385,7 @@ const useTaskStore = create<TasksState>()(
                     await getNotifications();              // Call it to refresh notifications
                   }
                 } catch (error) {
-                    console.log("url is ", axiosInstance.getUri()+API.NOTIFICATIONS + `notificationId=${notificationId}`);
+                    // console.log("url is ", axiosInstance.getUri()+API.NOTIFICATIONS + `notificationId=${notificationId}`);
                     
                     console.log("Error marking notification as read:", error);
                     

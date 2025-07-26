@@ -126,8 +126,7 @@ const sections = sortedGroups.map(group => ({
           <Text style={styles.sectionHeaderText}>{title}</Text>
         </View>
       )}
-        renderItem={({item, index}:{item:any,index:number}) => {          
-          
+        renderItem={({item, index}:{item:any,index:number}) => {                                        
           return (
             <>
               {/* second card */}

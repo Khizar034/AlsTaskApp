@@ -11,18 +11,19 @@ import COLORS from '../../utils/colors';
 import Divider from '../../components/divider';
 import Header from '../../components/Header';
 import {convertToUpperCase} from '../../utils/stringUtils';
-
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 type TermsAndConditionScreenProps = NativeStackScreenProps<
   RootStackParamList,
   'TermsAndCondition'
 >;
 
 const TermsAndCondition = ({navigation}: TermsAndConditionScreenProps) => {
+  const insets = useSafeAreaInsets();
   const handleBack = () => {
     navigation.goBack();
 }
-  return (
-    <View style={{paddingHorizontal: 10}}>
+  return (    
+    <View style={{paddingHorizontal: 10,paddingTop: insets.top}}>
       <SafeAreaView />
         <View style={{height: 15}} />
         <Header

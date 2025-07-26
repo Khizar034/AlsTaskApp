@@ -30,6 +30,7 @@ import Geolocation from '@react-native-community/geolocation';
 import { isTaskDoAble, operationAlertMessage, shouldShowCheckInOutButton } from '../../utils/taskUtils';
 import { hp, normalize, wp } from '../../utils/responsiveUtils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {  recordTypeLabels} from "../../utils/taskUtils";
 
 
 type TaskDetailsProps = NativeStackScreenProps<TaskStackParamList, 'TasksDetail'>;
@@ -312,7 +313,7 @@ useFocusEffect(
           <View style={[styles.column, {width: '48%'}]}>
             <LabelValueRow
               label="Record Type:"
-              value={task?.recordType || '--'}
+              value={recordTypeLabels[task?.recordType] || '--'}
             />
             {task?.taskType == TASK_TYPE.MOVE && (
               <>              
@@ -664,13 +665,13 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   label: {
-    fontSize: normalize(13),
+    fontSize: normalize(12),
     fontWeight: '600',
     marginRight: wp(0.75),
     color: COLORS.Gray2,
   },
   value: {
-    fontSize: normalize(13),
+    fontSize: normalize(12),
     fontWeight: '400',
     color: COLORS.Black,
     letterSpacing: 0.1,

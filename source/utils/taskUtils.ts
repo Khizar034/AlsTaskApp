@@ -1,6 +1,23 @@
 import Toast from "react-native-toast-message";
 import { TASK_TYPE } from "../assets/data/taskData"
 
+
+export const recordTypeLabels: Record<string, string> = {
+  clearanceShipment: "Clearance Shipment",
+  freightShipment: "Freight Shipment",
+  otherShipmentDocumentation:"Documentation",
+  otherShipmentTransport:"Transport",
+  otherShipmentCustoms:"Customs",
+  otherShipmentWarehouse:"Warehouse",
+  transportShipment: "Transport Shipment",
+  si:"SI",
+  careerBooking:"Carrier Booking",
+  compliance: "Compliance",
+  carrierRelease: "Career Release",
+  declaration: "Declaration",
+  loads: "Loads",
+  
+};
 // only task start/complete/cancel operations can be performed when task Status is New/In Progress
 export const isTaskDoAble=(status:string)=>{
     return status =="New" || status=="In Progress"
