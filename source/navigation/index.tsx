@@ -15,11 +15,7 @@ import TaskStack from './stack/taskStack';
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 const AppNavigator: React.FC = () => {
-// return(
-//     <NavigationContainer>
-//     <TaskStack />
-//     </NavigationContainer>
-//   )
+
   return (
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false }}>

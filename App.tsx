@@ -15,14 +15,10 @@ const App: React.FC = () => {
   }, [])
   
   return (
-    <GestureHandlerRootView style={{flex: 1}}>
-      
-      <AppNavigator />
-     
-      {/* <Text>SBC</Text> */}
+    <GestureHandlerRootView style={{flex: 1}}>      
+      <AppNavigator />           
       <Toast />
-      <OfflinePopup />
-      
+      <OfflinePopup />      
     </GestureHandlerRootView>
   );
 };

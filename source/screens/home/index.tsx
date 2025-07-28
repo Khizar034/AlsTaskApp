@@ -71,10 +71,6 @@ const Home = ({navigation}: HomeScreenProps) => {
   const [isListRendering, setIsListRendering] = useState(false);
 
 
-  // useEffect(() => {
-  //   console.log('RERENDER:', { taskLoading, agendaTasksLength: agendaTasks?.length, hasFetched });
-  // }, [taskLoading, agendaTasks, hasFetched]);
-
   useEffect(() => {
     if (!taskLoading) {
       setIsListRendering(true);
@@ -171,15 +167,7 @@ const Home = ({navigation}: HomeScreenProps) => {
   );
   
 
-  // useEffect(() => {
-  //   if(isFocused){
-  //     if (searchTerm) {
-  //       debouncedGetTasks(searchTerm);
-  //     } else {
-  //       getTasks('');
-  //     }
-  //   }
-  // }, [searchTerm, debouncedGetTasks, quickFilter && quickFilter!="Custom", sortBy, filters, user,isFocused]);
+  
 
   useEffect(() => {
     if (quickFilter !== 'Custom') {
@@ -187,21 +175,7 @@ const Home = ({navigation}: HomeScreenProps) => {
     }
   }, [quickFilter]);
 
-  // useEffect(() => {
-  //   // console.log("from useEffect of home ",filters);
-  //   if (isFocused) {
-  //     if (searchTerm?.length>=3) {
-  //       debouncedGetTasks(searchTerm);
-  //     } else {
-  //       if(!searchTerm){
-  //         getTasks('');
-  //       }
-  //       else{
-  //         getTasks(searchTerm);
-  //       }
-  //     }
-  //   }
-  // }, [searchTerm, debouncedGetTasks, sortBy, filters, user, isFocused]); // Remove quickFilter from dependencies
+  
   useEffect(() => {
     if (!isFocused) return;
   
@@ -330,11 +304,10 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
 
   return (
     <View style={[styles.container,{
-      paddingTop: insets.top,
-        // paddingBottom: insets.bottom,
+      paddingTop: insets.top,        
     }]}>
       <SafeAreaView />
-      {/* <StatusBar backgroundColor={COLORS.Gray4} /> */}
+      
       <StatusBar barStyle="dark-content"  />
       {/* {taskLoading && <Loader loading={taskLoading} />}       */}
       <View style={{height: hp(2.29)}} />
@@ -346,13 +319,6 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
             onChangeText={text => setSearchTerm(text)}
             rightIcon={Images.inputSearch}
             rightIconPress={() => {}}
-
-            // rowContainerStyle={{
-            //   backgroundColor: 'transparent',
-            //   paddingRight: wp(1.49),
-            // }}
-            // mainContainer={{paddingHorizontal: wp(2.49)}}
-
             rowContainerStyle={styles.rowContainerStyle}
         textInputStyle={styles.textInputStyle}
         mainContainer={styles.mainContainer}
@@ -456,49 +422,6 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
       message="No record found!"
     />
     )}
-
-{/* {!taskLoading && agendaTasks && agendaTasks.length > 0 && (
-      <FlatList
-      data={agendaTasks || []}
-      renderItem={renderAgendaList}
-      keyExtractor={(item) => item.taskId.toString()}
-      initialNumToRender={10}
-      maxToRenderPerBatch={5}
-      windowSize={5}
-      showsVerticalScrollIndicator={false}        
-      extraData={sortBy}
-      removeClippedSubviews={false}
-    />
-    )} */}
-
-{/* {!taskLoading && agendaTasks && agendaTasks?.length === 0 && (
-      <ListEmptyMessage
-      imageSource={Images.Empty}
-      message="No record found!"
-    />
-    )} */}
-    
-{/* {taskLoading ? (
-  <Loader loading={taskLoading} />
-) : agendaTasks
-    ? agendaTasks.length > 0
-      ? <FlatList
-      data={agendaTasks || []}
-      renderItem={renderAgendaList}
-      keyExtractor={(item) => item.taskId.toString()}
-      initialNumToRender={10}
-      maxToRenderPerBatch={5}
-      windowSize={5}
-      showsVerticalScrollIndicator={false}        
-      extraData={sortBy}
-      removeClippedSubviews={false}
-    />
-      : <ListEmptyMessage
-      imageSource={Images.Empty}
-      message="No record found!"
-    />
-    : null
-}  */}
 
   <RangePicker
         isVisible={isModalVisible}

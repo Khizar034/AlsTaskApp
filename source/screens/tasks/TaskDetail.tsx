@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState,useLayoutEffect} from 'react';
 import {
   View,
   Text,
@@ -31,7 +31,7 @@ import { isTaskDoAble, operationAlertMessage, shouldShowCheckInOutButton } from 
 import { hp, normalize, wp } from '../../utils/responsiveUtils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {  recordTypeLabels} from "../../utils/taskUtils";
-
+import { useNavigation, getFocusedRouteNameFromRoute } from '@react-navigation/native';
 
 type TaskDetailsProps = NativeStackScreenProps<TaskStackParamList, 'TasksDetail'>;
 
@@ -78,6 +78,20 @@ const TaskDetail: React.FC<TaskDetailsProps> = ({navigation, route}) => {
     }
   }, [task?.checkIn]);
 
+
+
+  useLayoutEffect(() => {
+    const parent = navigation.getParent();
+    parent?.setOptions({
+      tabBarStyle: { display: 'none' },
+    });
+
+    return () => {
+      parent?.setOptions({
+        tabBarStyle: undefined, // restore default
+      });
+    };
+  }, [navigation]);
 
 useFocusEffect(
     useCallback(() => {
@@ -220,7 +234,7 @@ useFocusEffect(
         // Reset the current navigation stack to 'Task'
         navigation.reset({
           index: 0,
-          routes: [{ name: 'Tasks' }],
+          routes: [{ name: 'TaskList' }],
         });
       } else {
         // Reset the current navigation stack to the default route
@@ -251,7 +265,7 @@ useFocusEffect(
     },[task?.checkIn,task?.status])
 
   return (
-    <View style={[styles.container,{paddingTop:insets.top}]}>
+    <View style={[styles.container,{paddingTop:insets.top,paddingBottom:insets.bottom}]}>
       <SafeAreaView />
       {isLoading && <Loader loading={isLoading} />}
       <Header title={task?.name||''} backButton backPress={backPressHandler}
@@ -609,7 +623,7 @@ useFocusEffect(
                  />
         
       </ScrollView>            
-      <View style={{position:'absolute',bottom:hp(-1.14),width:'100%',paddingHorizontal:wp(3.73),alignSelf:'center'}}>
+      <View style={{position:'absolute',bottom:insets.bottom,width:'100%',paddingHorizontal:wp(3.73),alignSelf:'center'}}>
         {
           isTaskDoAble(task?.status) &&(            
             <SwipeToStartTask
