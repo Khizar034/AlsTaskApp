@@ -13,9 +13,10 @@ export const recordTypeLabels: Record<string, string> = {
   si:"SI",
   careerBooking:"Carrier Booking",
   compliance: "Compliance",
-  carrierRelease: "Career Release",
+  carrierRelease: "Carrier Release",
   declaration: "Declaration",
   loads: "Loads",
+  priceBookTemplate: "Price Book Template",
   
 };
 // only task start/complete/cancel operations can be performed when task Status is New/In Progress

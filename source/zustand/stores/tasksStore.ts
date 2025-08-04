@@ -121,7 +121,7 @@ interface TasksState {
     TaskFilters: AgendaFilterTypes,
     logiTasks: (body: AgendaTasksBodyType, onSuccess: () => void) => Promise<void>;
     performOperation: (body: any, onSuccess: () => void,onFailure:()=>void) => Promise<void>;
-    getTaskDetail: (taskId: string, onSuccess: () => void) => Promise<void>;
+    getTaskDetail: (taskId: string) => Promise<void>;
     newTasks: [],
     TasksList: (body: TasksBodyType, onSuccess: () => void) => Promise<void>;
     clearSearch:(onSuccess:()=>void)=>Promise<void>;
@@ -268,7 +268,7 @@ const useTaskStore = create<TasksState>()(
                 onSuccess()
                 set({ isLoading: false });        
             },
-            getTaskDetail: async (taskId: string, onSuccess: () => void) => {
+            getTaskDetail: async (taskId: string,) => {                
                 
                 set({ isLoading: true })
                 try {
@@ -276,7 +276,8 @@ const useTaskStore = create<TasksState>()(
                     if (response.status == 200) {
                         // console.log("✅ Detail API Response:", JSON.stringify(response,null,2));
                         set({ task: response?.data?.taskDetail })
-                        onSuccess();
+                    set({ error: null })
+                        // onSuccess();
                     }
                     else {
                         console.log("inside else of response 200");
@@ -290,23 +291,23 @@ const useTaskStore = create<TasksState>()(
                 }
             },
             performOperation: async (body: TaskDetailBodyType, onSuccess: () => void,onFailure:()=>void) => {
-                console.log("body is ", body);
+                // console.log("body is ", body);
                 
                 set({ isLoading: true });
                 try {
-                  console.log("body of perform operation is ", body);
+                  // console.log("body of perform operation is ", body);
                   const response = await axiosInstance.put('/tmsm/1.0/logi-tasks/operations', body);
                   console.log("response of operation is ", response);
               
                   if (response.status === 200) {
                     onSuccess();
-                    console.log("response of operation api is ", response.data);
+                    // console.log("response of operation api is ", response.data);
                     let { taskId } = body;
               
                     // Re-fetch the task details after the operation
                     const resp = await axiosInstance.get(`${API.TASK_DETAIL}?taskId=${taskId}`);
                     if (resp.status === 200) {
-                      console.log("response of inside detail is  ", resp.data);
+                      // console.log("response of inside detail is  ", resp.data);
                       set({ task: resp.data.taskDetail });
                     //   onSuccess();
                     }
@@ -322,11 +323,11 @@ const useTaskStore = create<TasksState>()(
                 }
               },
               getNotifications: async () => {
+                console.log("inside getNotification ");                                    
                 set({ isLoading: true });
                 try {
                   const response = await axiosInstance.get(API.NOTIFICATIONS);
-                  
-                  
+                  console.log("response of inside getNotification ", response.data);                                    
                   if (response?.status === 200) {                                        
                     set({
                       notifications: {

@@ -19,19 +19,19 @@ target 'logitask' do
   use_frameworks! :linkage => :static
   $RNFirebaseAsStaticFramework = true
 
+  # use_react_native!(
+  #   :path => '../node_modules/react-native',
+  #   # :path => config[:reactNativePath],
+  #   # An absolute path to your application root.
+  #   # :app_path => "#{Pod::Config.instance.installation_root}/.."
+  # )
+
   use_react_native!(
-    :path => '../node_modules/react-native',
-    :hermes_enabled => true
-    # :path => config[:reactNativePath],
-    # An absolute path to your application root.
-    # :app_path => "#{Pod::Config.instance.installation_root}/.."
-  )
+  :path => config[:reactNativePath],
+  :hermes_enabled => false,  # ← should be true (default)
+)
 
-  target 'logitaskTests' do
-    inherit! :complete
-    # Pods for testing
-  end
-
+  
 
   post_install do |installer|
     # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202

@@ -41,15 +41,15 @@ const KeyValuesRow = ({
   rightStyle
 }: KeyValuesRowProps) => {
   return (
-    <View style={[styles.rowSpaceBetweenCenter, {marginTop: hp(1.14)},]}>
+    <View style={[styles.rowSpaceBetweenCenter, {marginTop: hp(1.14),alignItems:(valueLeft.length>=8 ||valueRight.length>=8) ?'flex-start':'center'},]}>
       {/* valueLeft&&valueLeft?.length>=8&&{flexDirection:'column',alignItems:'flex-start'} */}
-      <View style={[styles.rowStartCenter, {flex: 1}]}>
+      <View style={[styles.rowStartCenter, {flex: 1,alignItems:valueLeft.length>=8?'flex-start':'center'}]}>
         <Text style={[styles.value, {color: COLORS.Gray2}]}>{keyLeft} </Text>
-        <Text style={[styles.value]}>{valueLeft} </Text>
+        <Text style={[styles.value,{width:valueLeft.length>=8?'68%':'auto',}]}>{valueLeft} </Text>
       </View>
-      <View style={[styles.rowEndCenter, {flex: 1},]}>
+      <View style={[styles.rowStartCenter, {flex: 1,alignItems:valueRight.length>=8?'flex-start':'center'},]}>
         <Text style={[styles.value, {color: COLORS.Gray2}]}>{keyRight} </Text>
-        <Text style={[styles.value,]}>{valueRight}</Text>
+        <Text style={[styles.value,{width:valueRight.length>=8?'67%':'auto',}]}>{valueRight}</Text>
       </View>
     </View>
   );

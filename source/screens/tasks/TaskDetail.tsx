@@ -9,7 +9,9 @@ import {
   TouchableOpacity,
   SafeAreaView,
   Alert,
+  BackHandler,
 } from 'react-native';
+import * as stringUtils from '../../utils/stringUtils';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {TaskStackParamList} from '../../navigation/navigationPropTypes';
 import COLORS from '../../utils/colors';
@@ -31,6 +33,7 @@ import { isTaskDoAble, operationAlertMessage, shouldShowCheckInOutButton } from 
 import { hp, normalize, wp } from '../../utils/responsiveUtils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {  recordTypeLabels} from "../../utils/taskUtils";
+import ListEmptyMessage from '../../components/ListEmptyMessage';
 import { useNavigation, getFocusedRouteNameFromRoute } from '@react-navigation/native';
 
 type TaskDetailsProps = NativeStackScreenProps<TaskStackParamList, 'TasksDetail'>;
@@ -57,7 +60,7 @@ const TaskDetail: React.FC<TaskDetailsProps> = ({navigation, route}) => {
   const {taskId, cameFrom} = route.params;
   const [modalVisible, setModalVisible] = useState(false);
   const [remarksModalVisible, setRemarksModalVisible] = useState(false);
-  const {isLoading, task, getTaskDetail, performOperation} = useTaskStore();
+  const {isLoading, task, getTaskDetail, performOperation,error} = useTaskStore();
   const [Remarks, setRemarks] = useState(task?.remarks?task?.remarksData : '');
   const [signature, setSignature] = useState(task?.signatureUrl??'');
   const [operationType,setOperationType]=useState('');
@@ -69,6 +72,7 @@ const TaskDetail: React.FC<TaskDetailsProps> = ({navigation, route}) => {
   const [refresh, doRefresh] = useState(0);
 
   // let mytaskStatus = 'inProgress';
+console.log("taskId ",taskId,task?.taskStatus);
 
   useEffect(() => {
     // console.log("task ",task,2,null);
@@ -124,7 +128,7 @@ useFocusEffect(
     setOperationType('');
     setConfirmationVisible(false)
     if (taskId) {
-      getTaskDetail(taskId, () => console.log('Task detail fetched.'));
+      getTaskDetail(taskId);
     }
   }, [taskId]);
 
@@ -221,34 +225,54 @@ useFocusEffect(
     setConfirmationVisible(false)
     
   }
+  // const backPressHandler = () => {    
+  //   try {
+  //     const parentNavigation = navigation.getParent(); // Get the parent navigator
+  //     if (parentNavigation && cameFrom === 'agenda') {        
+  //         parentNavigation.navigate('Home');       
+  //       navigation.reset({
+  //         index: 0,
+  //         routes: [{ name: 'TaskList' }],
+  //       });
+  //     } else {        
+  //       navigation.goBack()       
+  //     }
+  //   } catch (error) {
+  //     console.error('Navigation error:', error);
+  //   }   
+  // };
   const backPressHandler = () => {
-    // navigation.goBack();
     try {
-      const parentNavigation = navigation.getParent(); // Get the parent navigator
-    
+      const parentNavigation = navigation.getParent();
+  
       if (parentNavigation && cameFrom === 'agenda') {
-        // Use a timeout to ensure the navigation actions don't conflict
-        // setTimeout(() => {          
-          parentNavigation.navigate('Home');
-        // }, 0);    
-        // Reset the current navigation stack to 'Task'
-        navigation.reset({
+        // Go directly to Home with TaskList inside (if nested)
+        parentNavigation.reset({
           index: 0,
-          routes: [{ name: 'TaskList' }],
+          routes: [{ name: 'Home', params: { screen: 'TaskList' } }],
         });
       } else {
-        // Reset the current navigation stack to the default route
-        navigation.goBack()
-        // navigation.reset({
-        //   index: 0,
-        //   routes: [{ name: 'Tasks' }], // Replace 'DefaultRoute' with your desired default route
-        // });
+        navigation.goBack();
       }
     } catch (error) {
       console.error('Navigation error:', error);
-    }   
+    }
+  
+    return true; // prevent default
   };
+  
 
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        return backPressHandler();
+      };
+
+      BackHandler.addEventListener('hardwareBackPress', onBackPress);
+
+      
+    }, [cameFrom])
+  );
   const checkInCheckoutClickHandler=useCallback(()=>{
     // if(task?.checkIn && task.status!=="In Progress")
     if(task?.checkIn && task.status!=="Completed" &&task.status!=="Cancelled")
@@ -264,11 +288,24 @@ useFocusEffect(
     }
     },[task?.checkIn,task?.status])
 
+
+    if(error){
+        return(
+          <View style={[styles.container,{paddingTop:insets.top,paddingBottom:insets.bottom}]}>
+            <Header title={''} backButton backPress={()=>backPressHandler()}/>
+      <SafeAreaView />      
+          <ListEmptyMessage
+          imageSource={Images.Empty}
+          message="Error Getting Task Details!"
+        />      
+        </View>
+        )
+    }
   return (
     <View style={[styles.container,{paddingTop:insets.top,paddingBottom:insets.bottom}]}>
       <SafeAreaView />
       {isLoading && <Loader loading={isLoading} />}
-      <Header title={task?.name||''} backButton backPress={backPressHandler}
+      <Header title={task?.taskType===TASK_TYPE.APPOINTMENT && task?.name?.length>15?task?.name?.slice(0,12)+'...':task?.name ||''} backButton backPress={backPressHandler}
       RightComponent={()=>{                
         return task?.taskType===TASK_TYPE.APPOINTMENT && !task?.checkOut?(
           <TouchableOpacity style={[styles.checkInBtnStyle,task.checkIn&&styles.checkOutBtnStyle]} 
@@ -291,11 +328,11 @@ useFocusEffect(
           <Text style={styles.mainLabel}>Task No. {taskId}</Text>
           <View style={styles.statusContainer}>
               <Chip
-                text={task?.priority?task?.priority:''}
+                text={task?.priority?stringUtils.CapitalizeFirstLetter(task?.priority):''}
                 dot
                 containerStyle={{backgroundColor: COLORS.Pink}}                
               />
-            <Chip text={task?.status} />
+            <Chip text={task?.status?stringUtils.CapitalizeFirstLetter(task?.status):''} />
           </View>
         </View>
         <View style={[styles.row, {width: '100%'}]}>

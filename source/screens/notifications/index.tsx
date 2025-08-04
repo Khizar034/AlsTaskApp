@@ -85,6 +85,9 @@ const sections = sortedGroups.map(group => ({
 //   data: group.notificationData
 // }));
 
+console.log('====================================');
+console.log('sections are ',sections);
+console.log('====================================');
   return (
     <View style={{flex:1}}>
       <SafeAreaView />
