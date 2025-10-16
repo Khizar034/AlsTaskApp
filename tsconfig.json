@@ -1,3 +1,11 @@
 {
-  "extends": "@react-native/typescript-config/tsconfig.json"
+  "extends": "@react-native/typescript-config/tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".", // Enables relative imports like ../../
+    "moduleResolution": "node", // Required to resolve node-style modules
+    "paths": {
+      "*": ["*"] // Helps resolve relative imports like ../../components
+    }
+  },
+  "include": ["source", "App.tsx", "index.js"]
 }

@@ -1,8 +1,8 @@
 import React, {useEffect, useMemo, useState,useRef, useCallback} from 'react';
 import {
   Alert,
-  Dimensions,
   FlatList,
+  Dimensions,  
   Image,
   SafeAreaView,
   StyleSheet,
@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { FlashList } from "@shopify/flash-list";
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import Images from '../../assets/images';
 import Chip from '../../components/chip';
@@ -354,12 +355,12 @@ selectedTab:selectedTab
           initialNumToRender={4}
           maxToRenderPerBatch={3}
           windowSize={5}
-          removeClippedSubviews={false}
+          removeClippedSubviews={true}
         />
       </View>
      
           <View style={styles.quickFiltersContainer}>
-            <FlatList
+            <FlashList
               data={quickFilters}
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -404,7 +405,7 @@ selectedTab:selectedTab
                 styles.rowSpaceBetweenCenter,
                 {marginVertical: 10, paddingHorizontal: 5},
               ]}>
-              <FlatList
+              <FlashList
                 data={appliedFilterKeys || []}
                 keyExtractor={(item, index) => item + index.toString()}
                 renderItem={renderAppliedFilter}
@@ -425,7 +426,7 @@ selectedTab:selectedTab
         </>
       )}
       {getRequiredArray()?.length > 0 ? (
-        <FlatList
+        <FlashList
           data={getRequiredArray()}
           renderItem={renderTasksList}
           keyExtractor={(item, index) => item?.taskId ? item?.taskId : index.toString()}          

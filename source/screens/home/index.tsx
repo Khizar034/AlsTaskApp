@@ -5,8 +5,7 @@ import {
 } from '@react-navigation/native-stack';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Dimensions,
-  FlatList,
+  Dimensions,  
   Image,
   SafeAreaView,
   StatusBar,
@@ -15,6 +14,7 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
+import { FlashList } from "@shopify/flash-list";
 import Images from '../../assets/images';
 import Chip from '../../components/chip';
 import ListEmptyMessage from '../../components/ListEmptyMessage';
@@ -74,7 +74,7 @@ const Home = ({navigation}: HomeScreenProps) => {
   useEffect(() => {
     if (!taskLoading) {
       setIsListRendering(true);
-      const timer = setTimeout(() => setIsListRendering(false), 5000); // Show skeleton for 500ms
+      const timer = setTimeout(() => setIsListRendering(false), 7000); // Show skeleton for 500ms
       return () => clearTimeout(timer);
     } else {
       setIsListRendering(false);
@@ -301,6 +301,15 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
     }
 }, [sortBy]);
 
+const handleFocus=()=>{
+  // console.log("focused");
+  // Alert.alert("Task App",)
+  navigation.navigate('Tasks', {
+    screen: 'SearchTask', params: {      
+      cameFrom:'agenda'
+    }
+})  
+}
 
   return (
     <View style={[styles.container,{
@@ -315,17 +324,14 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
         <View style={{width: !isInputFocused ? width<600?'85%':'92%' : '100%'}}>
           <TextField
             placeholder={'Search ID, Title'}
-            value={searchTerm}
+            value={searchTerm}            
             onChangeText={text => setSearchTerm(text)}
             rightIcon={Images.inputSearch}
-            rightIconPress={() => {}}
+            rightIconPress={handleFocus}
             rowContainerStyle={styles.rowContainerStyle}
         textInputStyle={styles.textInputStyle}
         mainContainer={styles.mainContainer}
-            onFocus={() => {
-              setInputFocused(false)                         
-          }        
-          }
+        onFocus={handleFocus}  
             onBlur={() => setInputFocused(false)}
           />
         </View>
@@ -339,7 +345,7 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
         <View>
           <Text style={styles.title}>Agenda</Text>
           <View style={styles.quickFiltersContainer}>
-            <FlatList
+            <FlashList
               data={quickFilters}
               horizontal
               keyExtractor={(item,index) => item||index.toString()}
@@ -384,7 +390,7 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
                 styles.rowSpaceBetweenCenter,
                 {marginVertical: hp(1.14), paddingHorizontal: wp(1.24)},
               ]}>
-              <FlatList
+              <FlashList
                 data={appliedFilterKeys || []}
                 keyExtractor={(item,index) => item||index.toString()}
                 renderItem={renderAppliedFilter}
@@ -407,14 +413,14 @@ const renderAgendaList = ({ item }: { item: TaskListCardProp['task'] }) => {
     ) : isListRendering ? (
       <AgendaListSkeleton count={8} /> // Show skeleton before list
     ) : agendaTasks && agendaTasks.length > 0 ? (
-      <FlatList
+      <FlashList
         data={agendaTasks}
         renderItem={renderAgendaList}
         keyExtractor={item => item.taskId.toString()}
         initialNumToRender={10}
         maxToRenderPerBatch={5}
         windowSize={7}
-        // other FlatList performance props
+        // other FlashList performance props
       />
     ) : (
       <ListEmptyMessage

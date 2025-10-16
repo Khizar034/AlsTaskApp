@@ -50,7 +50,7 @@ const SearchTask = ({ navigation, route }: TasksScreenProps) => {
   const {    
     user    
   } = useAuthStore();
-  const { quickFilter = "Today", selectedTab = "New" } = route.params || {};
+  const { quickFilter = "Today", selectedTab = "New",cameFrom = '' } = route.params || {};
   const [searchTerm, setSearchTerm] = useState('');
   const { taskSearchResult, TasksList,TaskFilters ,isLoading,clearSearch} = useTaskStore();  
 
@@ -115,6 +115,27 @@ const SearchTask = ({ navigation, route }: TasksScreenProps) => {
     );
   };  
 
+
+  const backPressHandler = () => {
+    try {
+      const parentNavigation = navigation.getParent();
+  
+      if (parentNavigation && cameFrom === 'agenda') {
+        // Go directly to Home with TaskList inside (if nested)
+        parentNavigation.reset({
+          index: 0,
+          routes: [{ name: 'Home', params: { screen: 'TaskList' } }],
+        });
+      } else {
+        navigation.goBack();
+      }
+    } catch (error) {
+      console.error('Navigation error:', error);
+    }
+  
+    return true; // prevent default
+  };
+
   return (
     <View style={[styles.container,{paddingTop:insets.top}]}>
       <SafeAreaView />
@@ -126,7 +147,7 @@ const SearchTask = ({ navigation, route }: TasksScreenProps) => {
           //  await clearSearch(()=>{
           //     navigation.goBack()
           //   })
-            navigation.goBack()
+          backPressHandler()
             }} />
         </View>
         <View style={{ width: '88%' }}>

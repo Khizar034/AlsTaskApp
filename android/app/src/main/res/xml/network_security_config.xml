@@ -5,7 +5,7 @@
     </domain-config>
     <base-config cleartextTrafficPermitted="true">
         <trust-anchors>
-            <certificates src="@raw/star_alsharqi_co" />
+            <certificates src="@raw/als_bundle" />
             <certificates src="system"/>
         </trust-anchors>
     </base-config>

@@ -55,8 +55,15 @@ if(response.success){
 }
 
 useEffect(() => {
-  setSignature('')
+  setSignature('');
+  // Optional: small delay to improve rendering stability on iOS
+  const timeout = setTimeout(() => {
+    setSignature(text);
+  }, 100); // 100–200ms helps WebView load reliably
+
+  return () => clearTimeout(timeout);
 }, [taskId]);
+
 
 
 const signatureHandler=(sign:string)=>{

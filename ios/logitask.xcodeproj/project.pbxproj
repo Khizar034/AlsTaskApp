@@ -25,6 +25,7 @@
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = logitask/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = logitask/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		292C13302E3B72D50009BEAD /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		299D08E12E40F62F002F7BEE /* logitask-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "logitask-Bridging-Header.h"; sourceTree = "<group>"; };
 		29C8A1382E3CF90B00257E8F /* Icon-76@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Icon-76@2x.png"; sourceTree = "<group>"; };
 		29C8A1392E3CF90B00257E8F /* Icon-83.5@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Icon-83.5@2x.png"; sourceTree = "<group>"; };
 		29C8A13C2E3CFC8100257E8F /* Icon-60@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Icon-60@2x.png"; sourceTree = "<group>"; };
@@ -53,6 +54,7 @@
 		13B07FAE1A68108700A75B9A /* logitask */ = {
 			isa = PBXGroup;
 			children = (
+				299D08E12E40F62F002F7BEE /* logitask-Bridging-Header.h */,
 				29C8A1382E3CF90B00257E8F /* Icon-76@2x.png */,
 				29C8A13C2E3CFC8100257E8F /* Icon-60@2x.png */,
 				29C8A1392E3CF90B00257E8F /* Icon-83.5@2x.png */,
@@ -307,6 +309,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.alsharqi.logitasks;
 				PRODUCT_NAME = logitask;
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				SWIFT_OBJC_BRIDGING_HEADER = "logitask/logitask-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -343,6 +346,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.alsharqi.logitasks;
 				PRODUCT_NAME = logitask;
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				SWIFT_OBJC_BRIDGING_HEADER = "logitask/logitask-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VERSIONING_SYSTEM = "apple-generic";
