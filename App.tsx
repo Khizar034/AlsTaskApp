@@ -8,6 +8,10 @@ import { ensureFirebaseInitialized } from './source/utils/firebaseInit';
 import { LogBox, View, Text } from 'react-native';
 import Orientation from 'react-native-orientation-locker';
 import { Platform, Dimensions } from 'react-native';
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 
 // Determine if it's iPhone
 const isIPhone = () => {
@@ -50,11 +54,13 @@ const App: React.FC = () => {
   }
 
   return (
+    <SafeAreaProvider>
     <GestureHandlerRootView style={{ flex: 1 }}>
       <AppNavigator />
       <Toast />
       <OfflinePopup />
     </GestureHandlerRootView>
+    </SafeAreaProvider>
   );
 };
 
