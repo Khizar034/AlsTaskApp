@@ -3,11 +3,10 @@ import { useIsFocused } from '@react-navigation/native';
 import {
   NativeStackScreenProps
 } from '@react-navigation/native-stack';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Dimensions,  
   Image,
-  SafeAreaView,
   StatusBar,
   StyleSheet,
   Text,
@@ -132,7 +131,8 @@ const Home = ({navigation}: HomeScreenProps) => {
   const [filters, setFilters] = useState(AgendaFilters);
   const [isInputFocused, setInputFocused] = useState(false);
   // show hide tab
-  const [isVisible, setIsVisible] = useState(true);  
+  const [isVisible, setIsVisible] = useState(true);
+  
   
   const getTasks = async (search: string, dueFrom?: number, dueTo?: number) => {
     // console.log("filters from getTask method are ",filters);
@@ -151,6 +151,7 @@ const Home = ({navigation}: HomeScreenProps) => {
         searchFor: search,
         sortBy: sortBy,
         filters: filters,
+        page: 1,
       },
       () => {
         // console.log('API call succeeded');
@@ -169,21 +170,38 @@ const Home = ({navigation}: HomeScreenProps) => {
 
   
 
+  // Initial load and quickFilter changes
   useEffect(() => {
     if (quickFilter !== 'Custom') {
       getTasks(searchTerm); 
     }
   }, [quickFilter]);
 
-  
+  // Track previous searchTerm to only react to actual changes
+  const prevSearchTermRef = useRef(searchTerm);
+  const hasSearchedRef = useRef(false);
+
+  // Search term changes - only trigger when searchTerm actually changes
   useEffect(() => {
+    // Only process if searchTerm actually changed (not just re-render or focus change)
+    if (prevSearchTermRef.current === searchTerm) {
+      return;
+    }
+    prevSearchTermRef.current = searchTerm;
+    
     if (!isFocused) return;
   
-    if (searchTerm.trim() === '') {
-      // Immediately call if search is cleared
+    // Mark that user has interacted with search
+    if (searchTerm.trim() !== '') {
+      hasSearchedRef.current = true;
+    }
+
+    if (searchTerm.trim() === '' && hasSearchedRef.current) {
+      // User cleared the search - refresh data
+      hasSearchedRef.current = false;
       getTasks('');
     } else if (searchTerm.trim().length >= 2) {
-      // Use debounce for >=3 characters
+      // Use debounce for >=2 characters
       debouncedGetTasks(searchTerm.trim());
     }
   }, [searchTerm, debouncedGetTasks, isFocused]);
@@ -315,7 +333,7 @@ const handleFocus=()=>{
     <View style={[styles.container,{
       paddingTop: insets.top,        
     }]}>
-      <SafeAreaView />
+      
       
       <StatusBar barStyle="dark-content"  />
       {/* {taskLoading && <Loader loading={taskLoading} />}       */}
@@ -407,7 +425,6 @@ const handleFocus=()=>{
         </View>
       )}
 
-
 {taskLoading ? (
       <Loader loading={taskLoading} />
     ) : isListRendering ? (
@@ -494,9 +511,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp(2.49),
     borderRadius: wp(2.49),
   },
-
-
-
 
   rowContainerStyle:{          
     backgroundColor:'transparent',

@@ -119,36 +119,43 @@ const getTasks = async (search: string,dueFrom?: number, dueTo?: number) => {
 
 };
 
-// useEffect(() => {
-//   if (quickFilter !== 'Custom') {
-//     getTasks(searchTerm); 
-//   }
-// }, [quickFilter]);
+// Track if this is the initial mount
+const isInitialMountRef = useRef(true);
+const prevQuickFilterRef = useRef(quickFilter);
+const prevSortByRef = useRef(sortBy);
+const prevFiltersRef = useRef(filters);
 
-
+// Single consolidated effect for fetching tasks
 useEffect(() => {
-  if (isFocused) {
-    getTasks('');
-  }
-}, [isFocused]);
-
-//   useEffect(() => {  
-//       getTasks('');          
-//   }, [ sortBy, filters, user]);
-
-useEffect(() => {
-  // Custom logic for quickFilter
-  if (quickFilter !== 'Custom') {
-    getTasks(searchTerm);
+  // On initial mount, just fetch once
+  if (isInitialMountRef.current) {
+    isInitialMountRef.current = false;
+    if (isFocused) {
+      getTasks('');
+    }
     return;
   }
 
-  // For focus, sort, filters, or user
-  if (isFocused || sortBy || filters || user) {
-    getTasks('');
+  // After initial mount, only fetch when specific things change
+  const quickFilterChanged = prevQuickFilterRef.current !== quickFilter;
+  const sortByChanged = prevSortByRef.current !== sortBy;
+  const filtersChanged = prevFiltersRef.current !== filters;
+
+  // Update refs
+  prevQuickFilterRef.current = quickFilter;
+  prevSortByRef.current = sortBy;
+  prevFiltersRef.current = filters;
+
+  // Skip if screen loses focus
+  if (!isFocused) return;
+
+  // Fetch if quickFilter, sortBy, or filters changed
+  if (quickFilterChanged || sortByChanged || filtersChanged) {
+    if (quickFilter !== 'Custom') {
+      getTasks(searchTerm);
+    }
   }
-  // Only triggers when any dependency changes
-}, [quickFilter, isFocused, sortBy, filters, user]);
+}, [quickFilter, isFocused, sortBy, filters]);
 
   const sortClickHandler = () => {
     setSortPopupVisible(true);

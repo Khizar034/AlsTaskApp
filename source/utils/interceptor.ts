@@ -16,11 +16,11 @@ axiosInstance.interceptors.request.use(
   async (config) => {
     // Get the token from AsyncStorage
     const token = await storageService.getItem('userToken');
-
+    
     if (token) {
       config.headers['Authorization'] = `Bearer ${token}`;
-    }
-
+    }    
+    
     return config;
   },
   (error) => {

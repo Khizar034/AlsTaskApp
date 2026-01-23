@@ -74,6 +74,7 @@ type AgendaTasksBodyType = {
     dueTo: string,
     searchFor: string,
     filters: AgendaFilterTypes,
+    page: number,
 }
 
 type TasksBodyType = {
@@ -83,6 +84,7 @@ type TasksBodyType = {
     dueTo: string,
     searchFor: string,
     filters: TasksFilterTypes,
+    page: number,
 }
 type TaskDetailBodyType={
     

@@ -13,7 +13,6 @@ const Splash: React.FC<SplashScreenProps> = ({navigation}) => {
   const {user} = useAuthStore();
   const {isLoading, error, LoginUser} = useAuthStore();
 
-
   useEffect(() => {    
 
     if(navigation.canGoBack()){
