@@ -13,6 +13,7 @@ const Splash: React.FC<SplashScreenProps> = ({navigation}) => {
   const {user} = useAuthStore();
   const {isLoading, error, LoginUser} = useAuthStore();
 
+
   useEffect(() => {    
 
     if(navigation.canGoBack()){
@@ -26,10 +27,10 @@ const Splash: React.FC<SplashScreenProps> = ({navigation}) => {
       try {
         const userToken = await storageService.getItem('userToken');
         if (userToken && user) {
-          // await LoginUser("", "", () => {                        
-          //   navigation.replace('Main');
-          // }, userToken);
-          navigation.replace('Main');
+          await LoginUser("", "", () => {                        
+            navigation.replace('Main');
+          }, userToken);
+          // navigation.replace('Main');
         } else {
           navigation.replace('Login');
         }
